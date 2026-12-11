@@ -4,251 +4,401 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Max González Koop | Cloud Solutions Architect</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Portfolio of Max González Koop — AWS Solutions Architect (SAA) candidate designing serverless AWS infrastructure with Terraform (IaC), backed by systems and game engine engineering.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Max González Koop | Cloud Solutions Architect">
+  <meta property="og:description" content="Serverless AWS architecture, Terraform Infrastructure as Code, DevSecOps labs, and custom JavaScript/C++ systems engineering.">
+  <meta property="og:url" content="https://maxgkdev.github.io/github-portfolio/">
+  <link rel="canonical" href="https://maxgkdev.github.io/github-portfolio/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f4c81'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <nav>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <nav aria-label="Primary navigation">
     <div class="nav-content">
-      <div class="logo">Max González Koop</div>
+      <a href="#hero" class="logo">Max González Koop</a>
       <ul class="nav-links">
         <li><a href="#featured">Architecture</a></li>
+        <li><a href="#labs">Labs</a></li>
         <li><a href="#history">Background</a></li>
         <li><a href="#skills">Skills</a></li>
-        <li><a href="mailto:maxgonzalezkoop@gmail.com">Contact</a></li>
+        <li><a href="#contact">Contact</a></li>
       </ul>
     </div>
   </nav>
 
-  <main>
+  <main id="main-content">
     <header id="hero">
       <div class="hero-container">
+        <p class="hero-eyebrow scroll-reveal">Cloud Solutions Architect &middot; AWS &amp; Terraform</p>
         <h1 class="scroll-reveal stagger-1">Architecting Cloud.<br>Engineering Systems.</h1>
         <p class="subtitle scroll-reveal stagger-2">
-          AWS Solutions Architect (SAA) candidate. I design resilient, serverless backend infrastructure on AWS, backed by a strong foundation in low-level game engine programming and state management.
+          AWS Solutions Architect (SAA) candidate designing resilient, serverless backend infrastructure on AWS with Terraform, backed by a systems foundation in custom game engines and state management.
         </p>
         <div class="btn-group scroll-reveal stagger-3">
           <a href="#featured" class="btn btn-primary">View Cloud Architecture</a>
-          <a href="https://github.com/maxgkdev" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">GitHub</a>
+          <a href="https://github.com/maxgkdev" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">GitHub Profile</a>
         </div>
+
+        <dl class="credentials-strip scroll-reveal stagger-3" aria-label="Core engineering profile">
+          <div class="cred-item">
+            <dt>Certification Track</dt>
+            <dd>AWS SAA Candidate</dd>
+          </div>
+          <div class="cred-item">
+            <dt>Primary Region</dt>
+            <dd>eu-south-2 (Spain)</dd>
+          </div>
+          <div class="cred-item">
+            <dt>Provisioning</dt>
+            <dd>Terraform (IaC) &amp; CI/CD</dd>
+          </div>
+          <div class="cred-item">
+            <dt>Core Languages</dt>
+            <dd>Node.js &middot; C# &middot; C++</dd>
+          </div>
+        </dl>
       </div>
     </header>
 
     <!-- PRIMARY FOCUS: AWS ARCHITECTURE -->
     <section id="featured" class="section-padding">
       <div class="section-container">
-        <h2 class="section-title scroll-reveal">Featured Infrastructure</h2>
-        
-        <div class="featured-card scroll-reveal">
-          <div class="featured-grid">
-            
-            <div class="featured-content">
-              <span class="eyebrow">Serverless PWA Migration</span>
-              <h3>Recipe Keeper & AI Extractor</h3>
-              <p>Migrated a standalone frontend application into a fully serverless AWS production environment. Provisioned entirely via <strong>Terraform (IaC)</strong> for reproducible, terminal-driven deployments.</p>
-              
-              <ul class="feature-list">
-                <li><strong>API Gateway & Lambda (Node.js):</strong> Bypassed browser CORS blocks for reliable web scraping.</li>
-                <li><strong>Secrets Manager & IAM:</strong> Locked Google Gemini AI keys behind strictly scoped execution roles.</li>
-                <li><strong>AWS Cognito:</strong> Issued JWT tokens to isolate guest recruiter sessions from synchronized cookbooks.</li>
-                <li><strong>DynamoDB & S3:</strong> Partitioned NoSQL data by <code>userId</code> alongside private S3 image buckets.</li>
-                <li><strong>CloudFront CDN:</strong> Global edge delivery paired with offline Service Worker caching.</li>
-              </ul>
+        <div class="section-header scroll-reveal">
+          <span class="eyebrow">Production Case Study</span>
+          <h2 class="section-title">Featured Infrastructure</h2>
+        </div>
 
+        <article class="featured-card scroll-reveal">
+          <div class="featured-top">
+            <div class="featured-intro">
+              <span class="eyebrow">Serverless PWA Migration &middot; Supabase/Netlify &rarr; AWS</span>
+              <h3>Recipe Keeper &amp; AI Extractor</h3>
+              <p class="featured-lead">
+                Migrated an AI-powered Progressive Web App from Supabase and Netlify into a fully serverless AWS production stack. Every resource is provisioned via <strong>Terraform (IaC)</strong> with automated CI/CD for reproducible deployments.
+              </p>
               <div class="tags">
                 <span class="tag">AWS Serverless</span>
                 <span class="tag">Terraform (IaC)</span>
                 <span class="tag">DynamoDB</span>
                 <span class="tag">Cognito</span>
                 <span class="tag">IAM</span>
+                <span class="tag">CI/CD</span>
               </div>
-              
-              <div class="card-actions">
-                <a href="https://d2tjksce0qbw7r.cloudfront.net/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live Demo</a>
-                <a href="https://github.com/maxgkdev/recipe-keeper-aws-serverless" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Source Code</a>
-                <button type="button" class="btn btn-ghost copy-creds-btn" data-creds="guest@recipekeeper.com / HireMe2026!">
-                  <span class="btn-label">Copy Demo Login</span>
+            </div>
+
+            <div class="card-actions">
+              <a href="https://d2tjksce0qbw7r.cloudfront.net/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live Demo</a>
+              <a href="https://github.com/maxgkdev/recipe-keeper-aws-serverless" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Source Code</a>
+              <button type="button" class="btn btn-ghost copy-creds-btn" data-creds="guest@recipekeeper.com / HireMe2026!">
+                <span class="btn-label">Copy Demo Login</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Architecture Outcomes Strip -->
+          <div class="outcomes-grid" aria-label="Key architecture outcomes">
+            <div class="outcome-item">
+              <span class="outcome-value">Zero Client Keys</span>
+              <span class="outcome-label">Gemini API secret isolated in Secrets Manager</span>
+            </div>
+            <div class="outcome-item">
+              <span class="outcome-value">Pay-Per-Request</span>
+              <span class="outcome-label">DynamoDB partitioned by <code>userId</code></span>
+            </div>
+            <div class="outcome-item">
+              <span class="outcome-value">100% Terraform</span>
+              <span class="outcome-label">Reproducible IaC &amp; scoped IAM roles</span>
+            </div>
+            <div class="outcome-item">
+              <span class="outcome-value">Edge PWA CDN</span>
+              <span class="outcome-label">CloudFront caching + Service Worker</span>
+            </div>
+          </div>
+
+          <!-- Full-Width Interactive Architecture / IaC Viewer -->
+          <div class="architecture-viewer">
+            <div class="viewer-toolbar">
+              <div class="viewer-tabs" role="tablist" aria-label="Architecture views">
+                <button
+                  type="button"
+                  class="tab-btn active"
+                  id="tab-diagram"
+                  data-tab="diagram"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="panel-diagram">
+                  System Topology
+                </button>
+                <button
+                  type="button"
+                  class="tab-btn"
+                  id="tab-iac"
+                  data-tab="iac"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-iac">
+                  Terraform (IaC)
+                </button>
+              </div>
+
+              <div class="viewer-tools">
+                <button type="button" class="btn-tool" id="expand-diagram-btn" aria-label="Expand architecture diagram fullscreen">
+                  Expand Diagram
+                </button>
+                <button type="button" class="btn-tool is-hidden" id="copy-hcl-btn" aria-label="Copy Terraform HCL code">
+                  Copy HCL
                 </button>
               </div>
             </div>
 
-            <!-- Interactive Architecture / IaC Preview -->
-            <div class="architecture-viewer">
-              <div class="viewer-tabs" role="tablist">
-                <button class="tab-btn active" data-tab="diagram" role="tab" aria-selected="true">System Topology</button>
-                <button class="tab-btn" data-tab="iac" role="tab" aria-selected="false">Terraform (IaC)</button>
-              </div>
-
-              <div class="viewer-panel active" id="panel-diagram">
-                <svg viewBox="0 0 540 360" class="arch-svg" aria-label="AWS Region eu-south-2 Serverless Architecture Diagram">
+            <div class="viewer-panel active" id="panel-diagram" role="tabpanel" aria-labelledby="tab-diagram">
+              <p class="mobile-scroll-hint" aria-hidden="true">Swipe horizontally to inspect full topology &rarr;</p>
+              <div class="svg-scroll-frame">
+                <svg viewBox="0 0 640 370" class="arch-svg" id="arch-svg" role="img" aria-label="AWS Region eu-south-2 Serverless Architecture Diagram">
                   <defs>
-                    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-                      <path d="M 0 1 L 8 5 L 0 9 z" fill="#86868b" />
+                    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748b" />
                     </marker>
                   </defs>
 
                   <!-- AWS Region (eu-south-2) Boundary Box -->
-                  <rect x="215" y="16" width="310" height="278" rx="12" fill="rgba(245, 245, 247, 0.5)" stroke="#d2d2d7" stroke-width="1.25" stroke-dasharray="5 4" />
-                  <text x="228" y="34" font-size="9.5" font-weight="600" fill="#6e6e73" letter-spacing="0.02em">AWS Region (eu-south-2)</text>
+                  <rect x="248" y="14" width="376" height="284" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4" />
+                  <rect x="262" y="24" width="152" height="20" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1" />
+                  <text x="338" y="38" text-anchor="middle" font-size="10" font-weight="600" fill="#92400e" font-family="'JetBrains Mono', monospace">AWS Region (eu-south-2)</text>
 
                   <!-- Connecting Paths -->
-                  <line x1="68" y1="68" x2="88" y2="68" stroke="#86868b" stroke-width="1.25" marker-end="url(#arrow)" />
-                  <line x1="142" y1="68" x2="156" y2="68" stroke="#86868b" stroke-width="1.25" marker-end="url(#arrow)" />
-                  <line x1="210" y1="68" x2="292" y2="68" stroke="#86868b" stroke-width="1.25" marker-end="url(#arrow)" />
-                  <text x="251" y="61" text-anchor="middle" font-size="7" fill="#6e6e73">Frontend Hosting</text>
+                  <line x1="88" y1="78" x2="106" y2="78" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+                  <line x1="168" y1="78" x2="184" y2="78" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+                  <line x1="252" y1="78" x2="348" y2="78" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+                  <text x="300" y="69" text-anchor="middle" font-size="9" font-weight="500" fill="#475569">Static PWA</text>
 
-                  <path d="M 41 92 L 41 190 L 224 190" stroke="#86868b" stroke-width="1.25" stroke-dasharray="3 3" fill="none" marker-end="url(#arrow)" />
-                  <text x="125" y="183" text-anchor="middle" font-size="7.5" font-weight="500" fill="#6e6e73">REST API Calls</text>
+                  <path d="M 48 106 L 48 198 L 260 198" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow)" />
+                  <text x="148" y="189" text-anchor="middle" font-size="9.5" font-weight="500" fill="#475569">Authenticated REST API (JWT)</text>
 
-                  <line x1="286" y1="190" x2="324" y2="190" stroke="#86868b" stroke-width="1.25" marker-end="url(#arrow)" />
-                  <line x1="361" y1="166" x2="361" y2="144" stroke="#86868b" stroke-width="1.25" marker-end="url(#arrow)" />
-                  <text x="355" y="158" text-anchor="end" font-size="6.8" fill="#6e6e73">Fetches Key</text>
+                  <line x1="342" y1="198" x2="380" y2="198" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+                  <line x1="428" y1="170" x2="428" y2="148" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+                  <text x="418" y="162" text-anchor="end" font-size="8.8" fill="#475569">Fetches Key</text>
 
-                  <line x1="396" y1="190" x2="438" y2="190" stroke="#86868b" stroke-width="1.25" marker-end="url(#arrow)" />
-                  <text x="417" y="182" text-anchor="middle" font-size="6.8" fill="#6e6e73">JSON</text>
+                  <line x1="474" y1="198" x2="514" y2="198" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+                  <text x="494" y="189" text-anchor="middle" font-size="8.8" fill="#475569">JSON</text>
 
-                  <path d="M 375 214 L 375 256 L 438 256" stroke="#86868b" stroke-width="1.25" fill="none" marker-end="url(#arrow)" />
-                  <line x1="361" y1="214" x2="361" y2="306" stroke="#86868b" stroke-width="1.25" marker-end="url(#arrow)" />
-                  <text x="353" y="285" text-anchor="end" font-size="7" fill="#6e6e73">OCR &amp; Extraction</text>
+                  <path d="M 444 226 L 444 264 L 514 264" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+                  <line x1="428" y1="226" x2="428" y2="312" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+                  <text x="418" y="286" text-anchor="end" font-size="9" fill="#475569">OCR &amp; Extraction</text>
 
-                  <!-- NODES (Safe from twitching via .node-box inner hover wrapper) -->
-                  <g transform="translate(14, 46)">
-                    <g class="node-box">
-                      <rect width="54" height="44" rx="8" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="27" y="21" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1d1d1f">User</text>
-                      <text x="27" y="32" text-anchor="middle" font-size="7.5" fill="#6e6e73">PWA Client</text>
+                  <!-- INTERACTIVE NODES -->
+                  <g transform="translate(12, 52)">
+                    <g class="node-box" tabindex="0" role="button" data-node="user" aria-label="User PWA Client">
+                      <rect width="74" height="52" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="37" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111827">User</text>
+                      <text x="37" y="38" text-anchor="middle" font-size="9" fill="#4b5563">PWA Client</text>
                     </g>
                   </g>
 
-                  <g transform="translate(90, 46)">
-                    <g class="node-box">
-                      <rect width="52" height="44" rx="8" fill="#f5f5f7" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="26" y="21" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1d1d1f">Route 53</text>
-                      <text x="26" y="32" text-anchor="middle" font-size="7" fill="#6e6e73">DNS</text>
+                  <g transform="translate(108, 52)">
+                    <g class="node-box" tabindex="0" role="button" data-node="route53" aria-label="Route 53 DNS">
+                      <rect width="60" height="52" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="30" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">Route 53</text>
+                      <text x="30" y="38" text-anchor="middle" font-size="9" fill="#4b5563">DNS</text>
                     </g>
                   </g>
 
-                  <g transform="translate(158, 46)">
-                    <g class="node-box">
-                      <rect width="52" height="44" rx="8" fill="#f5f5f7" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="26" y="21" text-anchor="middle" font-size="8.2" font-weight="600" fill="#1d1d1f">CloudFront</text>
-                      <text x="26" y="32" text-anchor="middle" font-size="7" fill="#6e6e73">Edge CDN</text>
+                  <g transform="translate(186, 52)">
+                    <g class="node-box" tabindex="0" role="button" data-node="cloudfront" aria-label="CloudFront Edge CDN">
+                      <rect width="66" height="52" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="33" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">CloudFront</text>
+                      <text x="33" y="38" text-anchor="middle" font-size="9" fill="#4b5563">Edge CDN</text>
                     </g>
                   </g>
 
-                  <g transform="translate(296, 46)">
-                    <g class="node-box">
-                      <rect width="66" height="44" rx="8" fill="#f5f5f7" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="33" y="21" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1d1d1f">Amazon S3</text>
-                      <text x="33" y="32" text-anchor="middle" font-size="7" fill="#6e6e73">Web Bucket</text>
+                  <g transform="translate(352, 52)">
+                    <g class="node-box" tabindex="0" role="button" data-node="s3web" aria-label="Amazon S3 Web Bucket">
+                      <rect width="84" height="52" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="42" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">Amazon S3</text>
+                      <text x="42" y="38" text-anchor="middle" font-size="9" fill="#4b5563">Web Bucket</text>
                     </g>
                   </g>
 
-                  <g transform="translate(326, 102)">
-                    <g class="node-box">
-                      <rect width="70" height="40" rx="8" fill="#f5f5f7" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="35" y="19" text-anchor="middle" font-size="8" font-weight="600" fill="#1d1d1f">Secrets Mgr</text>
-                      <text x="35" y="30" text-anchor="middle" font-size="7" fill="#6e6e73">Gemini Key</text>
+                  <g transform="translate(382, 102)">
+                    <g class="node-box" tabindex="0" role="button" data-node="secrets" aria-label="Secrets Manager Gemini Key">
+                      <rect width="92" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="46" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">Secrets Mgr</text>
+                      <text x="46" y="34" text-anchor="middle" font-size="8.8" fill="#4b5563">Gemini Key</text>
                     </g>
                   </g>
 
-                  <g transform="translate(226, 168)">
-                    <g class="node-box">
-                      <rect width="60" height="44" rx="8" fill="#f5f5f7" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="30" y="21" text-anchor="middle" font-size="8.2" font-weight="600" fill="#1d1d1f">API Gateway</text>
-                      <text x="30" y="32" text-anchor="middle" font-size="7" fill="#6e6e73">CORS Proxy</text>
+                  <g transform="translate(262, 172)">
+                    <g class="node-box" tabindex="0" role="button" data-node="apigw" aria-label="API Gateway CORS Proxy and Cognito">
+                      <rect width="80" height="52" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="40" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">API Gateway</text>
+                      <text x="40" y="38" text-anchor="middle" font-size="8.8" fill="#4b5563">Cognito + CORS</text>
                     </g>
                   </g>
 
-                  <g transform="translate(326, 168)">
-                    <g class="node-box">
-                      <rect width="70" height="44" rx="8" fill="#1d1d1f" stroke="#1d1d1f" stroke-width="1.25" />
-                      <text x="35" y="21" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">AWS Lambda</text>
-                      <text x="35" y="32" text-anchor="middle" font-size="7" fill="#a1a1aa">Node.js Compute</text>
+                  <g transform="translate(382, 172)">
+                    <g class="node-box is-selected" tabindex="0" role="button" data-node="lambda" aria-label="AWS Lambda Node.js Compute">
+                      <rect width="92" height="52" rx="10" fill="#0f4c81" stroke="#0f4c81" stroke-width="1.5" />
+                      <text x="46" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">AWS Lambda</text>
+                      <text x="46" y="38" text-anchor="middle" font-size="9" fill="#dbeafe">Node.js Compute</text>
                     </g>
                   </g>
 
-                  <g transform="translate(442, 168)">
-                    <g class="node-box">
-                      <rect width="68" height="44" rx="8" fill="#f5f5f7" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="34" y="21" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1d1d1f">DynamoDB</text>
-                      <text x="34" y="32" text-anchor="middle" font-size="7" fill="#6e6e73">Recipe JSON</text>
+                  <g transform="translate(518, 172)">
+                    <g class="node-box" tabindex="0" role="button" data-node="dynamodb" aria-label="DynamoDB Recipe JSON">
+                      <rect width="90" height="52" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="45" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">DynamoDB</text>
+                      <text x="45" y="38" text-anchor="middle" font-size="9" fill="#4b5563">Recipe JSON</text>
                     </g>
                   </g>
 
-                  <g transform="translate(442, 234)">
-                    <g class="node-box">
-                      <rect width="68" height="44" rx="8" fill="#f5f5f7" stroke="#d2d2d7" stroke-width="1.25" />
-                      <text x="34" y="21" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1d1d1f">Amazon S3</text>
-                      <text x="34" y="32" text-anchor="middle" font-size="7" fill="#6e6e73">Photo Storage</text>
+                  <g transform="translate(518, 238)">
+                    <g class="node-box" tabindex="0" role="button" data-node="s3photos" aria-label="Amazon S3 Photo Storage">
+                      <rect width="90" height="52" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                      <text x="45" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">Amazon S3</text>
+                      <text x="45" y="38" text-anchor="middle" font-size="9" fill="#4b5563">Photo Storage</text>
                     </g>
                   </g>
 
-                  <g transform="translate(316, 308)">
-                    <g class="node-box">
-                      <rect width="90" height="40" rx="20" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.25" />
-                      <text x="45" y="19" text-anchor="middle" font-size="8.2" font-weight="600" fill="#1d1d1f">Google Gemini API</text>
-                      <text x="45" y="29" text-anchor="middle" font-size="6.8" fill="#6e6e73">External AI Service</text>
+                  <g transform="translate(364, 314)">
+                    <g class="node-box" tabindex="0" role="button" data-node="gemini" aria-label="Google Gemini API External AI Service">
+                      <rect width="128" height="44" rx="22" fill="#ffffff" stroke="#0f4c81" stroke-width="1.5" />
+                      <text x="64" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">Google Gemini API</text>
+                      <text x="64" y="33" text-anchor="middle" font-size="8.8" fill="#4b5563">External AI Service</text>
                     </g>
                   </g>
                 </svg>
-                <p class="viewer-caption">Zero exposed client keys. Strictly scoped IAM least-privilege roles.</p>
               </div>
 
-              <div class="viewer-panel" id="panel-iac">
-                <pre class="code-block"><code># main.tf - Least-Privilege Lambda & DynamoDB
-resource "aws_dynamodb_table" "recipes" {
-  name         = "recipe-keeper-vault"
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "userId"
-  range_key    = "recipeId"
-
-  attribute {
-    name = "userId"
-    type = "S"
-  }
-}
-
-resource "aws_iam_role_policy" "lambda_secrets" {
-  name = "gemini-secret-access"
-  role = aws_iam_role.lambda_exec.id
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Action   = ["secretsmanager:GetSecretValue"]
-      Effect   = "Allow"
-      Resource = aws_secretsmanager_secret.gemini.arn
-    }]
-  })
-}</code></pre>
+              <div class="node-inspector" id="node-inspector" aria-live="polite">
+                <span class="inspector-badge" id="inspector-badge">AWS Lambda</span>
+                <p class="inspector-text" id="inspector-text">
+                  Node.js compute layer bypassing browser CORS limits for recipe scraping and calling Gemini OCR under a strictly scoped IAM role.
+                </p>
               </div>
             </div>
 
+            <div class="viewer-panel" id="panel-iac" role="tabpanel" aria-labelledby="tab-iac" hidden>
+              <pre class="code-block" id="hcl-code"><code><span class="tok-comment"># main.tf — Least-Privilege Lambda &amp; DynamoDB Table</span>
+<span class="tok-kw">resource</span> <span class="tok-str">"aws_dynamodb_table"</span> <span class="tok-str">"recipes"</span> {
+  <span class="tok-attr">name</span>         = <span class="tok-str">"recipe-keeper-vault"</span>
+  <span class="tok-attr">billing_mode</span> = <span class="tok-str">"PAY_PER_REQUEST"</span>
+  <span class="tok-attr">hash_key</span>     = <span class="tok-str">"userId"</span>
+  <span class="tok-attr">range_key</span>    = <span class="tok-str">"recipeId"</span>
+
+  <span class="tok-kw">attribute</span> {
+    <span class="tok-attr">name</span> = <span class="tok-str">"userId"</span>
+    <span class="tok-attr">type</span> = <span class="tok-str">"S"</span>
+  }
+
+  <span class="tok-kw">attribute</span> {
+    <span class="tok-attr">name</span> = <span class="tok-str">"recipeId"</span>
+    <span class="tok-attr">type</span> = <span class="tok-str">"S"</span>
+  }
+}
+
+<span class="tok-kw">resource</span> <span class="tok-str">"aws_iam_role_policy"</span> <span class="tok-str">"lambda_secrets"</span> {
+  <span class="tok-attr">name</span> = <span class="tok-str">"gemini-secret-access"</span>
+  <span class="tok-attr">role</span> = aws_iam_role.lambda_exec.id
+  <span class="tok-attr">policy</span> = <span class="tok-fn">jsonencode</span>({
+    <span class="tok-attr">Version</span> = <span class="tok-str">"2012-10-17"</span>
+    <span class="tok-attr">Statement</span> = [{
+      <span class="tok-attr">Action</span>   = [<span class="tok-str">"secretsmanager:GetSecretValue"</span>]
+      <span class="tok-attr">Effect</span>   = <span class="tok-str">"Allow"</span>
+      <span class="tok-attr">Resource</span> = aws_secretsmanager_secret.gemini.arn
+    }]
+  })
+}</code></pre>
+            </div>
           </div>
+
+          <!-- Architectural Breakdown -->
+          <ul class="feature-list">
+            <li><strong>API Gateway &amp; Lambda (Node.js):</strong> Bypassed browser CORS blocks for reliable server-side recipe scraping and AI extraction.</li>
+            <li><strong>Secrets Manager &amp; IAM:</strong> Locked Google Gemini AI credentials behind strictly scoped least-privilege execution roles.</li>
+            <li><strong>AWS Cognito:</strong> Issued JWT tokens to isolate guest recruiter sessions from synchronized personal cookbooks.</li>
+            <li><strong>DynamoDB &amp; S3:</strong> Partitioned NoSQL data by <code>userId</code> and <code>recipeId</code> alongside private S3 image buckets.</li>
+            <li><strong>CloudFront CDN:</strong> Global HTTPS edge delivery paired with offline-first Service Worker caching.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- CLOUD & DEVSECOPS LABS -->
+    <section id="labs" class="section-padding bg-alt">
+      <div class="section-container">
+        <div class="section-header scroll-reveal">
+          <span class="eyebrow">Continuous Practice</span>
+          <h2 class="section-title">Cloud &amp; DevSecOps Labs</h2>
+          <p class="section-subtitle">
+            Supporting repositories documenting hands-on AWS Solutions Architect Associate preparation and security-first backend workflows.
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          <article class="card scroll-reveal">
+            <div class="card-content">
+              <span class="eyebrow">AWS SAA Study Codebase</span>
+              <h3>AWS-Examples</h3>
+              <p>
+                A structured collection of AWS CLI scripts, IAM/networking templates, and hands-on lab exercises built while studying for the AWS Solutions Architect Associate certification.
+              </p>
+              <div class="tags">
+                <span class="tag">AWS CLI</span>
+                <span class="tag">Shell / Bash</span>
+                <span class="tag">IAM &amp; Networking</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a href="https://github.com/maxgkdev/AWS-Examples" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">View Repository</a>
+            </div>
+          </article>
+
+          <article class="card scroll-reveal stagger-1">
+            <div class="card-content">
+              <span class="eyebrow">Security Fundamentals</span>
+              <h3>Dummy-Backend-Project</h3>
+              <p>
+                A sandbox backend repository built to practice DevSecOps fundamentals—exploring automated pipeline security checks, secret hygiene, and hardened service configuration.
+              </p>
+              <div class="tags">
+                <span class="tag">DevSecOps</span>
+                <span class="tag">CI/CD Security</span>
+                <span class="tag">Backend Patterns</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a href="https://github.com/maxgkdev/Dummy-Backend-Project" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">View Repository</a>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- SECONDARY FOCUS: GAME DEV HISTORY -->
-    <section id="history" class="section-padding bg-alt">
+    <!-- SECONDARY FOCUS: GAME DEV & SYSTEMS HISTORY -->
+    <section id="history" class="section-padding">
       <div class="section-container">
         <div class="section-header scroll-reveal">
-          <h2 class="section-title" style="margin-bottom: 1rem;">Engineering Background</h2>
-          <p class="subtitle" style="text-align: center; font-size: 1.1rem; margin-bottom: 3rem;">
-            Before architecting cloud infrastructure, I built a solid foundation in software engineering through game development. These featured projects are selections from my broader history of building low-level systems, custom physics, and interactive mechanics.
+          <span class="eyebrow">Systems Foundation</span>
+          <h2 class="section-title">Engineering Background</h2>
+          <p class="section-subtitle">
+            Before architecting cloud infrastructure, I built a foundation in software engineering through game development—designing custom engines, physics loops, and deterministic state machines.
           </p>
         </div>
-        
+
         <div class="projects-grid">
-          
-          <!-- Neon Escape -->
-          <div class="card scroll-reveal">
+          <article class="card scroll-reveal">
             <div class="card-content">
-              <span class="eyebrow">2D Systems & Physics</span>
+              <span class="eyebrow">2D Systems &amp; Physics</span>
               <h3>Neon Escape</h3>
               <p>
-                A 2D action-platformer developed using vanilla JavaScript, CSS, and a custom engine framework (<code>HTML5_Engine</code>). Engineered custom player physics and state machine animations, pairing them with an asynchronous JSON pipeline to dynamically parse and instantiate level geometry, power-up entities, and enemy behaviors.
+                A 2D action-platformer built with vanilla JavaScript, CSS, and my custom <code>HTML5_Engine</code> framework. Engineered custom player physics and state-machine animations paired with an asynchronous JSON pipeline for level geometry, power-ups, and enemy behaviors.
               </p>
               <div class="tags">
                 <span class="tag">Vanilla JS</span>
@@ -257,55 +407,69 @@ resource "aws_iam_role_policy" "lambda_secrets" {
                 <span class="tag">Canvas API</span>
               </div>
             </div>
-            <div class="card-footer flex-footer">
+            <div class="card-footer">
               <a href="projects/neon-escapes/index.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Play in Browser</a>
+              <a href="https://github.com/maxgkdev/HTML5_Engine" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Engine Source</a>
             </div>
-          </div>
+          </article>
 
-          <!-- Lumkee -->
-          <div class="card scroll-reveal stagger-1">
+          <article class="card scroll-reveal stagger-1">
             <div class="card-content">
               <span class="eyebrow">Collaborative Game Dev</span>
               <h3>Lumkee</h3>
-              <p>A collaborative game development project where I was responsible for engineering core gameplay mechanics. I implemented the interactive item systems, coin collection logic, and the custom player HUD.</p>
+              <p>
+                A collaborative game development project where I engineered core gameplay mechanics—implementing interactive item systems, coin collection logic, and the custom player HUD.
+              </p>
               <div class="tags">
                 <span class="tag">Gameplay Systems</span>
                 <span class="tag">UI / HUD Engineering</span>
                 <span class="tag">State Logic</span>
               </div>
             </div>
-            <div class="card-footer flex-footer">
+            <div class="card-footer">
               <a href="https://hasusstudio.itch.io/lumkee" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">View on Itch.io</a>
             </div>
-          </div>
-
+          </article>
         </div>
       </div>
     </section>
 
     <!-- SKILLS -->
-    <section id="skills" class="section-padding">
+    <section id="skills" class="section-padding bg-alt">
       <div class="section-container">
-        <h2 class="section-title scroll-reveal">Technical Arsenal</h2>
-        
+        <div class="section-header scroll-reveal">
+          <span class="eyebrow">Core Capabilities</span>
+          <h2 class="section-title">Technical Arsenal</h2>
+        </div>
+
         <div class="skills-grid">
           <div class="skill-column scroll-reveal">
-            <h3>Cloud & Architecture</h3>
+            <h3>AWS &amp; Serverless</h3>
             <ul>
-              <li>AWS (Lambda, API Gateway, S3, CloudFront)</li>
-              <li>Infrastructure as Code (Terraform)</li>
-              <li>Identity & Security (Cognito, IAM, Secrets Manager)</li>
-              <li>NoSQL Databases (DynamoDB)</li>
+              <li>AWS Lambda &amp; API Gateway</li>
+              <li>Amazon S3 &amp; CloudFront CDN</li>
+              <li>DynamoDB (NoSQL Data Modeling)</li>
+              <li>Route 53 &amp; Edge Delivery</li>
             </ul>
           </div>
-          
+
           <div class="skill-column scroll-reveal stagger-1">
-            <h3>Software Engineering</h3>
+            <h3>IaC, Security &amp; Delivery</h3>
             <ul>
-              <li>Node.js & JavaScript (ES6+)</li>
-              <li>C# & C++</li>
-              <li>Object-Oriented Programming & State Machines</li>
-              <li>Git, Linux / Bash & CI/CD Pipelines</li>
+              <li>Terraform (Infrastructure as Code)</li>
+              <li>IAM, Cognito &amp; Secrets Manager</li>
+              <li>Git &amp; Automated CI/CD Pipelines</li>
+              <li>Linux &amp; Bash Scripting</li>
+            </ul>
+          </div>
+
+          <div class="skill-column scroll-reveal stagger-2">
+            <h3>Systems &amp; Languages</h3>
+            <ul>
+              <li>Node.js &amp; JavaScript (ES6+)</li>
+              <li>C# &amp; C++</li>
+              <li>OOP &amp; State Machine Architecture</li>
+              <li>HTML5 Canvas &amp; Custom Engines</li>
             </ul>
           </div>
         </div>
@@ -313,7 +477,21 @@ resource "aws_iam_role_policy" "lambda_secrets" {
     </section>
   </main>
 
-  <footer>
+  <footer id="contact">
+    <div class="footer-cta">
+      <div class="footer-cta-text">
+        <span class="eyebrow">Get in Touch</span>
+        <h2>Open to Cloud Solutions Architect &amp; Backend Roles</h2>
+        <p>Available to discuss serverless AWS migrations, Terraform infrastructure, or backend engineering opportunities.</p>
+      </div>
+      <div class="footer-cta-actions">
+        <a href="mailto:maxgonzalezkoop@gmail.com" class="btn btn-primary">Email Me</a>
+        <button type="button" class="btn btn-secondary copy-email-btn" data-email="maxgonzalezkoop@gmail.com">
+          <span class="btn-label">Copy Email</span>
+        </button>
+      </div>
+    </div>
+
     <div class="footer-content">
       <p>&copy; 2026 Max González Koop. Engineered with precision.</p>
       <div class="social-links">
@@ -322,6 +500,15 @@ resource "aws_iam_role_policy" "lambda_secrets" {
       </div>
     </div>
   </footer>
+
+  <!-- Fullscreen Architecture Diagram Modal -->
+  <dialog id="diagram-modal" class="diagram-modal" aria-label="Expanded AWS Architecture Diagram">
+    <div class="modal-header">
+      <span class="modal-title">AWS Region (eu-south-2) &mdash; System Topology</span>
+      <button type="button" class="modal-close" id="close-modal-btn" aria-label="Close expanded diagram">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-svg-slot"></div>
+  </dialog>
 
   <script src="script.js" defer></script>
 </body>
