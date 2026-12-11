@@ -86,7 +86,8 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     
     const targetElement = document.querySelector(targetId);
     if (targetElement) {
-      const headerOffset = 60;
+      const nav = document.querySelector('nav');
+      const headerOffset = nav ? nav.offsetHeight + 12 : 60;
       const elementPosition = targetElement.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.scrollY - headerOffset;
   
