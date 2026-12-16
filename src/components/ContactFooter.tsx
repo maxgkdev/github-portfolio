@@ -3,7 +3,7 @@ import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { NAV_ITEMS, PROFILE } from "@/data/portfolio";
+import { FEATURED_PROJECT, NAV_ITEMS, PROFILE } from "@/data/portfolio";
 
 export function ContactFooter() {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -20,23 +20,21 @@ export function ContactFooter() {
 
   return (
     <>
-      {/* Closing Contact Banner */}
       <section id="contact" className="py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Card className="overflow-hidden border-border/80 bg-card shadow-sm">
             <CardContent className="relative p-7 sm:p-10 md:p-12">
               <div className="grid items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-7">
+                <div className="min-w-0 lg:col-span-7">
                   <p className="font-mono text-xs font-medium uppercase tracking-wider text-cloud-amber">
-                    Get in Touch
+                    Contact
                   </p>
                   <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
-                    Ready to Architect Reliable Cloud Infrastructure?
+                    Open to Cloud Architecture &amp; Backend Roles
                   </h2>
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    Open to Cloud Solutions Architect, AWS Cloud Engineer, and
-                    Backend Infrastructure roles. Reach out directly or inspect my
-                    repositories on GitHub.
+                    Available to discuss AWS Solutions Architect, Cloud Engineer,
+                    and serverless infrastructure opportunities.
                   </p>
                 </div>
 
@@ -48,7 +46,7 @@ export function ContactFooter() {
                   >
                     <a href={`mailto:${PROFILE.email}`}>
                       <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-                      Email Max
+                      Email Me
                     </a>
                   </Button>
 
@@ -65,7 +63,7 @@ export function ContactFooter() {
                           className="mr-1.5 h-4 w-4 text-cloud-emerald"
                           aria-hidden="true"
                         />
-                        Copied Email
+                        Copied
                       </>
                     ) : (
                       <>
@@ -81,7 +79,6 @@ export function ContactFooter() {
         </div>
       </section>
 
-      {/* Structured Developer Footer */}
       <footer className="border-t border-border/80 bg-surface-subtle/70">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-12">
@@ -95,23 +92,15 @@ export function ContactFooter() {
                 </span>
               </div>
               <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
-                {PROFILE.role} · {PROFILE.statusBadge}. Serverless AWS, Terraform
-                IaC, and systems engineering.
+                {PROFILE.role} · {PROFILE.statusBadge}. Serverless AWS
+                infrastructure, Terraform, and backend systems.
               </p>
-
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
-                <span
-                  className="h-2 w-2 rounded-full bg-cloud-emerald"
-                  aria-hidden="true"
-                />
-                <span>All static &amp; AWS demo routes operational</span>
-              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
               <div>
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Sections
+                  Navigation
                 </h3>
                 <ul className="mt-3 space-y-2.5">
                   {NAV_ITEMS.map((item) => (
@@ -129,12 +118,12 @@ export function ContactFooter() {
 
               <div>
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Deployments
+                  Featured Work
                 </h3>
                 <ul className="mt-3 space-y-2.5">
                   <li>
                     <a
-                      href="https://d2tjksce0qbw7r.cloudfront.net/"
+                      href={FEATURED_PROJECT.liveDemoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -145,23 +134,23 @@ export function ContactFooter() {
                   </li>
                   <li>
                     <a
-                      href="./projects/neon-escapes/index.html"
+                      href={FEATURED_PROJECT.sourceCodeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
                     >
-                      Neon Escape
+                      AWS Terraform Repo
                       <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                     </a>
                   </li>
                   <li>
                     <a
-                      href="https://hasusstudio.itch.io/lumkee"
+                      href="https://github.com/maxgkdev/AWS-Examples"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
                     >
-                      Lumkee (Itch.io)
+                      AWS-Examples
                       <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                     </a>
                   </li>
@@ -212,7 +201,7 @@ export function ContactFooter() {
 
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <p className="text-xs text-muted-foreground">
-              &copy; {PROFILE.year} {PROFILE.name}. Engineered with precision.
+              &copy; {PROFILE.year} {PROFILE.name}
             </p>
             <a
               href="#hero"

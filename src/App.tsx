@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
-import { PillarsBento } from "@/components/PillarsBento";
 import { FeaturedArchitecture } from "@/components/FeaturedArchitecture";
 import { CloudLabs } from "@/components/CloudLabs";
 import { EngineeringBackground } from "@/components/EngineeringBackground";
@@ -32,7 +31,6 @@ export default function App() {
     { scope: appRef }
   );
 
-  // Refresh ScrollTrigger positions once web fonts settle
   useEffect(() => {
     let active = true;
     if ("fonts" in document) {
@@ -62,7 +60,6 @@ export default function App() {
 
         <main id="main-content">
           <Hero />
-          <PillarsBento />
           <FeaturedArchitecture />
           <CloudLabs />
           <EngineeringBackground />

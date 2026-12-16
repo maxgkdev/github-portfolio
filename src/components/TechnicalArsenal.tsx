@@ -44,15 +44,15 @@ export function TechnicalArsenal() {
         <div className="mb-12 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-mono text-xs font-medium uppercase tracking-wider text-cloud-amber">
-              Technical Arsenal
+              Core Stack
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Cloud Stack &amp; Systems Tooling
+              Technical Skills
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-            Focused on AWS serverless infrastructure, Terraform automation, security
-            boundaries, and strong software engineering fundamentals.
+            Focused on AWS serverless infrastructure, Terraform provisioning,
+            security boundaries, and backend software engineering.
           </p>
         </div>
 
@@ -63,10 +63,7 @@ export function TechnicalArsenal() {
               className="skill-group-card border-border/80 bg-card"
             >
               <CardContent className="p-6">
-                <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-cloud-amber">
-                  {group.eyebrow}
-                </span>
-                <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
+                <h3 className="text-lg font-semibold tracking-tight text-foreground">
                   {group.title}
                 </h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">

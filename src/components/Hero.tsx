@@ -1,50 +1,124 @@
-import { useRef } from "react";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Cloud,
-  Gamepad2,
-  Mail,
-  Terminal,
-} from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowDownRight, ArrowUpRight, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { FEATURED_PROJECT, HERO_SPECS, PROFILE } from "@/data/portfolio";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { CloudArchitectureHub } from "@/components/CloudArchitectureHub";
+import { GridBeamBackground } from "@/components/GridBeamBackground";
+import { PROFILE } from "@/data/portfolio";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
+  const hubWrapRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Masked editorial headline choreography + staggered hero reveal
         const tl = gsap.timeline({
-          defaults: { duration: 0.65, ease: "power3.out" },
+          defaults: { duration: 0.75, ease: "power4.out" },
         });
 
-        tl.from(".hero-stagger", {
+        tl.from(".hero-badge", {
           opacity: 0,
-          y: 22,
-          stagger: 0.08,
+          y: 14,
+          duration: 0.55,
           clearProps: "transform",
-        }).from(
-          ".hero-spec-card",
-          {
-            opacity: 0,
-            y: 24,
-            scale: 0.985,
-            duration: 0.7,
-            clearProps: "transform",
-          },
-          "<0.16"
-        );
+        })
+          .from(
+            ".hero-line",
+            {
+              yPercent: 110,
+              opacity: 0,
+              stagger: 0.1,
+              duration: 0.85,
+              clearProps: "transform",
+            },
+            "<0.08"
+          )
+          .from(
+            ".hero-copy",
+            {
+              opacity: 0,
+              y: 18,
+              stagger: 0.08,
+              duration: 0.65,
+              ease: "power3.out",
+              clearProps: "transform",
+            },
+            "-=0.45"
+          )
+          .from(
+            hubWrapRef.current,
+            {
+              opacity: 0,
+              y: 26,
+              scale: 0.97,
+              duration: 0.85,
+              ease: "power3.out",
+              clearProps: "transform",
+            },
+            "<0.12"
+          );
+
+        // Subtle scroll-linked depth on desktop
+        if (hubWrapRef.current) {
+          gsap.to(hubWrapRef.current, {
+            y: -24,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+        }
       });
+
+      return () => {
+        ScrollTrigger.getAll().forEach((st) => {
+          if (st.trigger === heroRef.current) st.kill();
+        });
+      };
     },
     { scope: heroRef }
   );
+
+  // GSAP quickTo pointer-tracking ambient spotlight (desktop fine pointers only)
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    const spotEl = spotlightRef.current;
+    if (!heroEl || !spotEl) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (reducedMotion || !finePointer) return;
+
+    const xTo = gsap.quickTo(spotEl, "x", { duration: 0.5, ease: "power3.out" });
+    const yTo = gsap.quickTo(spotEl, "y", { duration: 0.5, ease: "power3.out" });
+
+    const onMove = (e: MouseEvent) => {
+      const rect = heroEl.getBoundingClientRect();
+      xTo(e.clientX - rect.left - 240);
+      yTo(e.clientY - rect.top - 240);
+      gsap.to(spotEl, { opacity: 1, duration: 0.35, overwrite: "auto" });
+    };
+
+    const onLeave = () => {
+      gsap.to(spotEl, { opacity: 0, duration: 0.5, overwrite: "auto" });
+    };
+
+    heroEl.addEventListener("mousemove", onMove);
+    heroEl.addEventListener("mouseleave", onLeave);
+    return () => {
+      heroEl.removeEventListener("mousemove", onMove);
+      heroEl.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
 
   return (
     <section
@@ -52,50 +126,57 @@ export function Hero() {
       ref={heroRef}
       className="relative overflow-hidden border-b border-border/70"
     >
-      {/* Subtle masked architectural grid */}
+      {/* 21st.dev Grid Beam Canvas Background */}
+      <GridBeamBackground />
+
+      {/* Pointer-following subtle ambient glow */}
       <div
+        ref={spotlightRef}
         aria-hidden="true"
-        className="bg-architect-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,#000_40%,transparent_100%)] dark:opacity-45"
+        className="pointer-events-none absolute left-0 top-0 h-[480px] w-[480px] rounded-full bg-radial from-amber-500/12 via-sky-500/5 to-transparent opacity-0 blur-3xl will-change-transform dark:from-amber-400/15 dark:via-sky-400/8"
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 md:pb-24 md:pt-20 lg:px-8 lg:pb-28 lg:pt-24">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 md:pb-24 md:pt-20 lg:px-8 lg:pb-28 lg:pt-24">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          {/* Left: Architectural Positioning */}
-          <div className="min-w-0 lg:col-span-7">
-            <div className="hero-stagger mb-6 flex max-w-full flex-wrap items-center gap-2">
+          {/* Left: Executive Cloud Architect Positioning */}
+          <div className="min-w-0 lg:col-span-6">
+            <div className="hero-badge mb-6 flex max-w-full flex-wrap items-center">
               <Badge
                 variant="outline"
-                className="max-w-full gap-2 whitespace-normal rounded-2xl border-border bg-card/90 px-3.5 py-1.5 text-left font-mono text-xs font-medium leading-snug text-foreground shadow-2xs sm:rounded-full"
+                className="max-w-full gap-2 whitespace-normal rounded-2xl border-border bg-card/90 px-3.5 py-1.5 text-left font-mono text-xs font-medium leading-snug text-foreground shadow-2xs backdrop-blur-xs sm:rounded-full"
               >
-                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cloud-emerald opacity-60 motion-reduce:hidden" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-cloud-emerald" />
-                </span>
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full bg-cloud-emerald"
+                  aria-hidden="true"
+                />
                 <span>{PROFILE.statusBadge}</span>
               </Badge>
             </div>
 
-            <h1 className="hero-stagger text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-              {PROFILE.headlineTop}
-              <br />
-              <span className="text-muted-foreground">
-                {PROFILE.headlineBottom.replace(".", "")}
+            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl lg:leading-[1.06]">
+              <span className="block overflow-hidden pb-1">
+                <span className="hero-line block">{PROFILE.headlineTop}</span>
               </span>
-              <span className="text-cloud-amber">.</span>
+              <span className="block overflow-hidden pb-1">
+                <span className="hero-line block text-muted-foreground">
+                  {PROFILE.headlineBottom.replace(".", "")}
+                  <span className="text-cloud-amber">.</span>
+                </span>
+              </span>
             </h1>
 
-            <p className="hero-stagger mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="hero-copy mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               {PROFILE.subtitle}
             </p>
 
-            <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3">
+            <div className="hero-copy mt-8 flex flex-wrap items-center gap-3">
               <Button
                 asChild
                 size="lg"
                 className="min-h-11 rounded-full px-6 text-sm font-medium shadow-xs"
               >
                 <a href="#featured">
-                  Explore Cloud Architecture
+                  View Cloud Architecture
                   <ArrowDownRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
                 </a>
               </Button>
@@ -104,7 +185,7 @@ export function Hero() {
                 asChild
                 variant="outline"
                 size="lg"
-                className="min-h-11 rounded-full bg-card/80 px-5 text-sm font-medium"
+                className="min-h-11 rounded-full bg-card/85 px-5 text-sm font-medium backdrop-blur-xs"
               >
                 <a
                   href={PROFILE.githubUrl}
@@ -128,70 +209,33 @@ export function Hero() {
                 </a>
               </Button>
             </div>
+
+            {/* Clean factual profile metadata strip */}
+            <dl className="hero-copy mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border/70 pt-6 sm:grid-cols-3">
+              <div>
+                <dt className="font-mono text-xs text-muted-foreground">Cloud</dt>
+                <dd className="mt-0.5 text-sm font-medium text-foreground">
+                  AWS ({PROFILE.region})
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-xs text-muted-foreground">IaC</dt>
+                <dd className="mt-0.5 text-sm font-medium text-foreground">
+                  Terraform &amp; CI/CD
+                </dd>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <dt className="font-mono text-xs text-muted-foreground">Stack</dt>
+                <dd className="mt-0.5 text-sm font-medium text-foreground">
+                  Node.js · C# · C++
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Right: Infrastructure Spec Sheet Card */}
-          <div className="hero-spec-card min-w-0 lg:col-span-5">
-            <Card className="overflow-hidden border-border/80 bg-card/95 shadow-sm backdrop-blur-xs">
-              <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-surface-subtle px-4 py-3 sm:px-5">
-                <div className="flex min-w-0 items-center gap-2 font-mono text-xs font-medium text-foreground">
-                  <Terminal className="h-3.5 w-3.5 shrink-0 text-cloud-amber" aria-hidden="true" />
-                  <span className="truncate">architect.profile.hcl</span>
-                </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium text-cloud-emerald">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cloud-emerald" aria-hidden="true" />
-                  PRODUCTION
-                </span>
-              </div>
-
-              <CardContent className="p-5 sm:p-6">
-                <dl className="divide-y divide-border/70">
-                  {HERO_SPECS.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                    >
-                      <dt className="font-mono text-xs text-muted-foreground">
-                        {spec.label}
-                      </dt>
-                      <dd className="text-sm font-medium text-foreground sm:text-right">
-                        {spec.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <Separator className="my-5" />
-
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <a
-                    href={FEATURED_PROJECT.liveDemoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex min-h-11 items-center justify-between rounded-lg border border-border/80 bg-surface-subtle/80 px-3.5 py-2.5 text-xs transition-colors hover:border-cloud-amber/60 hover:bg-secondary/60"
-                  >
-                    <span className="flex items-center gap-2 font-medium text-foreground">
-                      <Cloud className="h-3.5 w-3.5 text-cloud-amber" aria-hidden="true" />
-                      AWS Live PWA
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
-                  </a>
-
-                  <a
-                    href="./projects/neon-escapes/index.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex min-h-11 items-center justify-between rounded-lg border border-border/80 bg-surface-subtle/80 px-3.5 py-2.5 text-xs transition-colors hover:border-cloud-amber/60 hover:bg-secondary/60"
-                  >
-                    <span className="flex items-center gap-2 font-medium text-foreground">
-                      <Gamepad2 className="h-3.5 w-3.5 text-cloud-sky" aria-hidden="true" />
-                      Play Neon Escape
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
-                  </a>
-                </div>
-              </CardContent>
-            </Card>
+          {/* Right: 21st.dev Animated AWS Serverless Hub */}
+          <div ref={hubWrapRef} className="min-w-0 lg:col-span-6">
+            <CloudArchitectureHub />
           </div>
         </div>
       </div>

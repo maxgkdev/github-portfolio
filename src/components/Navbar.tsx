@@ -136,16 +136,13 @@ export function Navbar() {
                     <a
                       href={item.href}
                       className={cn(
-                        "flex min-h-11 items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                        "flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                         activeHash === item.href
                           ? "bg-secondary text-foreground"
                           : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
                       )}
                     >
-                      <span>{item.label}</span>
-                      <span className="font-mono text-[11px] text-muted-foreground/70">
-                        {item.href}
-                      </span>
+                      {item.label}
                     </a>
                   </SheetClose>
                 ))}

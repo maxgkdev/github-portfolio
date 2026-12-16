@@ -23,14 +23,13 @@ export interface WellArchitectedPillar {
   implementation: string;
 }
 
-export interface PillarCard {
+export interface CloudLab {
   id: string;
   eyebrow: string;
   title: string;
   description: string;
-  metric: string;
-  metricLabel: string;
-  icon: "layers" | "shield" | "cpu";
+  tags: string[];
+  repoUrl: string;
 }
 
 export interface BackgroundProject {
@@ -46,22 +45,11 @@ export interface BackgroundProject {
   secondaryCtaLabel?: string;
   secondaryHref?: string;
   isInternalPlayable?: boolean;
-  runtimeMeta: string;
-}
-
-export interface CloudLab {
-  id: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  tags: string[];
-  repoUrl: string;
 }
 
 export interface SkillGroup {
   id: string;
   title: string;
-  eyebrow: string;
   summary: string;
   items: {
     name: string;
@@ -73,11 +61,11 @@ export const PROFILE = {
   name: "Max González Koop",
   monogram: "MGK",
   role: "Cloud Solutions Architect",
-  statusBadge: "AWS Solutions Architect Associate (SAA) Candidate",
+  statusBadge: "AWS Solutions Architect Associate Candidate",
   headlineTop: "Architecting Cloud.",
   headlineBottom: "Engineering Systems.",
   subtitle:
-    "I design resilient, serverless backend infrastructure on AWS provisioned through Terraform, backed by a strong foundation in low-level game engine programming and deterministic state management.",
+    "Designing resilient, serverless AWS infrastructure provisioned with Terraform, backed by a systems foundation in backend and game engine engineering.",
   email: "maxgonzalezkoop@gmail.com",
   githubUrl: "https://github.com/maxgkdev",
   linkedinUrl: "https://linkedin.com/in/max-gonzalez-koop-64b515263/",
@@ -93,82 +81,45 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Contact", href: "#contact" },
 ];
 
-export const HERO_SPECS = [
-  { label: "Primary Cloud", value: "AWS (eu-south-2)" },
-  { label: "Provisioning", value: "Terraform (IaC)" },
-  { label: "Architecture", value: "Serverless & Event-Driven" },
-  { label: "Core Foundation", value: "Node.js, C#, C++, State Machines" },
-] as const;
-
-export const ARCHITECTURAL_PILLARS: PillarCard[] = [
-  {
-    id: "iac",
-    eyebrow: "01 / Reproducibility",
-    title: "Terraform-First Infrastructure",
-    description:
-      "Every AWS resource — from DynamoDB partition keys to CloudFront distributions and IAM execution policies — is declared in version-controlled HCL for repeatable, terminal-driven deployments.",
-    metric: "100%",
-    metricLabel: "Declarative IaC",
-    icon: "layers",
-  },
-  {
-    id: "security",
-    eyebrow: "02 / Zero-Trust Boundaries",
-    title: "Least-Privilege Security by Design",
-    description:
-      "Client bundles never hold secrets. External AI keys are isolated in AWS Secrets Manager behind tightly scoped Lambda IAM roles, paired with Cognito JWT session isolation.",
-    metric: "0",
-    metricLabel: "Exposed Client Keys",
-    icon: "shield",
-  },
-  {
-    id: "systems",
-    eyebrow: "03 / Systems Foundation",
-    title: "Deterministic State & Low-Level Rigor",
-    description:
-      "Years of engineering custom 2D physics loops, state machines, and asynchronous asset pipelines translate directly into disciplined, predictable cloud backends.",
-    metric: "60fps",
-    metricLabel: "Systems Precision",
-    icon: "cpu",
-  },
-];
-
 export const FEATURED_PROJECT = {
-  eyebrow: "Serverless PWA Migration · Supabase/Netlify → AWS",
+  eyebrow: "Serverless PWA Migration · Supabase & Netlify to AWS",
   title: "Recipe Keeper & AI Extractor",
   summary:
-    "Migrated an AI-powered Progressive Web App from Supabase and Netlify into a fully serverless AWS production environment. Provisioned entirely via Terraform (IaC) with automated CI/CD for reproducible deployments.",
+    "Migrated an AI-powered Progressive Web App from Supabase and Netlify into a fully serverless AWS production stack. Provisioned end-to-end with Terraform for repeatable deployments.",
   liveDemoUrl: "https://d2tjksce0qbw7r.cloudfront.net/",
   sourceCodeUrl: "https://github.com/maxgkdev/recipe-keeper-aws-serverless",
   demoCredentials: "guest@recipekeeper.com / HireMe2026!",
-  demoEmail: "guest@recipekeeper.com",
-  demoPassword: "HireMe2026!",
-  regionLabel: "AWS Region: eu-south-2 (Spain)",
+  regionLabel: "AWS eu-south-2 (Spain)",
   highlights: [
     {
       service: "API Gateway & Lambda (Node.js)",
-      detail: "Bypassed browser CORS blocks for reliable server-side web scraping and AI orchestration.",
+      detail:
+        "Server-side scraping and AI extraction layer bypassing browser CORS restrictions.",
     },
     {
       service: "Secrets Manager & IAM",
-      detail: "Locked Google Gemini AI keys behind strictly scoped least-privilege execution roles.",
+      detail:
+        "Google Gemini API credentials isolated behind least-privilege Lambda execution policies.",
     },
     {
       service: "AWS Cognito",
-      detail: "Issued JWT tokens to isolate guest recruiter sessions from synchronized personal cookbooks.",
+      detail:
+        "JWT authentication separating guest recruiter sessions from synchronized personal cookbooks.",
     },
     {
       service: "DynamoDB & S3",
-      detail: "Partitioned NoSQL recipe records by userId alongside private S3 photo storage buckets.",
+      detail:
+        "NoSQL data partitioned by userId and recipeId alongside private S3 image buckets.",
     },
     {
-      service: "CloudFront CDN & Route 53",
-      detail: "Global edge delivery paired with offline-capable Service Worker PWA caching.",
+      service: "CloudFront & Route 53",
+      detail:
+        "Global HTTPS edge delivery paired with offline-capable Service Worker caching.",
     },
   ],
   tags: [
     "AWS Serverless",
-    "Terraform (IaC)",
+    "Terraform",
     "Lambda",
     "API Gateway",
     "DynamoDB",
@@ -181,28 +132,28 @@ export const FEATURED_PROJECT = {
       pillar: "Security",
       focus: "Least-Privilege & Tenant Isolation",
       implementation:
-        "Zero secrets in the browser. Cognito JWTs authenticate API Gateway requests while Lambda fetches the Gemini API key at runtime via a single-ARN Secrets Manager policy.",
+        "Zero secrets in the client bundle. Cognito JWTs authenticate API Gateway calls while Lambda retrieves the Gemini API key at runtime via a single-ARN Secrets Manager policy.",
     },
     {
       pillar: "Reliability",
       focus: "Managed Serverless Resilience",
       implementation:
-        "Stateless Node.js Lambda compute paired with AWS-managed DynamoDB and S3 removes single-server failure domains and supports offline PWA reads via Service Worker caching.",
+        "Stateless Node.js Lambda compute paired with managed DynamoDB and S3 removes single-server failure points and supports offline reads via Service Worker caching.",
     },
     {
       pillar: "Performance Efficiency",
-      focus: "Global Edge + Partitioned NoSQL",
+      focus: "Edge Caching & Partitioned NoSQL",
       implementation:
-        "CloudFront caches static PWA assets at the edge while DynamoDB hash/range keys (userId + recipeId) deliver single-digit millisecond cookbook lookups.",
+        "CloudFront serves static PWA assets from edge locations while DynamoDB hash/range keys (userId + recipeId) provide fast per-user cookbook queries.",
     },
     {
       pillar: "Cost Optimization",
-      focus: "Scale-to-Zero Billing",
+      focus: "Pay-Per-Request Scaling",
       implementation:
-        "DynamoDB PAY_PER_REQUEST, on-demand Lambda invocations, and static S3/CloudFront hosting eliminate idle compute spend while remaining instantly ready for traffic bursts.",
+        "DynamoDB on-demand capacity, Lambda per-invocation billing, and static S3/CloudFront hosting keep idle infrastructure costs near zero.",
     },
   ] as WellArchitectedPillar[],
-  terraformSnippet: `# main.tf - Least-Privilege Lambda & DynamoDB
+  terraformSnippet: `# main.tf — Least-Privilege Lambda & DynamoDB Table
 resource "aws_dynamodb_table" "recipes" {
   name         = "recipe-keeper-vault"
   billing_mode = "PAY_PER_REQUEST"
@@ -246,7 +197,7 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     height: 46,
     inAwsRegion: false,
     role: "Offline-capable Progressive Web App served to browsers and mobile devices with Service Worker caching.",
-    securityNote: "Holds only short-lived Cognito JWT tokens — zero embedded API keys.",
+    securityNote: "Holds only short-lived Cognito JWT tokens — no embedded API keys.",
   },
   {
     id: "route53",
@@ -272,7 +223,7 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     height: 46,
     inAwsRegion: false,
     role: "Global edge CDN delivering static PWA assets with low latency and TLS termination.",
-    securityNote: "Private S3 origin access keeps the web bucket shielded from direct public listing.",
+    securityNote: "Private S3 origin access shields the web bucket from direct public listing.",
   },
   {
     id: "s3-web",
@@ -284,7 +235,7 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     width: 76,
     height: 46,
     inAwsRegion: true,
-    role: "Durable static frontend origin storing compiled PWA HTML, JS, CSS, and manifest assets.",
+    role: "Static frontend origin storing compiled PWA HTML, JS, CSS, and manifest assets.",
     securityNote: "Served exclusively behind CloudFront origin controls.",
   },
   {
@@ -297,8 +248,8 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     width: 82,
     height: 44,
     inAwsRegion: true,
-    role: "Encrypted secret vault storing the Google Gemini API credential outside source control and client bundles.",
-    securityNote: "Accessible only by Lambda's execution role via single-ARN GetSecretValue IAM policy.",
+    role: "Encrypted vault storing the Google Gemini API credential outside source control and client bundles.",
+    securityNote: "Accessible only by Lambda's execution role via a single-ARN GetSecretValue IAM policy.",
   },
   {
     id: "apigw",
@@ -311,7 +262,7 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     height: 46,
     inAwsRegion: true,
     role: "Managed REST API entry point authorizing Cognito JWT requests and routing scraping/AI extraction calls.",
-    securityNote: "Enforces JWT authentication and cleanly bypasses browser CORS limits server-side.",
+    securityNote: "Enforces JWT authentication and handles CORS server-side.",
   },
   {
     id: "lambda",
@@ -323,8 +274,8 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     width: 82,
     height: 46,
     inAwsRegion: true,
-    role: "Serverless Node.js orchestration runtime scraping recipe URLs, calling Gemini OCR/extraction, and persisting structured JSON.",
-    securityNote: "Runs under a least-privilege IAM role scoped strictly to Secrets Manager, DynamoDB, and S3.",
+    role: "Serverless Node.js compute scraping recipe URLs, calling Gemini OCR/extraction, and persisting structured JSON.",
+    securityNote: "Executes under a least-privilege IAM role scoped strictly to Secrets Manager, DynamoDB, and S3.",
   },
   {
     id: "dynamodb",
@@ -336,8 +287,8 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     width: 78,
     height: 46,
     inAwsRegion: true,
-    role: "PAY_PER_REQUEST NoSQL table partitioned by userId (hash) and recipeId (range) for fast multi-tenant isolation.",
-    securityNote: "Recruiter guest sessions stay isolated from personal cookbooks via userId partition key.",
+    role: "PAY_PER_REQUEST NoSQL table partitioned by userId (hash) and recipeId (range) for multi-tenant isolation.",
+    securityNote: "Guest recruiter sessions remain isolated from personal cookbooks via the userId partition key.",
   },
   {
     id: "s3-photos",
@@ -362,8 +313,8 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
     width: 118,
     height: 42,
     inAwsRegion: false,
-    role: "External multimodal AI endpoint invoked exclusively server-side for recipe OCR and structured JSON extraction.",
-    securityNote: "Never contacted directly from the browser; credentials remain strictly server-side.",
+    role: "External multimodal AI endpoint invoked server-side for recipe OCR and structured JSON extraction.",
+    securityNote: "Never called directly from the browser; credentials remain strictly server-side.",
   },
 ];
 
@@ -373,7 +324,7 @@ export const CLOUD_LABS: CloudLab[] = [
     eyebrow: "AWS SAA Study Codebase",
     title: "AWS-Examples",
     description:
-      "A structured collection of AWS CLI scripts, IAM/networking templates, and hands-on lab exercises built while studying for the AWS Solutions Architect Associate certification.",
+      "A structured collection of AWS CLI scripts, IAM and networking templates, and hands-on lab exercises built while studying for the AWS Solutions Architect Associate certification.",
     tags: ["AWS CLI", "Shell / Bash", "IAM & Networking"],
     repoUrl: "https://github.com/maxgkdev/AWS-Examples",
   },
@@ -382,7 +333,7 @@ export const CLOUD_LABS: CloudLab[] = [
     eyebrow: "Security Fundamentals",
     title: "Dummy-Backend-Project",
     description:
-      "A sandbox backend repository built to practice DevSecOps fundamentals—exploring automated pipeline security checks, secret hygiene, and hardened service configuration.",
+      "A sandbox backend repository focused on DevSecOps fundamentals—exploring automated pipeline security checks, secret hygiene, and hardened service configuration.",
     tags: ["DevSecOps", "CI/CD Security", "Backend Patterns"],
     repoUrl: "https://github.com/maxgkdev/Dummy-Backend-Project",
   },
@@ -391,15 +342,15 @@ export const CLOUD_LABS: CloudLab[] = [
 export const BACKGROUND_PROJECTS: BackgroundProject[] = [
   {
     id: "neon-escape",
-    eyebrow: "2D Systems & Physics",
+    eyebrow: "University Project · 2D Physics",
     title: "Neon Escape",
-    subtitle: "Custom Engine Platformer — Playable Static Route",
+    subtitle: "Custom JavaScript Engine Platformer",
     description:
-      "A 2D action-platformer developed using vanilla JavaScript, CSS, and a custom engine framework (HTML5_Engine). Engineered custom player physics and state machine animations, pairing them with an asynchronous JSON pipeline to dynamically parse and instantiate level geometry, power-up entities, and enemy behaviors.",
+      "A university 2D action-platformer built with vanilla JavaScript, CSS, and my custom HTML5_Engine framework. Implemented custom player physics and state-machine animations paired with an asynchronous JSON pipeline for level geometry, power-ups, and enemy behaviors.",
     highlights: [
       "Box2D rigid-body physics integrated with custom state-machine animations",
       "Asynchronous level.json parser spawning geometry, enemies, and power-ups",
-      "Self-contained static runtime preserved directly inside this portfolio",
+      "Preserved as a playable static route in this repository",
     ],
     tags: ["Vanilla JS", "HTML5_Engine", "Box2D", "JSON Pipeline", "Canvas API"],
     ctaLabel: "Play in Browser",
@@ -407,74 +358,69 @@ export const BACKGROUND_PROJECTS: BackgroundProject[] = [
     secondaryCtaLabel: "Engine Source",
     secondaryHref: "https://github.com/maxgkdev/HTML5_Engine",
     isInternalPlayable: true,
-    runtimeMeta: "800×600 Canvas · Box2D · Live Static Build",
   },
   {
     id: "lumkee",
-    eyebrow: "Collaborative Game Dev",
+    eyebrow: "Collaborative Game Development",
     title: "Lumkee",
-    subtitle: "Core Gameplay Systems & Player HUD",
+    subtitle: "Gameplay Systems & Player HUD",
     description:
-      "A collaborative game development project where I was responsible for engineering core gameplay mechanics. I implemented the interactive item systems, coin collection logic, and the custom player HUD.",
+      "A collaborative game development project where I engineered core gameplay mechanics—implementing interactive item systems, coin collection logic, and the custom player HUD.",
     highlights: [
       "Interactive item pickup and state transition mechanics",
-      "Deterministic coin collection logic and scoring pipeline",
-      "Custom responsive player HUD synced to real-time gameplay state",
+      "Coin collection logic and scoring pipeline",
+      "Custom player HUD synchronized to real-time game state",
     ],
-    tags: ["Gameplay Systems", "UI / HUD Engineering", "State Logic", "Team Delivery"],
+    tags: ["Gameplay Systems", "UI / HUD Engineering", "State Logic"],
     ctaLabel: "View on Itch.io",
     href: "https://hasusstudio.itch.io/lumkee",
     isInternalPlayable: false,
-    runtimeMeta: "Published Build · Itch.io Release",
   },
 ];
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: "cloud-iac",
-    eyebrow: "01 / Cloud & IaC",
-    title: "AWS Infrastructure & Delivery",
-    summary: "Designing scalable, reproducible serverless architectures.",
+    title: "AWS & Infrastructure",
+    summary: "Serverless architecture and reproducible provisioning.",
     items: [
       {
-        name: "AWS Compute & Edge",
-        detail: "Lambda, API Gateway, S3, CloudFront, Route 53",
+        name: "Compute & Edge",
+        detail: "AWS Lambda, API Gateway, Amazon S3, CloudFront, Route 53",
       },
       {
         name: "Infrastructure as Code",
-        detail: "Terraform HCL modules, state management, reproducible deploys",
+        detail: "Terraform HCL, modular provisioning, state management",
       },
       {
-        name: "CI/CD & Automation",
-        detail: "Git, GitHub Actions, Linux / Bash terminal workflows",
+        name: "Delivery & Tooling",
+        detail: "Git, GitHub Actions, Linux, Bash scripting",
       },
     ],
   },
   {
     id: "security-data",
-    eyebrow: "02 / Security & Data",
-    title: "Identity, Secrets & NoSQL",
-    summary: "Hardening cloud boundaries with least-privilege controls.",
+    title: "Security & Data",
+    summary: "Identity isolation, secret hygiene, and NoSQL modeling.",
     items: [
       {
         name: "Identity & Access",
-        detail: "AWS IAM scoped execution policies, AWS Cognito JWT isolation",
+        detail: "AWS IAM least-privilege policies, AWS Cognito JWT auth",
       },
       {
         name: "Secrets Management",
-        detail: "AWS Secrets Manager runtime key retrieval, zero client exposure",
+        detail: "AWS Secrets Manager runtime retrieval, zero client keys",
       },
       {
-        name: "NoSQL & Object Storage",
+        name: "Storage & Databases",
         detail: "DynamoDB partition/sort key modeling, private S3 buckets",
       },
     ],
   },
   {
     id: "systems-eng",
-    eyebrow: "03 / Engineering Core",
-    title: "Systems & Application Code",
-    summary: "Low-level discipline applied to modern web & backend stacks.",
+    title: "Software Engineering",
+    summary: "Backend development and low-level systems fundamentals.",
     items: [
       {
         name: "Backend & Web",
@@ -482,11 +428,11 @@ export const SKILL_GROUPS: SkillGroup[] = [
       },
       {
         name: "Systems Languages",
-        detail: "C# & C++ performance-minded engineering",
+        detail: "C# and C++",
       },
       {
-        name: "Architecture Patterns",
-        detail: "Object-Oriented Programming, finite state machines, async pipelines",
+        name: "Core Patterns",
+        detail: "Object-oriented design, finite state machines, async pipelines",
       },
     ],
   },
