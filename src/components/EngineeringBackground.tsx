@@ -41,7 +41,7 @@ export function EngineeringBackground() {
     <section
       id="history"
       ref={sectionRef}
-      className="border-b border-border/70 bg-surface-subtle/60 py-16 md:py-24"
+      className="border-b border-border/70 py-16 md:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 max-w-2xl">
@@ -129,7 +129,7 @@ export function EngineeringBackground() {
                 </CardContent>
               </div>
 
-              <CardFooter className="border-t border-border/60 bg-surface-subtle/40 px-6 py-4 sm:px-7">
+              <CardFooter className="flex flex-wrap items-center gap-2.5 border-t border-border/60 bg-surface-subtle/40 px-6 py-4 sm:px-7">
                 <Button
                   asChild
                   variant={project.isInternalPlayable ? "default" : "outline"}
@@ -147,6 +147,22 @@ export function EngineeringBackground() {
                     <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
                   </a>
                 </Button>
+                {project.secondaryHref && project.secondaryCtaLabel ? (
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="min-h-11 w-full rounded-full sm:w-auto sm:px-5"
+                  >
+                    <a
+                      href={project.secondaryHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {project.secondaryCtaLabel}
+                      <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </Button>
+                ) : null}
               </CardFooter>
             </Card>
           ))}

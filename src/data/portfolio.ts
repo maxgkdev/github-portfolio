@@ -43,8 +43,19 @@ export interface BackgroundProject {
   tags: string[];
   ctaLabel: string;
   href: string;
+  secondaryCtaLabel?: string;
+  secondaryHref?: string;
   isInternalPlayable?: boolean;
   runtimeMeta: string;
+}
+
+export interface CloudLab {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  tags: string[];
+  repoUrl: string;
 }
 
 export interface SkillGroup {
@@ -76,7 +87,7 @@ export const PROFILE = {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Architecture", href: "#featured" },
-  { label: "Principles", href: "#principles" },
+  { label: "Labs", href: "#labs" },
   { label: "Background", href: "#history" },
   { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
@@ -123,10 +134,10 @@ export const ARCHITECTURAL_PILLARS: PillarCard[] = [
 ];
 
 export const FEATURED_PROJECT = {
-  eyebrow: "Serverless PWA Migration",
+  eyebrow: "Serverless PWA Migration · Supabase/Netlify → AWS",
   title: "Recipe Keeper & AI Extractor",
   summary:
-    "Migrated a standalone frontend application into a fully serverless AWS production environment. Provisioned entirely via Terraform (IaC) for reproducible, terminal-driven deployments.",
+    "Migrated an AI-powered Progressive Web App from Supabase and Netlify into a fully serverless AWS production environment. Provisioned entirely via Terraform (IaC) with automated CI/CD for reproducible deployments.",
   liveDemoUrl: "https://d2tjksce0qbw7r.cloudfront.net/",
   sourceCodeUrl: "https://github.com/maxgkdev/recipe-keeper-aws-serverless",
   demoCredentials: "guest@recipekeeper.com / HireMe2026!",
@@ -200,6 +211,11 @@ resource "aws_dynamodb_table" "recipes" {
 
   attribute {
     name = "userId"
+    type = "S"
+  }
+
+  attribute {
+    name = "recipeId"
     type = "S"
   }
 }
@@ -351,6 +367,27 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
   },
 ];
 
+export const CLOUD_LABS: CloudLab[] = [
+  {
+    id: "aws-examples",
+    eyebrow: "AWS SAA Study Codebase",
+    title: "AWS-Examples",
+    description:
+      "A structured collection of AWS CLI scripts, IAM/networking templates, and hands-on lab exercises built while studying for the AWS Solutions Architect Associate certification.",
+    tags: ["AWS CLI", "Shell / Bash", "IAM & Networking"],
+    repoUrl: "https://github.com/maxgkdev/AWS-Examples",
+  },
+  {
+    id: "dummy-backend-project",
+    eyebrow: "Security Fundamentals",
+    title: "Dummy-Backend-Project",
+    description:
+      "A sandbox backend repository built to practice DevSecOps fundamentals—exploring automated pipeline security checks, secret hygiene, and hardened service configuration.",
+    tags: ["DevSecOps", "CI/CD Security", "Backend Patterns"],
+    repoUrl: "https://github.com/maxgkdev/Dummy-Backend-Project",
+  },
+];
+
 export const BACKGROUND_PROJECTS: BackgroundProject[] = [
   {
     id: "neon-escape",
@@ -367,6 +404,8 @@ export const BACKGROUND_PROJECTS: BackgroundProject[] = [
     tags: ["Vanilla JS", "HTML5_Engine", "Box2D", "JSON Pipeline", "Canvas API"],
     ctaLabel: "Play in Browser",
     href: "./projects/neon-escapes/index.html",
+    secondaryCtaLabel: "Engine Source",
+    secondaryHref: "https://github.com/maxgkdev/HTML5_Engine",
     isInternalPlayable: true,
     runtimeMeta: "800×600 Canvas · Box2D · Live Static Build",
   },

@@ -38,7 +38,7 @@ export function TechnicalArsenal() {
     <section
       id="skills"
       ref={sectionRef}
-      className="border-b border-border/70 py-16 md:py-24"
+      className="border-b border-border/70 bg-surface-subtle/60 py-16 md:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

@@ -4,6 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { PillarsBento } from "@/components/PillarsBento";
 import { FeaturedArchitecture } from "@/components/FeaturedArchitecture";
+import { CloudLabs } from "@/components/CloudLabs";
 import { EngineeringBackground } from "@/components/EngineeringBackground";
 import { TechnicalArsenal } from "@/components/TechnicalArsenal";
 import { ContactFooter } from "@/components/ContactFooter";
@@ -63,6 +64,7 @@ export default function App() {
           <Hero />
           <PillarsBento />
           <FeaturedArchitecture />
+          <CloudLabs />
           <EngineeringBackground />
           <TechnicalArsenal />
           <ContactFooter />
