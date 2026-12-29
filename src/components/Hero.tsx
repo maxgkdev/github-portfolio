@@ -1,82 +1,49 @@
-import { useEffect, useRef } from "react";
-import { ArrowDownRight, ArrowUpRight, Mail } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { CloudArchitectureHub } from "@/components/CloudArchitectureHub";
+import { useRef, useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Globe2, Mail } from "lucide-react";
 import { GridBeamBackground } from "@/components/GridBeamBackground";
+import { HeroGlobeScene } from "@/components/HeroGlobeScene";
+import { Magnetic } from "@/components/Magnetic";
 import { PROFILE } from "@/data/portfolio";
+import { EDGE_ORIGIN, EDGE_POPS } from "@/lib/worldGeo";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
 
-export function Hero() {
+interface HeroProps {
+  introReady: boolean;
+}
+
+const SPEC_ITEMS = [
+  { label: "Region", value: "AWS eu-south-2" },
+  { label: "Provisioning", value: "100% Terraform HCL" },
+  { label: "Secrets", value: "Zero client keys" },
+];
+
+const FEATURED_POPS = EDGE_POPS.filter((p) => p.featured);
+
+export function Hero({ introReady }: HeroProps) {
   const heroRef = useRef<HTMLElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
-  const hubWrapRef = useRef<HTMLDivElement>(null);
+  const scrollProgressRef = useRef(0);
+  const hasPlayedIntroRef = useRef(false);
+  const [focusedPopId, setFocusedPopId] = useState<string | null>(null);
 
+  const focusedPop = focusedPopId
+    ? EDGE_POPS.find((p) => p.id === focusedPopId) ?? null
+    : null;
+
+  // Scroll-scrubbed gentle camera pullback driving the 3D globe
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Masked editorial headline choreography + staggered hero reveal
-        const tl = gsap.timeline({
-          defaults: { duration: 0.75, ease: "power4.out" },
+        ScrollTrigger.create({
+          trigger: heroRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+          onUpdate: (self) => {
+            scrollProgressRef.current = self.progress;
+          },
         });
-
-        tl.from(".hero-badge", {
-          opacity: 0,
-          y: 14,
-          duration: 0.55,
-          clearProps: "transform",
-        })
-          .from(
-            ".hero-line",
-            {
-              yPercent: 110,
-              opacity: 0,
-              stagger: 0.1,
-              duration: 0.85,
-              clearProps: "transform",
-            },
-            "<0.08"
-          )
-          .from(
-            ".hero-copy",
-            {
-              opacity: 0,
-              y: 18,
-              stagger: 0.08,
-              duration: 0.65,
-              ease: "power3.out",
-              clearProps: "transform",
-            },
-            "-=0.45"
-          )
-          .from(
-            hubWrapRef.current,
-            {
-              opacity: 0,
-              y: 26,
-              scale: 0.97,
-              duration: 0.85,
-              ease: "power3.out",
-              clearProps: "transform",
-            },
-            "<0.12"
-          );
-
-        // Subtle scroll-linked depth on desktop
-        if (hubWrapRef.current) {
-          gsap.to(hubWrapRef.current, {
-            y: -24,
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-        }
       });
 
       return () => {
@@ -88,154 +55,237 @@ export function Hero() {
     { scope: heroRef }
   );
 
-  // GSAP quickTo pointer-tracking ambient spotlight (desktop fine pointers only)
-  useEffect(() => {
-    const heroEl = heroRef.current;
-    const spotEl = spotlightRef.current;
-    if (!heroEl || !spotEl) return;
+  // Staggered masked entrance synchronized with Preloader curtain lift
+  useGSAP(
+    () => {
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (prefersReducedMotion) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-    if (reducedMotion || !finePointer) return;
+      if (!introReady) {
+        gsap.set(".hero-mask-line", { yPercent: 110, opacity: 0 });
+        gsap.set(".hero-fade", { y: 16, opacity: 0 });
+        gsap.set(".hero-stage", { scale: 0.96, opacity: 0 });
+        return;
+      }
 
-    const xTo = gsap.quickTo(spotEl, "x", { duration: 0.5, ease: "power3.out" });
-    const yTo = gsap.quickTo(spotEl, "y", { duration: 0.5, ease: "power3.out" });
+      if (hasPlayedIntroRef.current) return;
+      hasPlayedIntroRef.current = true;
 
-    const onMove = (e: MouseEvent) => {
-      const rect = heroEl.getBoundingClientRect();
-      xTo(e.clientX - rect.left - 240);
-      yTo(e.clientY - rect.top - 240);
-      gsap.to(spotEl, { opacity: 1, duration: 0.35, overwrite: "auto" });
-    };
-
-    const onLeave = () => {
-      gsap.to(spotEl, { opacity: 0, duration: 0.5, overwrite: "auto" });
-    };
-
-    heroEl.addEventListener("mousemove", onMove);
-    heroEl.addEventListener("mouseleave", onLeave);
-    return () => {
-      heroEl.removeEventListener("mousemove", onMove);
-      heroEl.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
+      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+      tl.to(".hero-mask-line", {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.85,
+        stagger: 0.08,
+        clearProps: "transform",
+      })
+        .to(
+          ".hero-fade",
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.07,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          0.18
+        )
+        .to(
+          ".hero-stage",
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          0.08
+        );
+    },
+    { scope: heroRef, dependencies: [introReady] }
+  );
 
   return (
     <section
       id="hero"
       ref={heroRef}
-      className="relative overflow-hidden border-b border-border/70"
+      className="relative overflow-hidden border-b border-border/80 bg-background text-foreground"
     >
-      {/* 21st.dev Grid Beam Canvas Background */}
-      <GridBeamBackground />
-
-      {/* Pointer-following subtle ambient glow */}
+      {/* Subtle masked architectural grid & theme-aware beams */}
       <div
-        ref={spotlightRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 h-[480px] w-[480px] rounded-full bg-radial from-amber-500/12 via-sky-500/5 to-transparent opacity-0 blur-3xl will-change-transform dark:from-amber-400/15 dark:via-sky-400/8"
+        className="bg-architect-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_78%_72%_at_50%_40%,#000_25%,transparent_88%)]"
+      />
+      <GridBeamBackground className="opacity-35 dark:opacity-50" />
+
+      {/* Crisp soft ambient halo behind the floating 3D globe */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-6%] top-[6%] h-[580px] w-[580px] rounded-full bg-[radial-gradient(circle,rgba(2,132,199,0.08),rgba(234,88,12,0.05)_42%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(56,189,248,0.12),rgba(249,115,22,0.07)_42%,transparent_72%)]"
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 md:pb-24 md:pt-20 lg:px-8 lg:pb-28 lg:pt-24">
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          {/* Left: Executive Cloud Architect Positioning */}
-          <div className="min-w-0 lg:col-span-6">
-            <div className="hero-badge mb-6 flex max-w-full flex-wrap items-center">
-              <Badge
-                variant="outline"
-                className="max-w-full gap-2 whitespace-normal rounded-2xl border-border bg-card/90 px-3.5 py-1.5 text-left font-mono text-xs font-medium leading-snug text-foreground shadow-2xs backdrop-blur-xs sm:rounded-full"
-              >
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full bg-cloud-emerald"
-                  aria-hidden="true"
-                />
-                <span>{PROFILE.statusBadge}</span>
-              </Badge>
-            </div>
+      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-12 lg:gap-6 lg:px-10 lg:py-14">
+        {/* Left: Stark Monochrome Editorial Hero Copy */}
+        <div className="flex min-w-0 flex-col lg:col-span-6">
+          <p className="hero-fade inline-flex w-fit items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span>Madrid, ES · Cloud Solutions Architect</span>
+          </p>
 
-            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-              <span className="block overflow-hidden pb-1">
-                <span className="hero-line block">{PROFILE.headlineTop}</span>
-              </span>
-              <span className="block overflow-hidden pb-1">
-                <span className="hero-line block text-muted-foreground">
-                  {PROFILE.headlineBottom.replace(".", "")}
-                  <span className="text-cloud-amber">.</span>
+          <h1 className="font-display mt-5 text-[clamp(2.15rem,5vw,4.1rem)] font-semibold leading-[1.06] tracking-[-0.036em] text-foreground">
+            <span className="block overflow-hidden pb-1">
+              <span className="hero-mask-line block">Serverless AWS</span>
+            </span>
+            <span className="block overflow-hidden pb-1">
+              <span className="hero-mask-line block">infrastructure,</span>
+            </span>
+            <span className="block overflow-hidden pb-1">
+              <span className="hero-mask-line block">
+                built to{" "}
+                <span className="font-serif text-[1.12em] font-normal italic tracking-normal">
+                  scale to zero.
                 </span>
               </span>
-            </h1>
+            </span>
+          </h1>
 
-            <p className="hero-copy mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {PROFILE.subtitle}
-            </p>
+          <p className="hero-fade mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {PROFILE.subtitle}
+          </p>
 
-            <div className="hero-copy mt-8 flex flex-wrap items-center gap-3">
-              <Button
-                asChild
-                size="lg"
-                className="min-h-11 rounded-full px-6 text-sm font-medium shadow-xs"
+          {/* Magnetic CTA Actions */}
+          <div className="hero-fade mt-8 flex flex-wrap items-center gap-3">
+            <Magnetic strength={0.26}>
+              <a
+                href="#architecture"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-sm transition-colors hover:bg-cloud-amber hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <a href="#featured">
-                  View Cloud Architecture
-                  <ArrowDownRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
-                </a>
-              </Button>
+                <span>Explore Architecture</span>
+                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </Magnetic>
 
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="min-h-11 rounded-full bg-card/85 px-5 text-sm font-medium backdrop-blur-xs"
+            <Magnetic strength={0.22}>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-card/90 px-5 text-sm font-medium text-foreground shadow-xs backdrop-blur-sm transition-colors hover:border-foreground/35 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub
-                  <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
-                </a>
-              </Button>
+                <span>GitHub</span>
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              </a>
+            </Magnetic>
 
-              <Button
-                asChild
-                variant="ghost"
-                size="lg"
-                className="min-h-11 rounded-full px-4 text-sm font-medium text-muted-foreground hover:text-foreground"
+            <Magnetic strength={0.18}>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <a href={`mailto:${PROFILE.email}`}>
-                  <Mail className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                  Contact
-                </a>
-              </Button>
-            </div>
-
-            {/* Clean factual profile metadata strip */}
-            <dl className="hero-copy mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border/70 pt-6 sm:grid-cols-3">
-              <div>
-                <dt className="font-mono text-xs text-muted-foreground">Cloud</dt>
-                <dd className="mt-0.5 text-sm font-medium text-foreground">
-                  AWS ({PROFILE.region})
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-xs text-muted-foreground">IaC</dt>
-                <dd className="mt-0.5 text-sm font-medium text-foreground">
-                  Terraform &amp; CI/CD
-                </dd>
-              </div>
-              <div className="col-span-2 sm:col-span-1">
-                <dt className="font-mono text-xs text-muted-foreground">Stack</dt>
-                <dd className="mt-0.5 text-sm font-medium text-foreground">
-                  Node.js · C# · C++
-                </dd>
-              </div>
-            </dl>
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>Email</span>
+              </a>
+            </Magnetic>
           </div>
 
-          {/* Right: 21st.dev Animated AWS Serverless Hub */}
-          <div ref={hubWrapRef} className="min-w-0 lg:col-span-6">
-            <CloudArchitectureHub />
+          {/* Minimal 3-Column Architectural Spec Strip */}
+          <dl className="hero-fade mt-11 grid grid-cols-1 gap-4 border-t border-border/80 pt-6 sm:grid-cols-3 sm:gap-6">
+            {SPEC_ITEMS.map((spec) => (
+              <div key={spec.label} className="space-y-1">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                  {spec.label}
+                </dt>
+                <dd className="text-sm font-semibold tracking-tight text-foreground">
+                  {spec.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        {/* Right: Open, Spacious Interactive 3D CloudFront Edge Network Globe */}
+        <div className="hero-stage relative flex min-w-0 flex-col lg:col-span-6">
+          {/* Whisper-quiet top telemetry row */}
+          <div className="flex items-center justify-between gap-4 px-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <Globe2 className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+              <span>Global Edge Network · Drag to Orbit</span>
+            </span>
+            <span className="hidden text-foreground/80 sm:inline">
+              Origin: {EDGE_ORIGIN.region}
+            </span>
+          </div>
+
+          {/* Open Floating 3D Globe */}
+          <div className="relative h-[370px] w-full sm:h-[440px] lg:h-[500px]">
+            <HeroGlobeScene
+              focusedPopId={focusedPopId}
+              introReady={introReady}
+              scrollProgressRef={scrollProgressRef}
+            />
+          </div>
+
+          {/* Minimal Edge Route Selector */}
+          <div className="mt-1 flex flex-col gap-2.5 border-t border-border/70 pt-3.5">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 lg:flex-nowrap lg:justify-start">
+              <button
+                type="button"
+                onClick={() => setFocusedPopId(null)}
+                className={cn(
+                  "whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  focusedPopId === null
+                    ? "border-foreground bg-foreground text-background shadow-xs"
+                    : "border-border/80 bg-card/80 text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                )}
+              >
+                Global Mesh
+              </button>
+
+              {FEATURED_POPS.map((pop) => {
+                const isActive = focusedPopId === pop.id;
+                return (
+                  <button
+                    key={pop.id}
+                    type="button"
+                    onClick={() =>
+                      setFocusedPopId((prev) => (prev === pop.id ? null : pop.id))
+                    }
+                    className={cn(
+                      "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[10.5px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      isActive
+                        ? "border-orange-500/50 bg-orange-500/10 font-semibold text-foreground shadow-xs dark:bg-orange-500/15"
+                        : "border-border/80 bg-card/80 text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        isActive ? "bg-cloud-amber" : "bg-sky-500"
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span>{pop.city}</span>
+                    <span className="opacity-65">{pop.latencyMs}ms</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex min-h-5 min-w-0 items-center justify-between gap-4 px-1 font-mono text-[11px] text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate text-center text-foreground/85 lg:text-left">
+                {focusedPop
+                  ? `${focusedPop.city} (${focusedPop.region}) → ${EDGE_ORIGIN.city} (${EDGE_ORIGIN.region}) · ${focusedPop.statusLabel}`
+                  : "6 CloudFront edge routes delivering HTTPS traffic to AWS eu-south-2 (Madrid)."}
+              </span>
+              {focusedPop ? (
+                <span className="hidden shrink-0 font-semibold text-cloud-amber sm:inline">
+                  {focusedPop.latencyMs}ms RTT
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

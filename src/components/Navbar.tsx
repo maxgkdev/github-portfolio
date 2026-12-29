@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -13,23 +13,32 @@ import {
 } from "@/components/ui/sheet";
 import { NAV_ITEMS, PROFILE } from "@/data/portfolio";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Magnetic } from "@/components/Magnetic";
+import { useSmoothScroll } from "@/components/SmoothScroll";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
-  const [activeHash, setActiveHash] = useState<string>("");
+  const [activeHash, setActiveHash] = useState<string>("#hero");
   const [scrolled, setScrolled] = useState(false);
+  const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const { scrollTo } = useSmoothScroll();
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 12);
-
+      setScrolled(window.scrollY > 48);
       const sectionIds = NAV_ITEMS.map((item) => item.href.replace("#", ""));
-      let current = "";
+      let current = "#hero";
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
-        if (rect.top <= 140) {
+        if (rect.top <= 200) {
           current = `#${id}`;
         }
       }
@@ -41,45 +50,109 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const navEl = navRef.current;
+      const activeEl = linkRefs.current[activeHash];
+      if (!navEl || !activeEl) return;
+      const navRect = navEl.getBoundingClientRect();
+      const linkRect = activeEl.getBoundingClientRect();
+      setIndicator({
+        left: linkRect.left - navRect.left,
+        width: linkRect.width,
+        ready: true,
+      });
+    };
+
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [activeHash]);
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-colors duration-200",
+        "sticky top-0 z-50 w-full border-b backdrop-blur-md transition-all duration-300",
         scrolled
-          ? "border-b border-border/80 bg-background/85 backdrop-blur-md"
-          : "border-b border-transparent bg-background/60 backdrop-blur-sm"
+          ? "border-border/80 bg-background/88 shadow-[0_1px_14px_rgba(9,9,11,0.04)]"
+          : "border-border/60 bg-background/75"
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div
+        className={cn(
+          "mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 transition-[height] duration-300 sm:px-8 lg:px-10",
+          scrolled ? "h-14" : "h-16"
+        )}
+      >
+        {/* Left: Original geometric cloud emblem + brand */}
         <a
           href="#hero"
-          className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Back to top — Max González Koop"
+          className="group flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs font-semibold tracking-tight text-foreground shadow-xs transition-colors group-hover:border-cloud-amber/60">
-            {PROFILE.monogram}
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card shadow-xs transition-colors group-hover:border-cloud-amber/60">
+            <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" aria-hidden="true">
+              <polygon
+                points="12,2.5 20.5,7.25 20.5,16.75 12,21.5 3.5,16.75 3.5,7.25"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className="text-foreground/85"
+              />
+              <polygon
+                points="12,7 16.5,9.6 12,12.2 7.5,9.6"
+                fill="#ea580c"
+                fillOpacity="0.9"
+              />
+              <polyline
+                points="7.5,13.6 12,16.2 16.5,13.6"
+                stroke="#0284c7"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold tracking-tight text-foreground">
+          <div className="flex items-center gap-2">
+            <span className="font-display text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
               {PROFILE.name}
             </span>
-            <span className="hidden font-mono text-xs text-muted-foreground lg:inline">
-              {PROFILE.role}
+            <span className="hidden rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground xl:inline-block">
+              {PROFILE.region}
             </span>
-          </span>
+          </div>
         </a>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 md:flex lg:gap-1">
+        {/* Center: Clean hairline desktop navigation with sliding indicator */}
+        <nav
+          ref={navRef}
+          aria-label="Primary navigation"
+          className="relative hidden items-center rounded-full border border-border/75 bg-surface-subtle/80 p-1 lg:flex"
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute bottom-1 left-0 top-1 rounded-full bg-background shadow-xs ring-1 ring-border/80 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              indicator.ready ? "opacity-100" : "opacity-0"
+            )}
+            style={{
+              transform: `translateX(${indicator.left}px)`,
+              width: `${indicator.width}px`,
+            }}
+          />
           {NAV_ITEMS.map((item) => {
             const isActive = activeHash === item.href;
             return (
               <a
                 key={item.href}
+                ref={(el) => {
+                  linkRefs.current[item.href] = el;
+                }}
                 href={item.href}
                 className={cn(
-                  "whitespace-nowrap rounded-md px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:px-3 lg:text-sm",
+                  "relative z-10 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
-                    ? "bg-secondary text-foreground"
-                    : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {item.label}
@@ -88,23 +161,22 @@ export function Navbar() {
           })}
         </nav>
 
+        {/* Right: Theme toggle + magnetic Contact CTA + mobile sheet */}
         <div className="flex items-center gap-2">
           <ThemeToggle />
 
-          <Button
-            asChild
-            size="sm"
-            className="hidden h-9 shrink-0 rounded-full px-3 font-medium md:inline-flex lg:px-4"
-          >
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+          <Magnetic strength={0.22} className="hidden sm:inline-flex">
+            <Button
+              asChild
+              size="sm"
+              className="h-9 rounded-full px-4 text-xs font-medium"
             >
-              GitHub
-              <ArrowUpRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </Button>
+              <a href="#contact">
+                <span>Contact</span>
+                <ArrowUpRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </Button>
+          </Magnetic>
 
           <Sheet>
             <SheetTrigger asChild>
@@ -113,14 +185,14 @@ export function Navbar() {
                 variant="outline"
                 size="icon"
                 aria-label="Open navigation menu"
-                className="h-9 w-9 rounded-full md:hidden"
+                className="h-9 w-9 rounded-full lg:hidden"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] p-6 sm:w-[340px]">
               <SheetHeader className="p-0 text-left">
-                <SheetTitle className="font-semibold tracking-tight">
+                <SheetTitle className="font-display text-lg font-semibold tracking-tight">
                   {PROFILE.name}
                 </SheetTitle>
                 <SheetDescription className="font-mono text-xs">
@@ -131,19 +203,21 @@ export function Navbar() {
               <Separator className="my-4" />
 
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => (
+                {NAV_ITEMS.map((item, idx) => (
                   <SheetClose asChild key={item.href}>
-                    <a
-                      href={item.href}
+                    <button
+                      type="button"
+                      onClick={() => scrollTo(item.href)}
                       className={cn(
-                        "flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                        "flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors",
                         activeHash === item.href
-                          ? "bg-secondary text-foreground"
+                          ? "bg-foreground text-background"
                           : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
                       )}
                     >
-                      {item.label}
-                    </a>
+                      <span>{item.label}</span>
+                      <span className="font-mono text-[10px] opacity-65">0{idx + 1}</span>
+                    </button>
                   </SheetClose>
                 ))}
               </nav>
@@ -156,20 +230,12 @@ export function Navbar() {
                 </Button>
                 <div className="grid grid-cols-2 gap-2">
                   <Button asChild variant="outline" className="min-h-11 rounded-full">
-                    <a
-                      href={PROFILE.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer">
                       GitHub
                     </a>
                   </Button>
                   <Button asChild variant="outline" className="min-h-11 rounded-full">
-                    <a
-                      href={PROFILE.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer">
                       LinkedIn
                     </a>
                   </Button>
@@ -180,14 +246,11 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* GSAP ScrollTrigger reading progress hairline */}
-      <div
-        aria-hidden="true"
-        className="h-[2px] w-full bg-transparent"
-      >
+      {/* Scroll-scrubbed reading hairline pinned under header */}
+      <div aria-hidden="true" className="h-[2px] w-full bg-transparent">
         <div
           id="scroll-progress-bar"
-          className="h-full w-full origin-left scale-x-0 bg-cloud-amber will-change-transform"
+          className="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-sky-500 via-cloud-amber to-emerald-500 will-change-transform"
         />
       </div>
     </header>

@@ -27,18 +27,18 @@ const ARCHITECT_PALETTE: Record<"light" | "dark", PaletteLayers> = {
   },
   dark: {
     h: [
-      { color: [245, 158, 11], op: 0.42 },
-      { color: [56, 189, 248], op: 0.34 },
-      { color: [161, 161, 170], op: 0.2 },
-      { color: [245, 158, 11], op: 0.38 },
-      { color: [56, 189, 248], op: 0.3 },
+      { color: [249, 115, 22], op: 0.42 },
+      { color: [56, 189, 248], op: 0.24 },
+      { color: [161, 161, 170], op: 0.16 },
+      { color: [249, 115, 22], op: 0.36 },
+      { color: [234, 88, 12], op: 0.28 },
     ],
     v: [
-      { color: [56, 189, 248], op: 0.34 },
-      { color: [245, 158, 11], op: 0.42 },
-      { color: [161, 161, 170], op: 0.18 },
-      { color: [245, 158, 11], op: 0.36 },
-      { color: [56, 189, 248], op: 0.32 },
+      { color: [234, 88, 12], op: 0.28 },
+      { color: [249, 115, 22], op: 0.42 },
+      { color: [161, 161, 170], op: 0.16 },
+      { color: [249, 115, 22], op: 0.34 },
+      { color: [56, 189, 248], op: 0.22 },
     ],
   },
 };
@@ -56,29 +56,37 @@ interface GridBeamBackgroundProps {
   rows?: number;
   cols?: number;
   duration?: number;
+  forceScheme?: "light" | "dark";
 }
 
 /**
  * Adapted from 21st.dev `cult-ui/grid-beam` (id 18024).
  * Renders architectural grid dividers with smooth light beams and intersection flares,
- * automatically synced to the active light/dark theme and `prefers-reduced-motion`.
+ * automatically synced to the active light/dark theme (or locked via `forceScheme`).
  */
 export function GridBeamBackground({
   className,
   rows = 6,
   cols = 10,
   duration = 5.5,
+  forceScheme,
 }: GridBeamBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [scheme, setScheme] = useState<"light" | "dark">(() =>
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light"
+    forceScheme
+      ? forceScheme
+      : typeof document !== "undefined" &&
+          document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light"
   );
 
-  // Sync with the document's `.dark` class toggled by ThemeToggle
+  // Sync with the document's `.dark` class toggled by ThemeToggle unless forceScheme is set
   useEffect(() => {
+    if (forceScheme) {
+      setScheme(forceScheme);
+      return;
+    }
     const root = document.documentElement;
     const sync = () => {
       setScheme(root.classList.contains("dark") ? "dark" : "light");
@@ -87,7 +95,7 @@ export function GridBeamBackground({
     const observer = new MutationObserver(sync);
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
-  }, []);
+  }, [forceScheme]);
 
   const schemeRef = useRef(scheme);
   schemeRef.current = scheme;
@@ -104,6 +112,7 @@ export function GridBeamBackground({
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let animId: number | null = null;
+    let isVisible = true;
     const startTime = performance.now();
 
     const resize = () => {
@@ -242,12 +251,44 @@ export function GridBeamBackground({
         }
       }
 
-      animId = requestAnimationFrame(draw);
+      if (isVisible) {
+        animId = requestAnimationFrame(draw);
+      } else {
+        animId = null;
+      }
     };
 
-    animId = requestAnimationFrame(draw);
+    const startLoop = () => {
+      if (animId === null && isVisible) {
+        animId = requestAnimationFrame(draw);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isVisible = entry ? entry.isIntersecting : true;
+        if (isVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0 }
+    );
+    io.observe(canvas);
+
+    startLoop();
     return () => {
-      if (animId !== null) cancelAnimationFrame(animId);
+      stopLoop();
+      io.disconnect();
       ro.disconnect();
     };
   }, [rows, cols, duration]);

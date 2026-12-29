@@ -13,42 +13,114 @@
         <canvas id="myCanvas" width="800" height="600"></canvas>
 
         <div id="menu-container">
-            
+
             <div id="main-menu" class="overlay">
+                <p class="menu-eyebrow">2-STAGE ARCADE CAMPAIGN</p>
                 <h1 class="neon-text">NEON ESCAPE</h1>
-                <p class="pulse">PRESS PLAY TO BEGIN</p>
-                <button id="start-btn" class="menu-btn">PLAY</button>
+
+                <div class="stage-selector" role="group" aria-label="Select Stage">
+                    <button id="stage-btn-1" type="button" class="stage-card selected">
+                        <span class="stage-num">STAGE 01</span>
+                        <span class="stage-name">NEON SKYLINE</span>
+                        <span id="stage-meta-1" class="stage-meta">NO RECORD</span>
+                    </button>
+                    <button id="stage-btn-2" type="button" class="stage-card">
+                        <span class="stage-num">STAGE 02</span>
+                        <span class="stage-name">CORE OVERDRIVE</span>
+                        <span id="stage-meta-2" class="stage-meta">NO RECORD</span>
+                    </button>
+                </div>
+
+                <button id="start-btn" class="menu-btn">PLAY STAGE 01</button>
+                <p class="pulse">PRESS PLAY OR ENTER TO BEGIN</p>
+
+                <div class="controls-hint">
+                    <span><kbd>A/D</kbd> MOVE</span>
+                    <span><kbd>SPACE</kbd> JUMP</span>
+                    <span><kbd>SHIFT</kbd> DASH</span>
+                    <span><kbd>F</kbd> SHOOT</span>
+                    <span><kbd>1-3</kbd> POWERUP</span>
+                    <span><kbd>R</kbd> RESET</span>
+                </div>
             </div>
 
             <div id="game-ui" style="display: none;">
-                <div class="hud-item">TIME: <span id="time-val">0.0</span>s</div>
-                <div class="hud-item">SCORE: <span id="score-val">0</span></div>
+                <div class="hud-left">
+                    <div class="hud-item">TIME <span id="time-val">0.0</span>s</div>
+                    <div class="hud-meta-row">
+                        <span id="sector-label" class="hud-sub">SECTOR 01</span>
+                        <span class="dash-wrap" title="Neon Dash (Shift / K)">
+                            <span class="dash-lbl">DASH</span>
+                            <span id="dash-track"><span id="dash-fill"></span></span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="hud-center" aria-label="Level progress">
+                    <div id="progress-track">
+                        <div id="progress-fill"></div>
+                        <div id="progress-checkpoints"></div>
+                    </div>
+                    <div id="progress-pct">0%</div>
+                </div>
+
+                <div class="hud-right">
+                    <div class="hud-score-row">
+                        <span id="combo-badge" style="display: none;">2x</span>
+                        <div class="hud-item">SCORE <span id="score-val">0</span></div>
+                        <button id="mute-btn" type="button" class="hud-icon-btn" aria-label="Mute audio" title="Mute audio (M)">SFX ON</button>
+                    </div>
+                </div>
             </div>
 
             <div id="pause-menu" class="overlay" style="display: none;">
-                
                 <h2 class="neon-text-blue">PAUSED</h2>
-                <div style="margin-bottom: 30px;">
-                 <label id="volume-label" for="volume-slider">MUSIC VOLUME</label><br>
-                <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.4">
+                <div class="pause-audio-box">
+                    <label id="volume-label" for="volume-slider">MUSIC VOLUME</label><br>
+                    <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.4">
                 </div>
-                <button id="resume-btn" class="menu-btn">RESUME</button>
-                <button id="quit-btn" class="menu-btn">QUIT</button>
+                <div class="pause-actions">
+                    <button id="resume-btn" class="menu-btn">RESUME</button>
+                    <button id="pause-restart-btn" class="menu-btn menu-btn-alt">RESTART STAGE</button>
+                    <button id="quit-btn" class="menu-btn menu-btn-danger">STAGE SELECT</button>
+                </div>
             </div>
 
             <div id="win-menu" class="overlay" style="display: none;">
-                <h1 class="neon-text">YOU WIN!</h1>
-                <h2 class="neon-text-blue">ESCAPE COMPLETE</h2>
-                
-                <h3 class="neon-text-blue" id="final-stats" style="font-size: 18px; margin-bottom: 30px; line-height: 1.5; text-align: center;"></h3>
-                
-                <button id="restart-btn" class="menu-btn">PLAY AGAIN</button>
+                <h1 class="neon-text win-title">STAGE CLEAR!</h1>
+                <h2 id="win-stage-name" class="neon-text-blue win-subtitle">NEON SKYLINE</h2>
+                <div class="win-top-badges">
+                    <div id="rank-badge" class="rank-s">S</div>
+                    <div id="record-badge" style="display: none;">NEW RECORD!</div>
+                </div>
+                <h3 class="neon-text-blue" id="final-stats"></h3>
+                <div class="win-actions">
+                    <button id="next-stage-btn" class="menu-btn menu-btn-alt" style="display: none;">NEXT STAGE →</button>
+                    <button id="restart-btn" class="menu-btn">REPLAY</button>
+                    <button id="win-menu-btn" class="menu-btn menu-btn-danger">MENU</button>
+                </div>
+                <p class="win-hint">PRESS ENTER OR SPACE</p>
             </div>
 
             <div id="inventory-ui">
-                <div id="slot-1" class="slot"><span class="key">1</span><div class="label">EMPTY</div><div class="timer"></div></div>
-                <div id="slot-2" class="slot"><span class="key">2</span><div class="label">EMPTY</div><div class="timer"></div></div>
-                <div id="slot-3" class="slot"><span class="key">3</span><div class="label">EMPTY</div><div class="timer"></div></div>
+                <div id="slot-1" class="slot">
+                    <span class="key">1</span>
+                    <img class="icon" src="" alt="" style="display: none;">
+                    <div class="label">EMPTY</div>
+                    <div class="timer"></div>
+                </div>
+                <div id="slot-2" class="slot">
+                    <span class="key">2</span>
+                    <img class="icon" src="" alt="" style="display: none;">
+                    <div class="label">EMPTY</div>
+                    <div class="timer"></div>
+                </div>
+                <div id="slot-3" class="slot">
+                    <span class="key">3</span>
+                    <img class="icon" src="" alt="" style="display: none;">
+                    <div class="label">EMPTY</div>
+                    <div class="timer"></div>
+                </div>
             </div>
 
         </div>
@@ -58,7 +130,7 @@
 
     <script src="scripts/utils_math.js"></script>
     <script src="scripts/utils_classes.js"></script>
-    
+
     <script src="scripts/renderer.js"></script>
     <script src="scripts/input.js"></script>
     <script src="scripts/audioplayer.js"></script>
@@ -76,6 +148,5 @@
     <script src="Player.js"></script>
     <script src="NeonEscape.js"></script>
 
-    
 </body>
 </html>

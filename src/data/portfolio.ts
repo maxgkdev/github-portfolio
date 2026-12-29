@@ -17,6 +17,19 @@ export interface TopologyNode {
   securityNote: string;
 }
 
+export interface ArchitectureLayer {
+  id: string;
+  index: string;
+  shortLabel: string;
+  title: string;
+  subtitle: string;
+  metric: string;
+  description: string;
+  services: string[];
+  guarantee: string;
+  accent: "sky" | "amber" | "orange" | "emerald";
+}
+
 export interface WellArchitectedPillar {
   pillar: string;
   focus: string;
@@ -30,6 +43,37 @@ export interface CloudLab {
   description: string;
   tags: string[];
   repoUrl: string;
+}
+
+export interface TraceStep {
+  id: string;
+  from: string;
+  to: string;
+  edgeId: string | null;
+  label: string;
+  log: string;
+  latencyMs: number;
+  status: "ok" | "hit" | "blocked";
+}
+
+export interface TraceScenario {
+  id: "extract" | "static" | "unauth" | "offline";
+  shortLabel: string;
+  title: string;
+  endpoint: string;
+  outcomeLabel: string;
+  outcomeTone: "ok" | "hit" | "blocked";
+  totalMs: number;
+  summary: string;
+  steps: TraceStep[];
+}
+
+export interface TerraformApplyStep {
+  id: string;
+  resource: string;
+  action: string;
+  duration: string;
+  highlightLines?: number[];
 }
 
 export interface BackgroundProject {
@@ -61,11 +105,10 @@ export const PROFILE = {
   name: "Max González Koop",
   monogram: "MGK",
   role: "Cloud Solutions Architect",
-  statusBadge: "AWS Solutions Architect Associate Candidate",
   headlineTop: "Architecting Cloud.",
   headlineBottom: "Engineering Systems.",
   subtitle:
-    "Designing resilient, serverless AWS infrastructure provisioned with Terraform, backed by a systems foundation in backend and game engine engineering.",
+    "I design serverless AWS backends provisioned with Terraform — shaped by years of writing game physics engines, state machines, and Node.js/C++ systems from scratch.",
   email: "maxgonzalezkoop@gmail.com",
   githubUrl: "https://github.com/maxgkdev",
   linkedinUrl: "https://linkedin.com/in/max-gonzalez-koop-64b515263/",
@@ -74,18 +117,74 @@ export const PROFILE = {
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Architecture", href: "#featured" },
+  { label: "Overview", href: "#hero" },
+  { label: "Architecture", href: "#architecture" },
+  { label: "Case Study", href: "#featured" },
   { label: "Labs", href: "#labs" },
-  { label: "Background", href: "#history" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" },
+  { label: "Systems", href: "#history" },
+  { label: "Stack", href: "#skills" },
+];
+
+export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
+  {
+    id: "edge",
+    index: "01",
+    shortLabel: "Edge",
+    title: "Edge & Global Delivery",
+    subtitle: "DNS, TLS termination & private static origin",
+    metric: "TLS 1.3 · 16ms",
+    description:
+      "Authoritative Route 53 DNS routes requests to the nearest CloudFront edge PoP. Compiled PWA bundles stay shielded inside a private S3 origin accessed exclusively via Origin Access Control.",
+    services: ["Route 53", "CloudFront", "OAC", "S3 Web Origin"],
+    guarantee: "Zero public bucket exposure with edge-cached static delivery.",
+    accent: "sky",
+  },
+  {
+    id: "ingress",
+    index: "02",
+    shortLabel: "Ingress",
+    title: "Identity & Zero-Trust Ingress",
+    subtitle: "JWT authorization & managed CORS boundary",
+    metric: "401 At Edge",
+    description:
+      "API Gateway validates Cognito JWT tokens before a single line of backend compute executes. Invalid or tampered requests are rejected right at ingress with zero downstream cost.",
+    services: ["AWS Cognito", "JWT Authorizer", "API Gateway", "CORS Proxy"],
+    guarantee: "Unauthorized callers never invoke Lambda, Secrets Manager, or AI APIs.",
+    accent: "amber",
+  },
+  {
+    id: "compute",
+    index: "03",
+    shortLabel: "Compute",
+    title: "Ephemeral Compute & Secrets",
+    subtitle: "Stateless Node.js execution with runtime credentials",
+    metric: "Single-ARN IAM",
+    description:
+      "Event-driven Lambda functions scrape URLs and call the external Gemini API server-side. Credentials live encrypted in Secrets Manager and are fetched under a scoped single-ARN policy.",
+    services: ["AWS Lambda", "Secrets Manager", "IAM Policy", "Gemini API"],
+    guarantee: "Zero secrets shipped in the client bundle or committed to Git.",
+    accent: "orange",
+  },
+  {
+    id: "data",
+    index: "04",
+    shortLabel: "Data",
+    title: "Partitioned Data & IaC",
+    subtitle: "Multi-tenant NoSQL, private media & repeatable Terraform",
+    metric: "Zero Idle Cost",
+    description:
+      "On-demand DynamoDB tables partition records by userId + recipeId alongside private S3 photo storage. Every IAM rule, table, API route, and CDN policy deploys cleanly via Terraform HCL.",
+    services: ["DynamoDB", "Private S3", "Terraform HCL", "PAY_PER_REQUEST"],
+    guarantee: "Strict tenant isolation paired with reproducible, near-zero idle spend.",
+    accent: "emerald",
+  },
 ];
 
 export const FEATURED_PROJECT = {
   eyebrow: "Serverless PWA Migration · Supabase & Netlify to AWS",
   title: "Recipe Keeper & AI Extractor",
   summary:
-    "Migrated an AI-powered Progressive Web App from Supabase and Netlify into a fully serverless AWS production stack. Provisioned end-to-end with Terraform for repeatable deployments.",
+    "Moved an AI recipe PWA off Supabase and Netlify onto a serverless AWS stack in eu-south-2 — moving URL scraping server-side to bypass browser CORS, isolating Gemini API keys inside Secrets Manager, and provisioning every resource in Terraform.",
   liveDemoUrl: "https://d2tjksce0qbw7r.cloudfront.net/",
   sourceCodeUrl: "https://github.com/maxgkdev/recipe-keeper-aws-serverless",
   demoCredentials: "guest@recipekeeper.com / HireMe2026!",
@@ -336,6 +435,218 @@ export const CLOUD_LABS: CloudLab[] = [
       "A sandbox backend repository focused on DevSecOps fundamentals—exploring automated pipeline security checks, secret hygiene, and hardened service configuration.",
     tags: ["DevSecOps", "CI/CD Security", "Backend Patterns"],
     repoUrl: "https://github.com/maxgkdev/Dummy-Backend-Project",
+  },
+];
+
+export const TRACE_SCENARIOS: TraceScenario[] = [
+  {
+    id: "extract",
+    shortLabel: "AI Extract",
+    title: "POST /extract-recipe · AI Flow",
+    endpoint: "POST /v1/extract",
+    outcomeLabel: "200 OK",
+    outcomeTone: "ok",
+    totalMs: 746,
+    summary:
+      "Cognito JWT verified at API Gateway, secret retrieved at runtime from Secrets Manager, structured JSON extracted via Gemini, and persisted per userId.",
+    steps: [
+      {
+        id: "ext-1",
+        from: "client",
+        to: "apigw",
+        edgeId: "edge-client-apigw",
+        label: "JWT Verified",
+        log: 'apigw.authorizer: cognito_jwt="valid" route="POST /v1/extract"',
+        latencyMs: 14,
+        status: "ok",
+      },
+      {
+        id: "ext-2",
+        from: "apigw",
+        to: "lambda",
+        edgeId: "edge-apigw-lambda",
+        label: "Warm Lambda Invoke",
+        log: 'lambda.invoke: runtime="nodejs20.x" cold_start=false',
+        latencyMs: 38,
+        status: "ok",
+      },
+      {
+        id: "ext-3",
+        from: "lambda",
+        to: "secrets",
+        edgeId: "edge-lambda-secrets",
+        label: "IAM GetSecretValue",
+        log: 'iam.check: action="secretsmanager:GetSecretValue" resource="gemini-arn" effect="ALLOW"',
+        latencyMs: 11,
+        status: "ok",
+      },
+      {
+        id: "ext-4",
+        from: "lambda",
+        to: "gemini",
+        edgeId: "edge-lambda-gemini",
+        label: "Gemini OCR & JSON",
+        log: 'gemini.extract: mode="multimodal-json" fields=8 status=200',
+        latencyMs: 640,
+        status: "ok",
+      },
+      {
+        id: "ext-5",
+        from: "lambda",
+        to: "dynamodb",
+        edgeId: "edge-lambda-dynamodb",
+        label: "DynamoDB PutItem",
+        log: 'dynamodb.put: table="recipe-keeper-vault" pk="userId" sk="recipeId"',
+        latencyMs: 19,
+        status: "ok",
+      },
+      {
+        id: "ext-6",
+        from: "lambda",
+        to: "s3-photos",
+        edgeId: "edge-lambda-s3-photos",
+        label: "S3 Private PutObject",
+        log: 's3.put: bucket="recipe-photos-private" acl="private" status=200',
+        latencyMs: 24,
+        status: "ok",
+      },
+    ],
+  },
+  {
+    id: "static",
+    shortLabel: "Edge PWA",
+    title: "GET / · Edge PWA",
+    endpoint: "GET /index.html",
+    outcomeLabel: "200 OK (HIT)",
+    outcomeTone: "hit",
+    totalMs: 24,
+    summary:
+      "Global CloudFront edge caches compiled PWA assets and verifies origin access controls without exposing the private S3 web bucket.",
+    steps: [
+      {
+        id: "st-1",
+        from: "client",
+        to: "route53",
+        edgeId: "edge-client-route53",
+        label: "DNS Resolve",
+        log: 'route53.dns: query="A/AAAA" routing="latency" region="eu-south-2"',
+        latencyMs: 8,
+        status: "hit",
+      },
+      {
+        id: "st-2",
+        from: "route53",
+        to: "cloudfront",
+        edgeId: "edge-route53-cloudfront",
+        label: "TLS + Edge Cache HIT",
+        log: 'cloudfront.edge: tls="1.3" x_cache="Hit from cloudfront"',
+        latencyMs: 16,
+        status: "hit",
+      },
+      {
+        id: "st-3",
+        from: "cloudfront",
+        to: "s3-web",
+        edgeId: "edge-cloudfront-s3-web",
+        label: "OAC Origin Verified",
+        log: 's3.origin: origin_access_control="verified" origin_hit=0ms',
+        latencyMs: 0,
+        status: "hit",
+      },
+    ],
+  },
+  {
+    id: "unauth",
+    shortLabel: "Chaos: 401",
+    title: "Chaos: Invalid JWT",
+    endpoint: "POST /v1/extract",
+    outcomeLabel: "401 BLOCKED",
+    outcomeTone: "blocked",
+    totalMs: 12,
+    summary:
+      "API Gateway's Cognito authorizer rejects missing or tampered tokens at ingress — Lambda, Secrets Manager, Gemini, and DynamoDB are never invoked.",
+    steps: [
+      {
+        id: "un-1",
+        from: "client",
+        to: "apigw",
+        edgeId: "edge-client-apigw",
+        label: "401 Unauthorized",
+        log: 'apigw.authorizer: jwt="INVALID" status=401 downstream_invocations=0',
+        latencyMs: 12,
+        status: "blocked",
+      },
+    ],
+  },
+  {
+    id: "offline",
+    shortLabel: "Offline SW",
+    title: "Offline PWA Cache",
+    endpoint: "GET /recipes/saved",
+    outcomeLabel: "200 OK (SW)",
+    outcomeTone: "hit",
+    totalMs: 3,
+    summary:
+      "Service Worker intercepts read requests offline and serves previously synced recipes directly from browser storage with zero AWS round-trips.",
+    steps: [
+      {
+        id: "off-1",
+        from: "client",
+        to: "client",
+        edgeId: null,
+        label: "Service Worker HIT",
+        log: 'sw.fetch: network="offline" cache="recipe-pwa-v1" aws_calls=0',
+        latencyMs: 3,
+        status: "hit",
+      },
+    ],
+  },
+];
+
+export const TERRAFORM_APPLY_STEPS: TerraformApplyStep[] = [
+  {
+    id: "tf-1",
+    resource: "aws_s3_bucket.web",
+    action: "Creating...",
+    duration: "1.1s",
+  },
+  {
+    id: "tf-2",
+    resource: "aws_dynamodb_table.recipes",
+    action: "Creating...",
+    duration: "4.2s",
+    highlightLines: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+  },
+  {
+    id: "tf-3",
+    resource: "aws_secretsmanager_secret.gemini",
+    action: "Creating...",
+    duration: "0.8s",
+  },
+  {
+    id: "tf-4",
+    resource: "aws_iam_role_policy.lambda_secrets",
+    action: "Creating...",
+    duration: "0.6s",
+    highlightLines: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+  },
+  {
+    id: "tf-5",
+    resource: "aws_lambda_function.extractor",
+    action: "Creating...",
+    duration: "3.4s",
+  },
+  {
+    id: "tf-6",
+    resource: "aws_apigatewayv2_api.rest",
+    action: "Creating...",
+    duration: "1.3s",
+  },
+  {
+    id: "tf-7",
+    resource: "aws_cloudfront_distribution.pwa",
+    action: "Creating...",
+    duration: "6.8s",
   },
 ];
 

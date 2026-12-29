@@ -15,7 +15,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          gsap: ["gsap", "@gsap/react"],
+          gsap: ["gsap", "@gsap/react", "lenis"],
+          three: ["three"],
           ui: ["radix-ui", "lucide-react"],
         },
       },

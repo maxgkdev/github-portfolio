@@ -4,7 +4,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
@@ -32,6 +34,7 @@
   --color-cloud-emerald: var(--cloud-emerald);
   --color-cloud-sky: var(--cloud-sky);
   --color-surface-subtle: var(--surface-subtle);
+  --color-surface-tint: var(--surface-tint);
   --color-code-bg: var(--code-bg);
   --color-code-fg: var(--code-fg);
 
@@ -45,49 +48,50 @@
 :root {
   --radius: 0.75rem;
 
-  /* Crisp Architectural Light (Default) */
-  --background: #fafafa;
-  --foreground: #111113;
+  /* Crisp Linear / Vercel Architectural Light (Default) */
+  --background: #ffffff;
+  --foreground: #09090b;
   --card: #ffffff;
-  --card-foreground: #111113;
+  --card-foreground: #09090b;
   --popover: #ffffff;
-  --popover-foreground: #111113;
-  --primary: #111113;
-  --primary-foreground: #fafafa;
+  --popover-foreground: #09090b;
+  --primary: #09090b;
+  --primary-foreground: #ffffff;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
   --muted: #f4f4f5;
   --muted-foreground: #52525b;
   --accent: #f4f4f5;
-  --accent-foreground: #111113;
+  --accent-foreground: #09090b;
   --destructive: #dc2626;
   --destructive-foreground: #fafafa;
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #d97706;
+  --ring: #ea580c;
 
-  /* Cloud Architect Semantic Accents */
-  --cloud-amber: #d97706;
-  --cloud-amber-soft: #fef3c7;
+  /* Signal Orange + Architectural Telemetry Accents */
+  --cloud-amber: #ea580c;
+  --cloud-amber-soft: rgba(234, 88, 12, 0.1);
   --cloud-emerald: #059669;
   --cloud-sky: #0284c7;
-  --surface-subtle: #f4f4f6;
-  --code-bg: #111114;
+  --surface-subtle: #f5f4f0;
+  --surface-tint: #f8f7f4;
+  --code-bg: #0c0c0f;
   --code-fg: #f4f4f5;
 }
 
 .dark {
-  /* Precision Carbon Dark (Toggle) */
+  /* Obsidian Precision Dark (Toggle) */
   --background: #09090b;
   --foreground: #fafafa;
-  --card: #111114;
+  --card: #101013;
   --card-foreground: #fafafa;
-  --popover: #111114;
+  --popover: #101013;
   --popover-foreground: #fafafa;
   --primary: #fafafa;
   --primary-foreground: #09090b;
   --secondary: #18181b;
-  --secondary-foreground: #f4f4f5;
+  --secondary-foreground: #fafafa;
   --muted: #18181b;
   --muted-foreground: #a1a1aa;
   --accent: #18181b;
@@ -96,14 +100,15 @@
   --destructive-foreground: #fafafa;
   --border: #27272a;
   --input: #27272a;
-  --ring: #f59e0b;
+  --ring: #f97316;
 
-  /* Cloud Architect Semantic Accents */
-  --cloud-amber: #f59e0b;
-  --cloud-amber-soft: rgba(245, 158, 11, 0.14);
+  /* Signal Orange + Architectural Telemetry Accents */
+  --cloud-amber: #f97316;
+  --cloud-amber-soft: rgba(249, 115, 22, 0.14);
   --cloud-emerald: #10b981;
   --cloud-sky: #38bdf8;
-  --surface-subtle: #131316;
+  --surface-subtle: #111113;
+  --surface-tint: #111114;
   --code-bg: #0c0c0f;
   --code-fg: #f4f4f5;
 }
@@ -114,12 +119,11 @@
   }
 
   html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4.5rem;
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased selection:bg-amber-500/20 selection:text-foreground overflow-x-hidden;
+    @apply bg-background text-foreground font-sans antialiased selection:bg-orange-500/20 selection:text-foreground overflow-x-hidden;
   }
 }
 
@@ -129,6 +133,47 @@
     linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* Subtle 1px vertical architectural frame hairlines */
+.architect-hairline-grid {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--border) 48%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 25% 100%;
+}
+
+/* Tactile procedural micro-grain texture (offline inline SVG, zero network fetches) */
+.bg-tactile-grain {
+  position: relative;
+}
+
+.bg-tactile-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  z-index: 0;
+}
+
+/* Cursor-reactive specular highlight for debossed footer wordmark */
+.debossed-wordmark-lit {
+  -webkit-mask-image: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  mask-image: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
 }
 
 /* Animated SVG data-flow dash respecting reduced motion */
@@ -142,11 +187,91 @@
   animation: flow-dash 1.8s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Circular View Transition wipe for theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Tactile cursor-tracking specular sheen for architectural cards */
+.spotlight-card {
+  position: relative;
+  --spotlight-x: 50%;
+  --spotlight-y: 0%;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    420px circle at var(--spotlight-x) var(--spotlight-y),
+    rgba(234, 88, 12, 0.07),
+    transparent 62%
+  );
+  z-index: 1;
+}
+
+.dark .spotlight-card::before {
+  background: radial-gradient(
+    420px circle at var(--spotlight-x) var(--spotlight-y),
+    rgba(249, 115, 22, 0.1),
+    transparent 62%
+  );
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    280px circle at var(--spotlight-x) var(--spotlight-y),
+    rgba(234, 88, 12, 0.34),
+    transparent 68%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+.dark .spotlight-card::after {
+  background: radial-gradient(
+    280px circle at var(--spotlight-x) var(--spotlight-y),
+    rgba(249, 115, 22, 0.45),
+    transparent 68%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .flow-path {
     animation: none;
+  }
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none;
   }
 }

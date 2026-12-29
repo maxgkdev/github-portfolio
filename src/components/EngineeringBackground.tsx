@@ -1,152 +1,250 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight, CheckCircle2, Play } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { BlueprintDivider } from "@/components/BlueprintDivider";
+import { SpotlightCard } from "@/components/SpotlightCard";
+import { Magnetic } from "@/components/Magnetic";
+import { NeonEscapeModal } from "@/components/NeonEscapeModal";
 import { BACKGROUND_PROJECTS } from "@/data/portfolio";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 export function EngineeringBackground() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [gameOpen, setGameOpen] = useState(false);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".bg-project-card", {
-          opacity: 0,
-          y: 26,
-          duration: 0.65,
-          stagger: 0.12,
-          ease: "power2.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            once: true,
-          },
+        ScrollTrigger.batch(".systems-card", {
+          start: "top 86%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.fromTo(
+              batch,
+              { opacity: 0, y: 24 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.65,
+                stagger: 0.14,
+                ease: "power2.out",
+                clearProps: "transform",
+              }
+            ),
         });
       });
 
       return () => {
         ScrollTrigger.getAll().forEach((st) => {
-          if (st.trigger === sectionRef.current) st.kill();
+          if (st.trigger && sectionRef.current?.contains(st.trigger as Node)) {
+            st.kill();
+          }
         });
       };
     },
     { scope: sectionRef }
   );
 
+  const neonEscape = BACKGROUND_PROJECTS.find((p) => p.isInternalPlayable);
+  const lumkee = BACKGROUND_PROJECTS.find((p) => !p.isInternalPlayable);
+
   return (
     <section
       id="history"
       ref={sectionRef}
-      className="border-b border-border/70 py-16 md:py-24"
+      className="border-b border-border/80 bg-background py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 max-w-2xl">
-          <p className="font-mono text-xs font-medium uppercase tracking-wider text-cloud-amber">
-            Engineering Background
-          </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Prior Systems &amp; University Projects
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <BlueprintDivider
+          index="03"
+          label="Prior Systems Work"
+          meta="Vanilla JS · Box2D · C++"
+        />
+
+        <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
+            Before Cloud:{" "}
+            <span className="font-serif text-[1.12em] font-normal italic tracking-normal">
+              Game Engines
+            </span>
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-            Before focusing on cloud architecture, I built software fundamentals
-            through university and collaborative game projects—working with custom
-            physics loops, state machines, and asynchronous data pipelines.
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            Before focusing on AWS, I wrote a 2D physics engine in vanilla JavaScript
+            and built collaborative gameplay systems — where I learned state machines,
+            async pipelines, and debugging under constraints.
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {BACKGROUND_PROJECTS.map((project) => (
-            <Card
-              key={project.id}
-              className="bg-project-card flex flex-col justify-between overflow-hidden border-border/80 bg-card transition-colors duration-200 hover:border-foreground/25"
-            >
-              <CardContent className="p-6 sm:p-7">
-                <span className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  {project.eyebrow}
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Neon Escape — Playable Feature Bento (7 cols) */}
+          {neonEscape ? (
+            <SpotlightCard className="systems-card group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs lg:col-span-7">
+              <button
+                type="button"
+                onClick={() => setGameOpen(true)}
+                aria-label="Launch Neon Escape playable game inline"
+                className="relative z-10 block aspect-[16/9] w-full cursor-pointer overflow-hidden border-b border-border bg-[#09090b] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <img
+                  src="./projects/neon-escapes/assets/background.png"
+                  alt="Neon Escape synthwave skyline preview"
+                  className="h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/15" />
+
+                <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1 font-mono text-[10px] font-medium text-white backdrop-blur-xs">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                    aria-hidden="true"
+                  />
+                  2 Stages · Playable Inline
+                </div>
+
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="inline-flex h-11 items-center gap-2 rounded-full border border-white/35 bg-black/65 px-5 font-mono text-xs font-semibold text-white shadow-lg backdrop-blur-md transition-all duration-200 group-hover:scale-105 group-hover:border-cloud-amber group-hover:bg-cloud-amber">
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    Launch Engine
+                  </span>
+                </div>
+              </button>
+
+              <div className="relative z-10 flex flex-1 flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <span className="text-foreground">03.1</span> · {neonEscape.eyebrow}
+                  </span>
+
+                  <h3 className="font-display mt-2.5 text-2xl font-semibold tracking-[-0.025em] text-foreground">
+                    {neonEscape.title}
+                  </h3>
+                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                    {neonEscape.subtitle}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {neonEscape.description}
+                  </p>
+
+                  <ul className="mt-4 space-y-2">
+                    {neonEscape.highlights.map((bullet) => (
+                      <li
+                        key={bullet}
+                        className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground sm:text-sm"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cloud-amber"
+                          aria-hidden="true"
+                        />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-5">
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {neonEscape.tags.join(" · ")}
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Magnetic strength={0.22}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => setGameOpen(true)}
+                        className="h-9 rounded-full px-4 text-xs"
+                      >
+                        <Play className="mr-1.5 h-3 w-3 fill-current" aria-hidden="true" />
+                        Play in Browser
+                      </Button>
+                    </Magnetic>
+                    {neonEscape.secondaryHref && neonEscape.secondaryCtaLabel ? (
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="h-9 rounded-full px-4 text-xs"
+                      >
+                        <a
+                          href={neonEscape.secondaryHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {neonEscape.secondaryCtaLabel}
+                          <ArrowUpRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </SpotlightCard>
+          ) : null}
+
+          {/* Lumkee — Clean Collaborative Systems Bento (5 cols) */}
+          {lumkee ? (
+            <SpotlightCard className="systems-card group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-7 lg:col-span-5">
+              <div className="relative z-10">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                  <span className="text-foreground">03.2</span> · {lumkee.eyebrow}
                 </span>
 
-                <h3 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
-                  {project.title}
+                <h3 className="font-display mt-5 text-2xl font-semibold tracking-[-0.025em] text-foreground">
+                  {lumkee.title}
                 </h3>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  {project.subtitle}
+                <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                  {lumkee.subtitle}
                 </p>
 
                 <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  {project.description}
+                  {lumkee.description}
                 </p>
 
-                <ul className="mt-5 space-y-2">
-                  {project.highlights.map((bullet) => (
-                    <li
-                      key={bullet}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground sm:text-sm"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cloud-amber"
-                        aria-hidden="true"
-                      />
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="rounded-md font-mono text-xs font-normal"
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
+                <div className="mt-6 border-t border-border/70 pt-5">
+                  <h4 className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Key Contributions
+                  </h4>
+                  <ul className="mt-3 space-y-2.5">
+                    {lumkee.highlights.map((bullet) => (
+                      <li
+                        key={bullet}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-cloud-amber"
+                          aria-hidden="true"
+                        />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </CardContent>
+              </div>
 
-              <CardFooter className="flex flex-wrap items-center gap-2.5 border-t border-border/60 bg-surface-subtle/40 px-6 py-4 sm:px-7">
-                <Button
-                  asChild
-                  variant={project.isInternalPlayable ? "default" : "outline"}
-                  className="min-h-11 w-full rounded-full sm:w-auto sm:px-6"
-                >
-                  <a
-                    href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {project.isInternalPlayable ? (
-                      <Play className="mr-1.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    ) : null}
-                    {project.ctaLabel}
-                    <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
-                  </a>
-                </Button>
-                {project.secondaryHref && project.secondaryCtaLabel ? (
+              <div className="relative z-10 mt-8 flex flex-col gap-4 border-t border-border/70 pt-5">
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {lumkee.tags.join(" · ")}
+                </span>
+
+                <Magnetic strength={0.2} className="w-fit">
                   <Button
                     asChild
                     variant="outline"
-                    className="min-h-11 w-full rounded-full sm:w-auto sm:px-5"
+                    className="h-10 rounded-full px-5 text-sm"
                   >
-                    <a
-                      href={project.secondaryHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {project.secondaryCtaLabel}
+                    <a href={lumkee.href} target="_blank" rel="noopener noreferrer">
+                      {lumkee.ctaLabel}
                       <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
                     </a>
                   </Button>
-                ) : null}
-              </CardFooter>
-            </Card>
-          ))}
+                </Magnetic>
+              </div>
+            </SpotlightCard>
+          ) : null}
         </div>
       </div>
+
+      <NeonEscapeModal open={gameOpen} onOpenChange={setGameOpen} />
     </section>
   );
 }

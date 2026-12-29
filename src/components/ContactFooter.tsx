@@ -1,218 +1,170 @@
-import { useState } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { FEATURED_PROJECT, NAV_ITEMS, PROFILE } from "@/data/portfolio";
+import { useRef, useState } from "react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Mail, RotateCcw } from "lucide-react";
+import { Magnetic } from "@/components/Magnetic";
+import { PROFILE } from "@/data/portfolio";
 
-export function ContactFooter() {
+interface ContactFooterProps {
+  onReplayIntro: () => void;
+}
+
+export function ContactFooter({ onReplayIntro }: ContactFooterProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const footerRef = useRef<HTMLElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const wm = wordmarkRef.current;
+    if (!wm) return;
+    const rect = wm.getBoundingClientRect();
+    wm.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    wm.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2200);
+      window.setTimeout(() => setCopiedEmail(false), 2400);
     } catch {
       setCopiedEmail(false);
     }
   };
 
   return (
-    <>
-      <section id="contact" className="py-16 md:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <Card className="overflow-hidden border-border/80 bg-card shadow-sm">
-            <CardContent className="relative p-7 sm:p-10 md:p-12">
-              <div className="grid items-center gap-8 lg:grid-cols-12">
-                <div className="min-w-0 lg:col-span-7">
-                  <p className="font-mono text-xs font-medium uppercase tracking-wider text-cloud-amber">
-                    Contact
-                  </p>
-                  <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
-                    Open to Cloud Architecture &amp; Backend Roles
-                  </h2>
-                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    Available to discuss AWS Solutions Architect, Cloud Engineer,
-                    and serverless infrastructure opportunities.
-                  </p>
-                </div>
+    <footer
+      id="contact"
+      ref={footerRef}
+      onPointerMove={handlePointerMove}
+      className="bg-tactile-grain relative overflow-hidden border-t border-white/10 bg-[#09090b] text-zinc-100"
+    >
+      {/* Subtle warm top rim light */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-orange-500/45 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 h-[360px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(249,115,22,0.09),transparent_68%)] blur-3xl"
+      />
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-5 lg:justify-end">
-                  <Button
-                    asChild
-                    size="lg"
-                    className="min-h-11 rounded-full px-6"
-                  >
-                    <a href={`mailto:${PROFILE.email}`}>
-                      <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
-                      Email Me
-                    </a>
-                  </Button>
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28 lg:px-10">
+        {/* Top Architectural CTA Band */}
+        <div className="flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+              Max González Koop · eu-south-2
+            </p>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    onClick={handleCopyEmail}
-                    className="min-h-11 rounded-full px-5 font-mono text-xs"
-                  >
-                    {copiedEmail ? (
-                      <>
-                        <Check
-                          className="mr-1.5 h-4 w-4 text-cloud-emerald"
-                          aria-hidden="true"
-                        />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                        {PROFILE.email}
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+            <h2 className="font-display mt-5 text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl">
+              Open to Cloud &amp; Backend roles{" "}
+              <span className="font-serif text-[1.12em] font-normal italic tracking-normal text-zinc-300">
+                in Madrid or remote.
+              </span>
+            </h2>
 
-      <footer className="border-t border-border/80 bg-surface-subtle/70">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs font-semibold text-foreground">
-                  {PROFILE.monogram}
-                </span>
-                <span className="text-sm font-semibold tracking-tight text-foreground">
-                  {PROFILE.name}
-                </span>
-              </div>
-              <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
-                {PROFILE.role} · {PROFILE.statusBadge}. Serverless AWS
-                infrastructure, Terraform, and backend systems.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-              <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Navigation
-                </h3>
-                <ul className="mt-3 space-y-2.5">
-                  {NAV_ITEMS.map((item) => (
-                    <li key={item.href}>
-                      <a
-                        href={item.href}
-                        className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Featured Work
-                </h3>
-                <ul className="mt-3 space-y-2.5">
-                  <li>
-                    <a
-                      href={FEATURED_PROJECT.liveDemoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      Recipe Keeper PWA
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={FEATURED_PROJECT.sourceCodeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      AWS Terraform Repo
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://github.com/maxgkdev/AWS-Examples"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      AWS-Examples
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
-                  Connect
-                </h3>
-                <ul className="mt-3 space-y-2.5">
-                  <li>
-                    <a
-                      href={PROFILE.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      GitHub
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={PROFILE.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      LinkedIn
-                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={`mailto:${PROFILE.email}`}
-                      className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      Email
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            </div>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base">
+              Happy to talk through the AWS migration, Terraform setup, or share a live
+              walkthrough.
+            </p>
           </div>
 
-          <Separator className="my-8" />
+          <div className="flex flex-wrap items-center gap-2.5 lg:flex-nowrap">
+            <Magnetic strength={0.25}>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-medium text-zinc-950 shadow-sm transition-colors hover:bg-orange-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <span>Copied Email</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4 opacity-80" aria-hidden="true" />
+                    <span>{PROFILE.email}</span>
+                  </>
+                )}
+              </button>
+            </Magnetic>
 
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <p className="text-xs text-muted-foreground">
-              &copy; {PROFILE.year} {PROFILE.name}
-            </p>
+            <Magnetic strength={0.2}>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm font-medium text-zinc-100 backdrop-blur-sm transition-colors hover:border-white/35 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                <Mail className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+                <span>Mail App</span>
+              </a>
+            </Magnetic>
+
+            <Magnetic strength={0.2}>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-1 rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm font-medium text-zinc-100 backdrop-blur-sm transition-colors hover:border-white/35 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+              </a>
+            </Magnetic>
+
+            <Magnetic strength={0.2}>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-1 rounded-full border border-white/15 bg-white/[0.05] px-4 text-sm font-medium text-zinc-100 backdrop-blur-sm transition-colors hover:border-white/35 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                <span>LinkedIn</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+              </a>
+            </Magnetic>
+          </div>
+        </div>
+
+        {/* Mid-Band Tactile Debossed Wordmark with Specular Pointer Reveal */}
+        <div
+          ref={wordmarkRef}
+          aria-hidden="true"
+          className="relative mt-16 select-none overflow-hidden py-4 sm:mt-20 sm:py-6"
+        >
+          <p className="font-display whitespace-nowrap text-center text-[clamp(1.9rem,7.6vw,6.7rem)] font-bold uppercase leading-[0.9] tracking-[-0.04em] text-white/[0.045]">
+            {PROFILE.name}
+          </p>
+          <p className="debossed-wordmark-lit font-display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 whitespace-nowrap text-center text-[clamp(1.9rem,7.6vw,6.7rem)] font-bold uppercase leading-[0.9] tracking-[-0.04em] text-white/[0.18]">
+            {PROFILE.name}
+          </p>
+        </div>
+
+        {/* Minimal Single-Row Colophon */}
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/10 py-6 font-mono text-[11px] text-zinc-500 sm:flex-row">
+          <span>
+            &copy; {PROFILE.year} {PROFILE.name} · {PROFILE.region}
+          </span>
+
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 rounded-sm"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Replay Intro</span>
+            </button>
+
             <a
               href="#hero"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1 text-zinc-200 transition-colors hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 rounded-sm"
             >
-              Back to top
+              <span>Back to top</span>
               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
-      </footer>
-    </>
+      </div>
+    </footer>
   );
 }
