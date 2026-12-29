@@ -127,7 +127,7 @@ export function Hero({ introReady }: HeroProps) {
         className="pointer-events-none absolute right-[-6%] top-[6%] h-[580px] w-[580px] rounded-full bg-[radial-gradient(circle,rgba(2,132,199,0.08),rgba(234,88,12,0.05)_42%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(56,189,248,0.12),rgba(249,115,22,0.07)_42%,transparent_72%)]"
       />
 
-      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-12 lg:gap-6 lg:px-10 lg:py-14">
+      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-8.5rem)] max-w-7xl items-center gap-8 px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-12 lg:gap-6 lg:px-10 lg:py-8">
         {/* Left: Stark Monochrome Editorial Hero Copy */}
         <div className="flex min-w-0 flex-col lg:col-span-6">
           <p className="hero-fade inline-flex w-fit items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
@@ -157,42 +157,38 @@ export function Hero({ introReady }: HeroProps) {
           </p>
 
           {/* Magnetic CTA Actions */}
-          <div className="hero-fade mt-8 flex flex-wrap items-center gap-3">
+          <div className="hero-fade mt-7 flex flex-wrap items-center gap-5">
             <Magnetic strength={0.26}>
               <a
                 href="#architecture"
-                className="inline-flex h-11 items-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-sm transition-colors hover:bg-cloud-amber hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-11 items-center gap-1.5 rounded-[2px] bg-foreground px-6 text-sm font-medium text-background transition-colors hover:bg-cloud-amber hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span>Explore Architecture</span>
                 <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </Magnetic>
 
-            <Magnetic strength={0.22}>
-              <a
-                href={PROFILE.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-card/90 px-5 text-sm font-medium text-foreground shadow-xs backdrop-blur-sm transition-colors hover:border-foreground/35 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              </a>
-            </Magnetic>
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1 border-b border-foreground/30 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            </a>
 
-            <Magnetic strength={0.18}>
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                <span>Email</span>
-              </a>
-            </Magnetic>
+            <a
+              href={`mailto:${PROFILE.email}`}
+              className="inline-flex h-9 items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Mail className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              <span>Email</span>
+            </a>
           </div>
 
           {/* Minimal 3-Column Architectural Spec Strip */}
-          <dl className="hero-fade mt-11 grid grid-cols-1 gap-4 border-t border-border/80 pt-6 sm:grid-cols-3 sm:gap-6">
+          <dl className="hero-fade mt-8 grid grid-cols-1 gap-4 border-t border-border/80 pt-5 sm:grid-cols-3 sm:gap-6 lg:mt-9">
             {SPEC_ITEMS.map((spec) => (
               <div key={spec.label} className="space-y-1">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
@@ -220,7 +216,7 @@ export function Hero({ introReady }: HeroProps) {
           </div>
 
           {/* Open Floating 3D Globe */}
-          <div className="relative h-[370px] w-full sm:h-[440px] lg:h-[500px]">
+          <div className="relative h-[350px] w-full sm:h-[410px] lg:h-[445px]">
             <HeroGlobeScene
               focusedPopId={focusedPopId}
               introReady={introReady}
@@ -229,16 +225,16 @@ export function Hero({ introReady }: HeroProps) {
           </div>
 
           {/* Minimal Edge Route Selector */}
-          <div className="mt-1 flex flex-col gap-2.5 border-t border-border/70 pt-3.5">
+          <div className="mt-1 flex flex-col gap-2 border-t border-border/70 pt-3">
             <div className="flex flex-wrap items-center justify-center gap-1.5 lg:flex-nowrap lg:justify-start">
               <button
                 type="button"
                 onClick={() => setFocusedPopId(null)}
                 className={cn(
-                  "whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "cursor-pointer whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   focusedPopId === null
-                    ? "border-foreground bg-foreground text-background shadow-xs"
-                    : "border-border/80 bg-card/80 text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border/80 bg-card/80 text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                 )}
               >
                 Global Mesh
@@ -254,10 +250,10 @@ export function Hero({ introReady }: HeroProps) {
                       setFocusedPopId((prev) => (prev === pop.id ? null : pop.id))
                     }
                     className={cn(
-                      "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[10.5px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-[10.5px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isActive
-                        ? "border-orange-500/50 bg-orange-500/10 font-semibold text-foreground shadow-xs dark:bg-orange-500/15"
-                        : "border-border/80 bg-card/80 text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                        ? "border-orange-500/60 bg-orange-500/10 font-semibold text-foreground dark:bg-orange-500/15"
+                        : "border-border/80 bg-card/80 text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                     )}
                   >
                     <span

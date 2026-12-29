@@ -102,7 +102,7 @@ export function ThemeToggle() {
       onClick={handleToggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="h-9 w-9 rounded-full border-border/80 bg-card/80 text-foreground transition-colors hover:bg-secondary"
+      className="h-9 w-9 rounded-[3px] border-border/80 bg-card/80 text-foreground transition-colors hover:bg-secondary"
     >
       {isDark ? (
         <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />

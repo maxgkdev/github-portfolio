@@ -187,6 +187,27 @@
   animation: flow-dash 1.8s linear infinite;
 }
 
+/* Seamless JetBrains Mono architectural ticker */
+@keyframes ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
+}
+
 /* Circular View Transition wipe for theme toggle */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -267,7 +288,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow-path {
+  .flow-path,
+  .ticker-track {
     animation: none;
   }
   .spotlight-card::before,

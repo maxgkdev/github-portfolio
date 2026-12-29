@@ -33,7 +33,7 @@ export function SpotlightCard({
     <div
       onPointerMove={handlePointerMove}
       className={cn(
-        "spotlight-card overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-colors duration-200 hover:border-foreground/20",
+        "spotlight-card overflow-hidden rounded-[4px] border border-border bg-card transition-colors duration-200 hover:border-foreground/25",
         className
       )}
       {...props}

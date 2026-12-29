@@ -9,6 +9,7 @@ import { FeaturedArchitecture } from "@/components/FeaturedArchitecture";
 import { CloudLabs } from "@/components/CloudLabs";
 import { EngineeringBackground } from "@/components/EngineeringBackground";
 import { TechnicalArsenal } from "@/components/TechnicalArsenal";
+import { ArchitecturalTicker } from "@/components/ArchitecturalTicker";
 import { ContactFooter } from "@/components/ContactFooter";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -96,6 +97,7 @@ export default function App() {
             <CloudLabs />
             <EngineeringBackground />
             <TechnicalArsenal />
+            <ArchitecturalTicker />
             <ContactFooter onReplayIntro={handleReplayIntro} />
           </main>
         </div>

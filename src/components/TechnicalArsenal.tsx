@@ -255,7 +255,7 @@ export function TechnicalArsenal() {
           <div className="lg:col-span-6">
             <div
               ref={stageRef}
-              className="bg-tactile-grain relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800/80 bg-[#0b0b0e] p-6 text-zinc-100 shadow-lg sm:p-8"
+              className="bg-tactile-grain relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-[4px] border border-zinc-800/80 bg-[#0b0b0e] p-6 text-zinc-100 sm:p-8"
             >
               {/* Dynamic ambient light wash synced to active domain */}
               <div
@@ -269,7 +269,7 @@ export function TechnicalArsenal() {
               {/* Top Stage Metadata */}
               <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white backdrop-blur-md">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-white/15 bg-white/[0.06] text-white backdrop-blur-md">
                     <ActiveIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
@@ -295,7 +295,7 @@ export function TechnicalArsenal() {
                 {active.pills.map((pill) => (
                   <div
                     key={pill.name}
-                    className="frosted-skill-pill flex items-center justify-between gap-4 rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3.5 backdrop-blur-md transition-colors hover:border-white/25 hover:bg-white/[0.09] sm:px-5"
+                    className="frosted-skill-pill flex items-center justify-between gap-4 rounded-[3px] border border-white/12 bg-white/[0.06] px-4 py-3.5 backdrop-blur-md transition-colors hover:border-white/25 hover:bg-white/[0.09] sm:px-5"
                   >
                     <div className="flex shrink-0 items-center gap-3">
                       <span

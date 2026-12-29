@@ -65,11 +65,11 @@ export function CloudLabs() {
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid divide-y divide-border overflow-hidden rounded-[4px] border border-border bg-card md:grid-cols-2 md:divide-x md:divide-y-0">
           {CLOUD_LABS.map((lab, idx) => (
             <SpotlightCard
               key={lab.id}
-              className="lab-bento-card group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs transition-colors hover:border-foreground/25 sm:p-8"
+              className="lab-bento-card group flex flex-col justify-between rounded-none border-0 p-6 transition-colors hover:bg-surface-subtle/40 sm:p-8"
             >
               <div className="relative z-10">
                 <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
@@ -94,7 +94,7 @@ export function CloudLabs() {
                   href={lab.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-cloud-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                  className="inline-flex items-center gap-1 border-b border-foreground/35 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>Repository</span>
                   <ArrowUpRight

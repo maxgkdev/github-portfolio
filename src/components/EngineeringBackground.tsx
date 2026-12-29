@@ -79,7 +79,7 @@ export function EngineeringBackground() {
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Neon Escape — Playable Feature Bento (7 cols) */}
           {neonEscape ? (
-            <SpotlightCard className="systems-card group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs lg:col-span-7">
+            <SpotlightCard className="systems-card group flex flex-col overflow-hidden rounded-[4px] border border-border bg-card lg:col-span-7">
               <button
                 type="button"
                 onClick={() => setGameOpen(true)}
@@ -93,7 +93,7 @@ export function EngineeringBackground() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/15" />
 
-                <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1 font-mono text-[10px] font-medium text-white backdrop-blur-xs">
+                <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-[2px] border border-white/20 bg-black/65 px-2.5 py-1 font-mono text-[10px] font-medium text-white backdrop-blur-xs">
                   <span
                     className="h-1.5 w-1.5 rounded-full bg-emerald-400"
                     aria-hidden="true"
@@ -102,7 +102,7 @@ export function EngineeringBackground() {
                 </div>
 
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="inline-flex h-11 items-center gap-2 rounded-full border border-white/35 bg-black/65 px-5 font-mono text-xs font-semibold text-white shadow-lg backdrop-blur-md transition-all duration-200 group-hover:scale-105 group-hover:border-cloud-amber group-hover:bg-cloud-amber">
+                  <span className="inline-flex h-10 items-center gap-2 rounded-[2px] border border-white/35 bg-black/70 px-5 font-mono text-xs font-semibold text-white backdrop-blur-md transition-all duration-200 group-hover:border-cloud-amber group-hover:bg-cloud-amber">
                     <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     Launch Engine
                   </span>
@@ -146,34 +146,28 @@ export function EngineeringBackground() {
                     {neonEscape.tags.join(" · ")}
                   </span>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-4">
                     <Magnetic strength={0.22}>
                       <Button
                         type="button"
                         size="sm"
                         onClick={() => setGameOpen(true)}
-                        className="h-9 rounded-full px-4 text-xs"
+                        className="h-9 rounded-[2px] px-4 text-xs"
                       >
                         <Play className="mr-1.5 h-3 w-3 fill-current" aria-hidden="true" />
                         Play in Browser
                       </Button>
                     </Magnetic>
                     {neonEscape.secondaryHref && neonEscape.secondaryCtaLabel ? (
-                      <Button
-                        asChild
-                        size="sm"
-                        variant="outline"
-                        className="h-9 rounded-full px-4 text-xs"
+                      <a
+                        href={neonEscape.secondaryHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 border-b border-foreground/35 pb-0.5 text-xs font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <a
-                          href={neonEscape.secondaryHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {neonEscape.secondaryCtaLabel}
-                          <ArrowUpRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      </Button>
+                        <span>{neonEscape.secondaryCtaLabel}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                      </a>
                     ) : null}
                   </div>
                 </div>
@@ -183,7 +177,7 @@ export function EngineeringBackground() {
 
           {/* Lumkee — Clean Collaborative Systems Bento (5 cols) */}
           {lumkee ? (
-            <SpotlightCard className="systems-card group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-7 lg:col-span-5">
+            <SpotlightCard className="systems-card group flex flex-col justify-between rounded-[4px] border border-border bg-card p-6 sm:p-7 lg:col-span-5">
               <div className="relative z-10">
                 <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                   <span className="text-foreground">03.2</span> · {lumkee.eyebrow}
@@ -226,18 +220,15 @@ export function EngineeringBackground() {
                   {lumkee.tags.join(" · ")}
                 </span>
 
-                <Magnetic strength={0.2} className="w-fit">
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="h-10 rounded-full px-5 text-sm"
-                  >
-                    <a href={lumkee.href} target="_blank" rel="noopener noreferrer">
-                      {lumkee.ctaLabel}
-                      <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
-                    </a>
-                  </Button>
-                </Magnetic>
+                <a
+                  href={lumkee.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit items-center gap-1 border-b border-foreground/35 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span>{lumkee.ctaLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                </a>
               </div>
             </SpotlightCard>
           ) : null}

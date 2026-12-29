@@ -113,9 +113,9 @@ export function FeaturedArchitecture() {
               {FEATURED_PROJECT.tags.join(" · ")}
             </p>
 
-            <div className="featured-fade mt-7 flex flex-wrap items-center gap-2.5">
+            <div className="featured-fade mt-7 flex flex-wrap items-center gap-5">
               <Magnetic strength={0.24}>
-                <Button asChild className="h-10 rounded-full px-5 text-sm">
+                <Button asChild className="h-10 rounded-[2px] px-5 text-sm">
                   <a
                     href={FEATURED_PROJECT.liveDemoUrl}
                     target="_blank"
@@ -127,22 +127,15 @@ export function FeaturedArchitecture() {
                 </Button>
               </Magnetic>
 
-              <Magnetic strength={0.2}>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-10 rounded-full px-5 text-sm"
-                >
-                  <a
-                    href={FEATURED_PROJECT.sourceCodeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Source Code
-                    <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
-                  </a>
-                </Button>
-              </Magnetic>
+              <a
+                href={FEATURED_PROJECT.sourceCodeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1 border-b border-foreground/35 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span>Source Code</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              </a>
             </div>
 
             <button
@@ -169,7 +162,7 @@ export function FeaturedArchitecture() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open live Recipe Keeper PWA"
-              className="group block overflow-hidden rounded-xl border border-border bg-card shadow-[0_18px_50px_-24px_rgba(9,9,11,0.16)] transition-all duration-300 hover:border-foreground/25 dark:shadow-[0_18px_50px_-24px_rgba(0,0,0,0.65)]"
+              className="group block overflow-hidden rounded-[4px] border border-border bg-card transition-colors duration-300 hover:border-foreground/30"
             >
               <div className="flex items-center justify-between gap-3 border-b border-border bg-surface-subtle px-3.5 py-2.5 font-mono text-[10px] text-muted-foreground">
                 <span className="inline-flex min-w-0 items-center gap-2">
@@ -196,31 +189,31 @@ export function FeaturedArchitecture() {
         {/* Full-Width Interactive Workbench with Clip-Path Curtain Reveal */}
         <div
           ref={workbenchRef}
-          className="mt-12 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm will-change-[clip-path,transform] sm:p-6"
+          className="mt-12 overflow-hidden rounded-[4px] border border-border bg-card p-4 will-change-[clip-path,transform] sm:p-6"
         >
           <Tabs defaultValue="topology" className="w-full">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4">
               <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
                 Interactive Architecture Workbench
               </div>
-              <TabsList className="grid h-auto w-full grid-cols-3 rounded-full bg-surface-subtle p-1 ring-1 ring-border sm:w-auto">
+              <TabsList className="grid h-auto w-full grid-cols-3 rounded-[3px] bg-surface-subtle p-1 ring-1 ring-border sm:w-auto">
                 <TabsTrigger
                   value="topology"
-                  className="min-h-8 gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+                  className="min-h-8 gap-1.5 rounded-[2px] px-3.5 py-1 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
                 >
                   <Network className="hidden h-3.5 w-3.5 sm:inline-block" aria-hidden="true" />
                   <span>Topology</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="iac"
-                  className="min-h-8 gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+                  className="min-h-8 gap-1.5 rounded-[2px] px-3.5 py-1 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
                 >
                   <Code2 className="hidden h-3.5 w-3.5 sm:inline-block" aria-hidden="true" />
                   <span>Terraform</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="well-architected"
-                  className="min-h-8 gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
+                  className="min-h-8 gap-1.5 rounded-[2px] px-3.5 py-1 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs"
                 >
                   <ShieldCheck className="hidden h-3.5 w-3.5 sm:inline-block" aria-hidden="true" />
                   <span>Pillars</span>
@@ -240,7 +233,7 @@ export function FeaturedArchitecture() {
             </TabsContent>
 
             <TabsContent value="well-architected" className="mt-0">
-              <div className="grid divide-y divide-border rounded-xl border border-border bg-surface-subtle/50 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+              <div className="grid divide-y divide-border rounded-[4px] border border-border bg-surface-subtle/50 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
                 {FEATURED_PROJECT.wellArchitected.map((item, idx) => (
                   <div key={item.pillar} className="p-5 sm:p-6">
                     <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">

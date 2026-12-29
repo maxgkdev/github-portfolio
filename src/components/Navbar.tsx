@@ -88,9 +88,9 @@ export function Navbar() {
         <a
           href="#hero"
           aria-label="Back to top — Max González Koop"
-          className="group flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+          className="group flex shrink-0 items-center gap-2.5 rounded-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card shadow-xs transition-colors group-hover:border-cloud-amber/60">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-card transition-colors group-hover:border-cloud-amber/60">
             <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" aria-hidden="true">
               <polygon
                 points="12,2.5 20.5,7.25 20.5,16.75 12,21.5 3.5,16.75 3.5,7.25"
@@ -116,22 +116,22 @@ export function Navbar() {
             <span className="font-display text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
               {PROFILE.name}
             </span>
-            <span className="hidden rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground xl:inline-block">
+            <span className="hidden rounded-[2px] border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground xl:inline-block">
               {PROFILE.region}
             </span>
           </div>
         </a>
 
-        {/* Center: Clean hairline desktop navigation with sliding indicator */}
+        {/* Center: Clean bare horizontal navigation with sliding bottom underline */}
         <nav
           ref={navRef}
           aria-label="Primary navigation"
-          className="relative hidden items-center rounded-full border border-border/75 bg-surface-subtle/80 p-1 lg:flex"
+          className="relative hidden items-center gap-6 lg:flex"
         >
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute bottom-1 left-0 top-1 rounded-full bg-background shadow-xs ring-1 ring-border/80 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "pointer-events-none absolute bottom-0 left-0 h-[1.5px] bg-foreground transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
               indicator.ready ? "opacity-100" : "opacity-0"
             )}
             style={{
@@ -149,7 +149,7 @@ export function Navbar() {
                 }}
                 href={item.href}
                 className={cn(
-                  "relative z-10 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative z-10 whitespace-nowrap py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -169,7 +169,7 @@ export function Navbar() {
             <Button
               asChild
               size="sm"
-              className="h-9 rounded-full px-4 text-xs font-medium"
+              className="h-9 rounded-[2px] px-4 text-xs font-medium"
             >
               <a href="#contact">
                 <span>Contact</span>
@@ -185,7 +185,7 @@ export function Navbar() {
                 variant="outline"
                 size="icon"
                 aria-label="Open navigation menu"
-                className="h-9 w-9 rounded-full lg:hidden"
+                className="h-9 w-9 rounded-[3px] lg:hidden"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </Button>

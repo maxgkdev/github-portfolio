@@ -207,29 +207,40 @@ export function PinnedArchitectureStory() {
       />
 
       {/* Desktop Pinned Full-Viewport Obsidian Radial-Dial Stage */}
-      <div className="relative z-10 hidden min-h-screen flex-col justify-center px-8 py-20 lg:flex lg:px-10">
+      <div className="relative z-10 hidden min-h-screen flex-col lg:flex">
+        {/* Top architectural cue strip visible in initial hero fold peek */}
+        <div className="border-b border-white/10 px-8 py-4 lg:px-10">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 font-mono text-[10.5px] uppercase tracking-[0.14em]">
+            <span className="inline-flex items-center gap-2 text-zinc-200">
+              <span className="h-1.5 w-1.5 bg-orange-500" aria-hidden="true" />
+              <span>00 // Architectural Blueprint · Request Lifecycle</span>
+            </span>
+            <span className="hidden text-zinc-500 xl:inline">
+              01 Edge · 02 Ingress · 03 Compute · 04 Data
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col justify-center px-8 py-12 lg:px-10">
         <div className="mx-auto w-full max-w-7xl">
           {/* Header Row */}
-          <div className="mb-10 flex items-end justify-between border-b border-white/10 pb-6">
+          <div className="mb-8 flex items-end justify-between border-b border-white/10 pb-5">
             <div>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-orange-400">
-                00 // Architectural Blueprint · Request Lifecycle
-              </p>
-              <h2 className="font-display mt-2 text-3xl font-semibold tracking-[-0.03em] text-white xl:text-4xl">
+              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white xl:text-4xl">
                 How every request traverses the stack.
               </h2>
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+            <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums">
               {ARCHITECTURE_LAYERS.map((layer, idx) => (
                 <button
                   key={layer.id}
                   type="button"
                   onClick={() => handleStepClick(idx)}
                   className={cn(
-                    "cursor-pointer rounded-full border px-3 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400",
+                    "cursor-pointer rounded-[2px] border px-2.5 py-1 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400",
                     activeStep === idx
-                      ? "border-white bg-white text-zinc-950 font-semibold"
+                      ? "border-white bg-white font-semibold text-zinc-950"
                       : "border-white/15 bg-white/[0.04] text-zinc-400 hover:border-white/35 hover:text-white"
                   )}
                 >
@@ -392,7 +403,7 @@ export function PinnedArchitectureStory() {
 
             {/* Right: Dark Frosted-Glass System Execution Spine */}
             <div className="col-span-7">
-              <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025] p-6 backdrop-blur-sm">
+              <div className="relative overflow-hidden rounded-[4px] border border-white/10 bg-white/[0.025] p-6 backdrop-blur-sm">
                 <div className="mb-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
                   <span>System Execution Spine</span>
                   <span className="text-zinc-200">
@@ -591,6 +602,7 @@ export function PinnedArchitectureStory() {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
