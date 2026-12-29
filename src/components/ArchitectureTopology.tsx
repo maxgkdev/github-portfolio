@@ -295,15 +295,20 @@ export function ArchitectureTopology() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
-      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-3 sm:p-5 lg:col-span-7">
+      <div className="relative overflow-hidden rounded-[4px] border border-border/80 bg-card p-3 sm:p-5 lg:col-span-7">
         {/* Request Trace Simulator Control Bar */}
         <div className="mb-3 flex flex-col gap-2 border-b border-border/60 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <span className="font-mono text-[11px] font-medium text-muted-foreground">
-              {mode === "trace" && activeScenario
-                ? `Tracing ${activeScenario.endpoint}`
-                : "Interactive Topology · Run a request trace or click any node"}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] font-medium text-muted-foreground">
+                {mode === "trace" && activeScenario
+                  ? `Tracing ${activeScenario.endpoint}`
+                  : "Interactive Topology · Run a request trace or click any node"}
+              </span>
+              <span className="rounded-[2px] border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted-foreground">
+                Simulated trace
+              </span>
+            </div>
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-cloud-emerald">
               <span
                 className="h-1.5 w-1.5 rounded-full bg-cloud-emerald"
@@ -322,7 +327,7 @@ export function ArchitectureTopology() {
                   type="button"
                   onClick={() => runScenario(scenario)}
                   className={cn(
-                    "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isSelected
                       ? scenario.outcomeTone === "blocked"
                         ? "border-destructive/70 bg-destructive/10 text-destructive"
@@ -345,7 +350,7 @@ export function ArchitectureTopology() {
                   onClick={() => runScenario(activeScenario)}
                   disabled={isRunning}
                   aria-label="Replay request trace"
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border/80 bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                  className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-[2px] border border-border/80 bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
                 >
                   <Play className="h-3 w-3" aria-hidden="true" />
                   <span className="hidden sm:inline">Replay</span>
@@ -354,7 +359,7 @@ export function ArchitectureTopology() {
                   type="button"
                   onClick={handleResetInspect}
                   aria-label="Reset to node inspector"
-                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border/80 bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-[2px] border border-border/80 bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   <span className="hidden sm:inline">Inspect</span>
@@ -367,7 +372,7 @@ export function ArchitectureTopology() {
         <svg
           viewBox="0 0 560 390"
           className="h-auto w-full select-none"
-          role="img"
+          role="group"
           aria-label="Interactive AWS Region eu-south-2 Serverless Architecture Diagram"
         >
           <defs>
@@ -543,7 +548,7 @@ export function ArchitectureTopology() {
                   }
                 }}
                 className={cn(
-                  "cursor-pointer transition-opacity duration-200 focus:outline-none",
+                  "cursor-pointer transition-opacity duration-200 focus:outline-none focus-visible:[&>rect:first-of-type]:stroke-ring focus-visible:[&>rect:first-of-type]:stroke-[2.5]",
                   isDimmed ? "opacity-45 hover:opacity-100" : "opacity-100"
                 )}
               >
@@ -642,7 +647,7 @@ export function ArchitectureTopology() {
       {mode === "trace" && activeScenario ? (
         <div
           aria-live="polite"
-          className="overflow-hidden rounded-2xl border border-zinc-800 bg-code-bg text-code-fg shadow-xs"
+          className="overflow-hidden rounded-[4px] border border-zinc-800 bg-code-bg text-code-fg shadow-xs"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 bg-zinc-900/80 px-4 py-2.5 font-mono text-[11px]">
             <div className="flex items-center gap-2 text-zinc-200">
@@ -746,7 +751,7 @@ export function ArchitectureTopology() {
       ) : (
         <div
           aria-live="polite"
-          className="rounded-2xl border border-border/80 bg-card px-5 py-5"
+          className="rounded-[4px] border border-border/80 bg-card px-5 py-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -761,7 +766,7 @@ export function ArchitectureTopology() {
                 ({activeNode.sublabel})
               </span>
             </div>
-            <Badge variant="secondary" className="font-mono text-[11px] font-normal">
+            <Badge variant="secondary" className="rounded-[2px] font-mono text-[11px] font-normal">
               {CATEGORY_LABEL[activeNode.category]}
             </Badge>
           </div>
@@ -770,7 +775,7 @@ export function ArchitectureTopology() {
             {activeNode.role}
           </p>
 
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-surface-subtle px-3.5 py-3 text-xs leading-relaxed text-foreground">
+          <div className="mt-4 flex items-start gap-2.5 rounded-[4px] bg-surface-subtle px-3.5 py-3 text-xs leading-relaxed text-foreground">
             <Shield
               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cloud-emerald"
               aria-hidden="true"

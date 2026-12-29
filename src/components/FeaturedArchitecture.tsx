@@ -43,9 +43,9 @@ export function FeaturedArchitecture() {
         if (workbenchRef.current) {
           gsap.fromTo(
             workbenchRef.current,
-            { clipPath: "inset(5% 0% 0% 0% round 16px)", opacity: 0.25, y: 22 },
+            { clipPath: "inset(5% 0% 0% 0% round 4px)", opacity: 0.25, y: 22 },
             {
-              clipPath: "inset(0% 0% 0% 0% round 16px)",
+              clipPath: "inset(0% 0% 0% 0% round 4px)",
               opacity: 1,
               y: 0,
               duration: 0.8,
@@ -78,7 +78,7 @@ export function FeaturedArchitecture() {
       setCopiedCreds(true);
       window.setTimeout(() => setCopiedCreds(false), 2400);
     } catch {
-      setCopiedCreds(true);
+      setCopiedCreds(false);
     }
   };
 
@@ -179,6 +179,10 @@ export function FeaturedArchitecture() {
                 <img
                   src="./recipe-keeper-preview.png"
                   alt="Recipe Keeper live AI extractor screen showing Scan Photo, Import Link, and Manual tabs"
+                  width={1024}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full origin-top-left scale-[1.018] object-cover object-left-top transition-transform duration-700 group-hover:scale-[1.04]"
                 />
               </div>
@@ -186,10 +190,35 @@ export function FeaturedArchitecture() {
           </div>
         </div>
 
+        {/* Before / After Migration Delta Strip */}
+        <div className="featured-fade mt-12 grid divide-y divide-border overflow-hidden rounded-[4px] border border-border bg-surface-subtle/55 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {FEATURED_PROJECT.migrationDeltas.map((delta, idx) => (
+            <div key={delta.area} className="p-5 sm:p-6">
+              <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                <span className="text-foreground">01.{idx + 1}</span> · {delta.area}
+              </div>
+              <div className="mt-3 space-y-2 text-xs leading-relaxed sm:text-[13px]">
+                <p className="text-muted-foreground">
+                  <span className="mr-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground/80">
+                    Before:
+                  </span>
+                  {delta.before}
+                </p>
+                <p className="text-foreground">
+                  <span className="mr-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-cloud-emerald">
+                    After:
+                  </span>
+                  {delta.after}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
         {/* Full-Width Interactive Workbench with Clip-Path Curtain Reveal */}
         <div
           ref={workbenchRef}
-          className="mt-12 overflow-hidden rounded-[4px] border border-border bg-card p-4 will-change-[clip-path,transform] sm:p-6"
+          className="mt-6 overflow-hidden rounded-[4px] border border-border bg-card p-4 will-change-[clip-path,transform] sm:p-6"
         >
           <Tabs defaultValue="topology" className="w-full">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-4">

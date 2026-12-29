@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { ARCHITECTURE_LAYERS } from "@/data/portfolio";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -32,8 +32,21 @@ const DIAL_CIRCUMFERENCE = 2 * Math.PI * DIAL_RADIUS;
 export function PinnedArchitectureStory() {
   const sectionRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
+  const lastStepRef = useRef(0);
   const [activeStep, setActiveStep] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  );
   const { scrollTo } = useSmoothScroll();
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useGSAP(
     () => {
@@ -82,7 +95,10 @@ export function PinnedArchitectureStory() {
               anticipatePin: 1,
               onUpdate: (self) => {
                 const idx = Math.min(3, Math.floor(self.progress * 3.999));
-                setActiveStep(idx);
+                if (idx !== lastStepRef.current) {
+                  lastStepRef.current = idx;
+                  setActiveStep(idx);
+                }
               },
             },
           });
@@ -179,6 +195,7 @@ export function PinnedArchitectureStory() {
   );
 
   const handleStepClick = (idx: number) => {
+    lastStepRef.current = idx;
     setActiveStep(idx);
     const st = triggerRef.current;
     if (!st) return;
@@ -288,6 +305,15 @@ export function PinnedArchitectureStory() {
                     strokeWidth="3"
                     strokeLinecap="round"
                     transform="rotate(-90 72 72)"
+                    style={
+                      prefersReducedMotion
+                        ? {
+                            strokeDasharray: DIAL_CIRCUMFERENCE,
+                            strokeDashoffset:
+                              DIAL_CIRCUMFERENCE * (1 - (activeStep + 1) / 4),
+                          }
+                        : undefined
+                    }
                   />
 
                   {/* 4 cardinal step marker ticks */}
@@ -351,15 +377,22 @@ export function PinnedArchitectureStory() {
 
               {/* Cross-fading Layer Narrative */}
               <div className="relative min-h-[260px]">
-                {ARCHITECTURE_LAYERS.map((layer) => (
+                {ARCHITECTURE_LAYERS.map((layer, idx) => (
                   <article
                     key={layer.id}
-                    className="story-panel absolute inset-0 flex flex-col justify-start"
+                    aria-hidden={prefersReducedMotion && activeStep !== idx}
+                    className={cn(
+                      "story-panel absolute inset-0 flex flex-col justify-start",
+                      prefersReducedMotion &&
+                        (activeStep === idx
+                          ? "opacity-100 pointer-events-auto"
+                          : "opacity-0 pointer-events-none")
+                    )}
                   >
                     <div className="flex items-center gap-2.5">
                       <span
                         className={cn(
-                          "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold",
+                          "rounded-[2px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold",
                           ACCENT_BADGE_DARK[layer.accent]
                         )}
                       >
@@ -382,14 +415,14 @@ export function PinnedArchitectureStory() {
                       {layer.services.map((svc) => (
                         <span
                           key={svc}
-                          className="rounded-md border border-white/10 bg-white/[0.05] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200"
+                          className="rounded-[2px] border border-white/10 bg-white/[0.05] px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-200"
                         >
                           {svc}
                         </span>
                       ))}
                     </div>
 
-                    <div className="mt-5 flex items-start gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-zinc-300">
+                    <div className="mt-5 flex items-start gap-2 rounded-[4px] border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-zinc-300">
                       <ShieldCheck
                         className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                         aria-hidden="true"
@@ -416,7 +449,7 @@ export function PinnedArchitectureStory() {
                   viewBox="0 0 640 420"
                   className="h-auto w-full"
                   fill="none"
-                  role="img"
+                  role="group"
                   aria-label="4-layer AWS serverless request execution diagram"
                 >
                   <defs>
@@ -449,6 +482,11 @@ export function PinnedArchitectureStory() {
                     stroke="#38bdf8"
                     strokeWidth="2.5"
                     strokeLinecap="round"
+                    style={
+                      prefersReducedMotion
+                        ? { opacity: activeStep >= 1 ? 1 : 0 }
+                        : undefined
+                    }
                   />
                   <path
                     className="story-bus-draw"
@@ -456,6 +494,11 @@ export function PinnedArchitectureStory() {
                     stroke="#f97316"
                     strokeWidth="2.5"
                     strokeLinecap="round"
+                    style={
+                      prefersReducedMotion
+                        ? { opacity: activeStep >= 2 ? 1 : 0 }
+                        : undefined
+                    }
                   />
                   <path
                     className="story-bus-draw"
@@ -463,6 +506,11 @@ export function PinnedArchitectureStory() {
                     stroke="#10b981"
                     strokeWidth="2.5"
                     strokeLinecap="round"
+                    style={
+                      prefersReducedMotion
+                        ? { opacity: activeStep >= 3 ? 1 : 0 }
+                        : undefined
+                    }
                   />
 
                   {/* 4 Dark Blueprint Tier Plates */}
@@ -476,9 +524,19 @@ export function PinnedArchitectureStory() {
                     return (
                       <g
                         key={layer.id}
-                        className="cursor-pointer transition-opacity duration-300"
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={isActive}
+                        aria-label={`Stage ${layer.index}: ${layer.title}`}
+                        className="cursor-pointer transition-opacity duration-300 focus:outline-none focus-visible:[&>rect:first-of-type]:stroke-orange-400 focus-visible:[&>rect:first-of-type]:stroke-[2.5]"
                         opacity={isActive ? 1 : isPassed ? 0.78 : 0.42}
                         onClick={() => handleStepClick(idx)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleStepClick(idx);
+                          }
+                        }}
                       >
                         <circle
                           cx="88"
@@ -585,7 +643,7 @@ export function PinnedArchitectureStory() {
                   <circle
                     id="story-spine-packet"
                     cx="88"
-                    cy="58"
+                    cy={prefersReducedMotion ? 58 + activeStep * 102 : 58}
                     r="5.5"
                     fill="#f97316"
                     stroke="#09090b"
@@ -620,7 +678,7 @@ export function PinnedArchitectureStory() {
             {ARCHITECTURE_LAYERS.map((layer) => (
               <article
                 key={layer.id}
-                className="mobile-story-card rounded-xl border border-white/10 bg-white/[0.035] p-5 backdrop-blur-xs"
+                className="mobile-story-card rounded-[4px] border border-white/10 bg-white/[0.035] p-5 backdrop-blur-xs"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-mono text-[11px] font-semibold text-orange-400">
@@ -628,7 +686,7 @@ export function PinnedArchitectureStory() {
                   </span>
                   <span
                     className={cn(
-                      "rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                      "rounded-[2px] border px-2 py-0.5 font-mono text-[10px] font-semibold",
                       ACCENT_BADGE_DARK[layer.accent]
                     )}
                   >
@@ -647,7 +705,7 @@ export function PinnedArchitectureStory() {
                   {layer.services.map((svc) => (
                     <span
                       key={svc}
-                      className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-200"
+                      className="rounded-[2px] border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-200"
                     >
                       {svc}
                     </span>

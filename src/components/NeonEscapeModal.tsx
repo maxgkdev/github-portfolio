@@ -65,12 +65,12 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
             // Preserve Escape for pausing inside Neon Escape
             e.preventDefault();
           }}
-          className="fixed left-1/2 top-1/2 z-50 flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl focus:outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:w-[calc(100vw-3rem)]"
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[4px] border border-border/80 bg-card shadow-2xl focus:outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:w-[calc(100vw-3rem)]"
         >
           {/* Header Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-surface-subtle/90 px-4 py-3 sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-cloud-amber">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-border bg-card text-cloud-amber">
                 <Gamepad2 className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -89,7 +89,7 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
                 variant="outline"
                 size="sm"
                 onClick={handleRestart}
-                className="h-8 gap-1.5 rounded-full px-3 font-mono text-[11px]"
+                className="h-8 gap-1.5 rounded-[2px] px-3 font-mono text-[11px]"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 <span className="hidden sm:inline">Restart</span>
@@ -99,7 +99,7 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
                 asChild
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5 rounded-full px-3 font-mono text-[11px]"
+                className="h-8 gap-1.5 rounded-[2px] px-3 font-mono text-[11px]"
               >
                 <a
                   href="./projects/neon-escapes/index.html"
@@ -117,7 +117,7 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
                   variant="ghost"
                   size="icon"
                   aria-label="Close game modal"
-                  className="h-8 w-8 rounded-full"
+                  className="h-8 w-8 rounded-[2px]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -129,7 +129,7 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
           <div className="flex flex-1 flex-col items-center justify-center bg-[#050505] p-3 sm:p-5">
             <div
               ref={setStageEl}
-              onClick={focusGame}
+              onPointerDown={focusGame}
               className="relative flex h-[58dvh] max-h-[620px] w-full items-center justify-center overflow-hidden"
             >
               <div

@@ -30,8 +30,10 @@ export function Preloader({
 
   const onRevealStartRef = useRef(onRevealStart);
   const onCompleteRef = useRef(onComplete);
-  onRevealStartRef.current = onRevealStart;
-  onCompleteRef.current = onComplete;
+  useEffect(() => {
+    onRevealStartRef.current = onRevealStart;
+    onCompleteRef.current = onComplete;
+  }, [onRevealStart, onComplete]);
 
   const triggerReveal = () => {
     if (revealedRef.current) return;
@@ -212,20 +214,20 @@ export function Preloader({
         className="bg-architect-grid pointer-events-none absolute inset-0 opacity-55 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_50%,#000_25%,transparent_85%)]"
       />
 
-      {/* Corner coordinates */}
-      <div className="preloader-meta pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-6 py-5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:px-10">
-        <span>MGK // Cloud Architecture</span>
-        <span className="hidden sm:inline">eu-south-2 · Madrid</span>
+      {/* Top header coordinates & Skip control */}
+      <div className="preloader-meta absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:px-10 sm:py-5">
+        <span className="pointer-events-none">MGK // Cloud Architecture</span>
+        <div className="flex items-center gap-3 sm:gap-4">
+          <span className="pointer-events-none hidden sm:inline">eu-south-2 · Madrid</span>
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="cursor-pointer rounded-[2px] border border-border bg-background/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Skip
+          </button>
+        </div>
       </div>
-
-      {/* Skip control for repeat visitors */}
-      <button
-        type="button"
-        onClick={handleSkip}
-        className="preloader-meta absolute right-6 top-4 z-10 rounded-full border border-border bg-background/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground backdrop-blur-sm transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:right-10 sm:top-4"
-      >
-        Skip
-      </button>
 
       {/* Center original hexagonal 4-plane Cloud Infrastructure mark */}
       <div className="relative flex flex-col items-center gap-7">

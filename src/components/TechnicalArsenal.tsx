@@ -1,86 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Cloud, Code2, Layers, ShieldCheck } from "lucide-react";
 import { BlueprintDivider } from "@/components/BlueprintDivider";
+import { CAPABILITIES, type DomainCapability } from "@/data/portfolio";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-
-interface DomainCapability {
-  id: string;
-  index: string;
-  title: string;
-  tagline: string;
-  summary: string;
-  principle: string;
-  accent: "sky" | "emerald" | "amber" | "orange";
-  pills: { name: string; role: string }[];
-}
-
-const CAPABILITIES: DomainCapability[] = [
-  {
-    id: "compute-edge",
-    index: "01",
-    title: "Compute & Edge",
-    tagline: "Low-latency serverless delivery",
-    summary:
-      "Stateless Node.js APIs backed by CloudFront caching, Route 53 routing, and private S3 origins keep response times fast and idle spend near zero.",
-    principle: "Origin Access Control keeps S3 completely private behind the edge.",
-    accent: "sky",
-    pills: [
-      { name: "AWS Lambda", role: "Stateless Node.js extraction & API compute" },
-      { name: "API Gateway", role: "Managed REST ingress & server-side CORS proxy" },
-      { name: "CloudFront & Route 53", role: "Global HTTPS edge delivery & DNS" },
-      { name: "Amazon S3", role: "Compiled PWA origin & private media storage" },
-    ],
-  },
-  {
-    id: "security-identity",
-    index: "02",
-    title: "Security & Identity",
-    tagline: "Zero-trust boundaries by default",
-    summary:
-      "Every backend invocation runs under scoped IAM execution roles with Cognito JWT verification at ingress and encrypted runtime secret retrieval.",
-    principle: "Zero API keys shipped in browser bundles or committed to Git.",
-    accent: "emerald",
-    pills: [
-      { name: "AWS Cognito JWT", role: "Edge token authorization & guest isolation" },
-      { name: "AWS IAM", role: "Least-privilege single-ARN execution policies" },
-      { name: "Secrets Manager", role: "Encrypted runtime Gemini credential vault" },
-      { name: "DynamoDB Isolation", role: "Partitioned userId + recipeId keys" },
-    ],
-  },
-  {
-    id: "iac-delivery",
-    index: "03",
-    title: "Infrastructure as Code",
-    tagline: "Repeatable declarative stacks",
-    summary:
-      "Every cloud table, IAM policy, API route, and distribution is authored declaratively in Terraform so environments rebuild cleanly without console drift.",
-    principle: "Reviewable plans and deterministic provisioning across regions.",
-    accent: "amber",
-    pills: [
-      { name: "Terraform HCL", role: "End-to-end declarative AWS provisioning" },
-      { name: "State Management", role: "Consistent resource dependency tracking" },
-      { name: "GitHub Actions", role: "Automated CI/CD build & deploy pipelines" },
-      { name: "Linux & Bash", role: "CLI automation, verification & lab scripting" },
-    ],
-  },
-  {
-    id: "systems-eng",
-    index: "04",
-    title: "Systems Engineering",
-    tagline: "Backend & low-level rigor",
-    summary:
-      "Cloud architecture grounded in hands-on software engineering — TypeScript APIs, finite state machines, physics loops, and C#/C++ fundamentals.",
-    principle: "Clear data flow and predictable state transitions at every layer.",
-    accent: "orange",
-    pills: [
-      { name: "Node.js & TypeScript", role: "Async backend services & React frontends" },
-      { name: "C# & C++", role: "Object-oriented & systems programming foundation" },
-      { name: "State Machines", role: "Deterministic lifecycle & gameplay logic" },
-      { name: "Async Pipelines", role: "JSON-driven asset, scraping & event flows" },
-    ],
-  },
-];
 
 const ACCENT_ICON = {
   "compute-edge": Cloud,

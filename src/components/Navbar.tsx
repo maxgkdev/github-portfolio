@@ -27,12 +27,16 @@ export function Navbar() {
   });
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const navigatingRef = useRef(false);
   const { scrollTo } = useSmoothScroll();
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId: number | null = null;
+    const sectionIds = NAV_ITEMS.map((item) => item.href.replace("#", ""));
+
+    const update = () => {
+      rafId = null;
       setScrolled(window.scrollY > 48);
-      const sectionIds = NAV_ITEMS.map((item) => item.href.replace("#", ""));
       let current = "#hero";
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -45,9 +49,17 @@ export function Navbar() {
       setActiveHash(current);
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -190,7 +202,16 @@ export function Navbar() {
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] p-6 sm:w-[340px]">
+            <SheetContent
+              side="right"
+              className="w-[300px] p-6 sm:w-[340px]"
+              onCloseAutoFocus={(e) => {
+                if (navigatingRef.current) {
+                  e.preventDefault();
+                  navigatingRef.current = false;
+                }
+              }}
+            >
               <SheetHeader className="p-0 text-left">
                 <SheetTitle className="font-display text-lg font-semibold tracking-tight">
                   {PROFILE.name}
@@ -207,9 +228,12 @@ export function Navbar() {
                   <SheetClose asChild key={item.href}>
                     <button
                       type="button"
-                      onClick={() => scrollTo(item.href)}
+                      onClick={() => {
+                        navigatingRef.current = true;
+                        window.setTimeout(() => scrollTo(item.href), 160);
+                      }}
                       className={cn(
-                        "flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors",
+                        "flex min-h-11 w-full cursor-pointer items-center justify-between rounded-[3px] px-3 py-2.5 text-left text-sm font-medium transition-colors",
                         activeHash === item.href
                           ? "bg-foreground text-background"
                           : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
@@ -225,16 +249,16 @@ export function Navbar() {
               <Separator className="my-5" />
 
               <div className="flex flex-col gap-2.5">
-                <Button asChild className="min-h-11 w-full rounded-full">
+                <Button asChild className="min-h-11 w-full rounded-[2px]">
                   <a href={`mailto:${PROFILE.email}`}>Email Me</a>
                 </Button>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button asChild variant="outline" className="min-h-11 rounded-full">
+                  <Button asChild variant="outline" className="min-h-11 rounded-[2px]">
                     <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer">
                       GitHub
                     </a>
                   </Button>
-                  <Button asChild variant="outline" className="min-h-11 rounded-full">
+                  <Button asChild variant="outline" className="min-h-11 rounded-[2px]">
                     <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer">
                       LinkedIn
                     </a>

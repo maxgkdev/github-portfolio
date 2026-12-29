@@ -83,10 +83,7 @@ export function GridBeamBackground({
 
   // Sync with the document's `.dark` class toggled by ThemeToggle unless forceScheme is set
   useEffect(() => {
-    if (forceScheme) {
-      setScheme(forceScheme);
-      return;
-    }
+    if (forceScheme) return;
     const root = document.documentElement;
     const sync = () => {
       setScheme(root.classList.contains("dark") ? "dark" : "light");
@@ -97,8 +94,11 @@ export function GridBeamBackground({
     return () => observer.disconnect();
   }, [forceScheme]);
 
-  const schemeRef = useRef(scheme);
-  schemeRef.current = scheme;
+  const effectiveScheme = forceScheme ?? scheme;
+  const schemeRef = useRef(effectiveScheme);
+  useEffect(() => {
+    schemeRef.current = effectiveScheme;
+  }, [effectiveScheme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

@@ -175,12 +175,12 @@ export function TerraformCodeBlock({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-800 bg-code-bg text-code-fg shadow-xs">
+    <div className="overflow-hidden rounded-[4px] border border-zinc-800 bg-code-bg text-code-fg shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/90 bg-zinc-900/80 px-4 py-2.5">
         <div className="flex items-center gap-2 font-mono text-xs text-zinc-300">
           <FileCode2 className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
           <span>{filename}</span>
-          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-400">
+          <span className="rounded-[2px] bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-400">
             HCL
           </span>
         </div>
@@ -192,7 +192,7 @@ export function TerraformCodeBlock({
               variant="ghost"
               size="sm"
               onClick={handleReset}
-              className="h-7 gap-1.5 rounded-md px-2.5 font-mono text-[11px] text-zinc-300 hover:bg-zinc-800 hover:text-white"
+              className="h-7 gap-1.5 rounded-[2px] px-2.5 font-mono text-[11px] text-zinc-300 hover:bg-zinc-800 hover:text-white"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Reset
@@ -204,7 +204,7 @@ export function TerraformCodeBlock({
               size="sm"
               onClick={handleRunApply}
               disabled={applyState === "running"}
-              className="h-7 gap-1.5 rounded-md border border-amber-500/35 bg-amber-500/10 px-2.5 font-mono text-[11px] text-amber-300 hover:bg-amber-500/20 hover:text-amber-200 disabled:opacity-60"
+              className="h-7 gap-1.5 rounded-[2px] border border-amber-500/35 bg-amber-500/10 px-2.5 font-mono text-[11px] text-amber-300 hover:bg-amber-500/20 hover:text-amber-200 disabled:opacity-60"
             >
               <Play className="h-3 w-3 fill-current" aria-hidden="true" />
               {applyState === "running" ? "Applying..." : "Run terraform apply"}
@@ -216,7 +216,7 @@ export function TerraformCodeBlock({
             variant="ghost"
             size="sm"
             onClick={handleCopy}
-            className="h-7 gap-1.5 rounded-md px-2.5 font-mono text-[11px] text-zinc-300 hover:bg-zinc-800 hover:text-white"
+            className="h-7 gap-1.5 rounded-[2px] px-2.5 font-mono text-[11px] text-zinc-300 hover:bg-zinc-800 hover:text-white"
           >
             {copied ? (
               <>
@@ -271,9 +271,14 @@ export function TerraformCodeBlock({
           aria-live="polite"
           className="border-t border-zinc-800 bg-zinc-950/90 px-4 py-3 font-mono text-[11px] leading-relaxed"
         >
-          <div className="mb-2 flex items-center gap-2 text-zinc-400">
-            <Terminal className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-            <span className="text-zinc-200">$ terraform apply -auto-approve</span>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-zinc-400">
+            <div className="flex items-center gap-2">
+              <Terminal className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+              <span className="text-zinc-200">$ terraform apply -auto-approve</span>
+            </div>
+            <span className="rounded-[2px] border border-zinc-700 px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.08em] text-zinc-400">
+              Simulated apply
+            </span>
           </div>
           <div className="mb-1.5 text-zinc-400">
             Plan: <span className="text-zinc-100">7 to add</span>, 0 to change, 0 to
@@ -303,8 +308,8 @@ export function TerraformCodeBlock({
         </div>
       ) : (
         <div className="border-t border-zinc-800/90 bg-zinc-900/50 px-4 py-2.5 font-mono text-[11px] text-zinc-400">
-          Scoped to single secret ARN · DynamoDB on-demand billing · Reproducible via{" "}
-          <span className="text-zinc-200">terraform apply</span>
+          Scoped to single secret ARN · DynamoDB on-demand billing · Interactive{" "}
+          <span className="text-zinc-200">terraform apply</span> simulation
         </div>
       )}
     </div>

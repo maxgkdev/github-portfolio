@@ -56,9 +56,9 @@ export function ContactFooter({ onReplayIntro }: ContactFooterProps) {
             </p>
 
             <h2 className="font-display mt-5 text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl">
-              Open to Cloud &amp; Backend roles{" "}
+              Open to Cloud Architecture{" "}
               <span className="font-serif text-[1.12em] font-normal italic tracking-normal text-zinc-300">
-                in Madrid or remote.
+                &amp; Engineering roles.
               </span>
             </h2>
 

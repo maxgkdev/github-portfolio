@@ -86,8 +86,13 @@ export function HeroGlobeScene({
   const introReadyRef = useRef(introReady);
   const [webglFailed, setWebglFailed] = useState(false);
 
-  focusedRef.current = focusedPopId;
-  introReadyRef.current = introReady;
+  useEffect(() => {
+    focusedRef.current = focusedPopId;
+  }, [focusedPopId]);
+
+  useEffect(() => {
+    introReadyRef.current = introReady;
+  }, [introReady]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -105,7 +110,7 @@ export function HeroGlobeScene({
         powerPreference: "high-performance",
       });
     } catch {
-      setWebglFailed(true);
+      queueMicrotask(() => setWebglFailed(true));
       return;
     }
 
@@ -127,6 +132,7 @@ export function HeroGlobeScene({
     scene.add(globeGroup);
 
     const dark0 = getIsDark();
+    let isDark = dark0;
 
     // 1. Fresnel-shaded Ocean Core Sphere (blocks back-hemisphere dot clutter)
     const oceanGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 64, 64);
@@ -305,6 +311,7 @@ export function HeroGlobeScene({
     // 6. Edge PoP Markers, Curved Great-Circle Arcs, and Traveling Packets
     interface ArcVisual {
       id: string;
+      featured: boolean;
       tubeMat: THREE.MeshBasicMaterial;
       pinMat: THREE.MeshBasicMaterial;
       pinMesh: THREE.Mesh;
@@ -360,12 +367,22 @@ export function HeroGlobeScene({
         });
       }
 
-      arcs.push({ id: pop.id, tubeMat, pinMat, pinMesh, pinPos, curve, packets });
+      arcs.push({
+        id: pop.id,
+        featured: Boolean(pop.featured),
+        tubeMat,
+        pinMat,
+        pinMesh,
+        pinPos,
+        curve,
+        packets,
+      });
     });
 
     // Dynamic Light / Dark theme synchronization
     const syncTheme = () => {
       const dark = getIsDark();
+      isDark = dark;
       oceanMat.uniforms.uCore.value.setHex(dark ? 0x0e0f13 : 0xf6f7f9);
       oceanMat.uniforms.uRim.value.setHex(dark ? 0x38bdf8 : 0xcbd5e1);
       oceanMat.uniforms.uRimStrength.value = dark ? 0.24 : 0.42;
@@ -400,6 +417,8 @@ export function HeroGlobeScene({
     let targetRotY: number | null = null;
 
     const onPointerDown = (e: PointerEvent) => {
+      // Allow vertical touch scrolling on phones/tablets instead of trapping gestures
+      if (e.pointerType === "touch") return;
       isDragging = true;
       userOrbited = true;
       targetRotX = null;
@@ -467,6 +486,7 @@ export function HeroGlobeScene({
     const tmpProj = new THREE.Vector3();
     const tmpNormal = new THREE.Vector3();
     const tmpToCam = new THREE.Vector3();
+    const tmpScale = new THREE.Vector3();
 
     const updateLabelDOM = (
       id: string,
@@ -518,7 +538,7 @@ export function HeroGlobeScene({
 
       if (!prefersReducedMotion) elapsed += dt;
 
-      const dark = getIsDark();
+      const dark = isDark;
       const focused = focusedRef.current;
       const ready = introReadyRef.current || prefersReducedMotion;
       const scrollP = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
@@ -603,7 +623,8 @@ export function HeroGlobeScene({
         );
 
         const pinScale = isSelected ? 1.45 : isDimmed ? 0.78 : 1.0;
-        a.pinMesh.scale.lerp(new THREE.Vector3(pinScale, pinScale, pinScale), Math.min(dt * 6, 1));
+        tmpScale.set(pinScale, pinScale, pinScale);
+        a.pinMesh.scale.lerp(tmpScale, Math.min(dt * 6, 1));
 
         a.packets.forEach((pkt) => {
           const t = (((elapsed * pkt.speed + pkt.offset) % 1) + 1) % 1;
@@ -620,10 +641,9 @@ export function HeroGlobeScene({
       const h = container.clientHeight;
       updateLabelDOM(EDGE_ORIGIN.id, originPos, w, h, false, false, true);
       arcs.forEach((a) => {
-        const pop = EDGE_POPS.find((p) => p.id === a.id);
         const isSelected = focused === a.id;
         const isDimmed = focused !== null && !isSelected;
-        const hideWhenUnfocused = !pop?.featured;
+        const hideWhenUnfocused = !a.featured;
         updateLabelDOM(a.id, a.pinPos, w, h, hideWhenUnfocused, isDimmed, isSelected);
       });
     };
@@ -675,7 +695,7 @@ export function HeroGlobeScene({
   return (
     <div
       ref={containerRef}
-      className="relative h-full w-full touch-none select-none cursor-grab active:cursor-grabbing"
+      className="relative h-full w-full touch-pan-y select-none sm:cursor-grab sm:active:cursor-grabbing"
       aria-label="Interactive 3D CloudFront edge network globe centered on Madrid eu-south-2"
     >
       {/* Projected HTML Region Labels (updated directly via RAF transforms) */}
@@ -686,7 +706,7 @@ export function HeroGlobeScene({
           }}
           className="absolute left-0 top-0 opacity-0 will-change-transform"
         >
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-orange-500/40 bg-background/90 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-foreground shadow-sm backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-orange-500/40 bg-background/90 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-foreground shadow-sm backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-cloud-amber" aria-hidden="true" />
             <span>{EDGE_ORIGIN.region}</span>
             <span className="font-normal text-muted-foreground">Madrid</span>
@@ -701,7 +721,7 @@ export function HeroGlobeScene({
             }}
             className="absolute left-0 top-0 opacity-0 will-change-transform"
           >
-            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-border/90 bg-background/85 px-2 py-0.5 font-mono text-[9.5px] font-medium text-foreground shadow-xs backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-[2px] border border-border/90 bg-background/85 px-2 py-0.5 font-mono text-[9.5px] font-medium text-foreground shadow-xs backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-sky-500" aria-hidden="true" />
               <span>{pop.city}</span>
               <span className="text-muted-foreground">{pop.latencyMs}ms</span>

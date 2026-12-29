@@ -46,7 +46,7 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.25rem;
 
   /* Crisp Linear / Vercel Architectural Light (Default) */
   --background: #ffffff;
@@ -187,27 +187,6 @@
   animation: flow-dash 1.8s linear infinite;
 }
 
-/* Seamless JetBrains Mono architectural ticker */
-@keyframes ticker-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ticker-scroll 34s linear infinite;
-  will-change: transform;
-}
-
-.ticker-wrap:hover .ticker-track {
-  animation-play-state: paused;
-}
-
 /* Circular View Transition wipe for theme toggle */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -288,8 +267,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow-path,
-  .ticker-track {
+  .flow-path {
     animation: none;
   }
   .spotlight-card::before,

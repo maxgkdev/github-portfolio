@@ -41,8 +41,26 @@ export interface CloudLab {
   eyebrow: string;
   title: string;
   description: string;
+  highlights: string[];
   tags: string[];
   repoUrl: string;
+}
+
+export interface MigrationDelta {
+  area: string;
+  before: string;
+  after: string;
+}
+
+export interface DomainCapability {
+  id: string;
+  index: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  principle: string;
+  accent: "sky" | "emerald" | "amber" | "orange";
+  pills: { name: string; role: string }[];
 }
 
 export interface TraceStep {
@@ -91,24 +109,11 @@ export interface BackgroundProject {
   isInternalPlayable?: boolean;
 }
 
-export interface SkillGroup {
-  id: string;
-  title: string;
-  summary: string;
-  items: {
-    name: string;
-    detail: string;
-  }[];
-}
-
 export const PROFILE = {
   name: "Max González Koop",
-  monogram: "MGK",
   role: "Cloud Solutions Architect",
-  headlineTop: "Architecting Cloud.",
-  headlineBottom: "Engineering Systems.",
   subtitle:
-    "I design serverless AWS backends provisioned with Terraform — shaped by years of writing game physics engines, state machines, and Node.js/C++ systems from scratch.",
+    "I design serverless AWS infrastructure provisioned with Terraform — shaped by years of writing game physics engines, state machines, and Node.js/C++ systems from scratch.",
   email: "maxgonzalezkoop@gmail.com",
   githubUrl: "https://github.com/maxgkdev",
   linkedinUrl: "https://linkedin.com/in/max-gonzalez-koop-64b515263/",
@@ -134,8 +139,8 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
     subtitle: "DNS, TLS termination & private static origin",
     metric: "TLS 1.3 · 16ms",
     description:
-      "Authoritative Route 53 DNS routes requests to the nearest CloudFront edge PoP. Compiled PWA bundles stay shielded inside a private S3 origin accessed exclusively via Origin Access Control.",
-    services: ["Route 53", "CloudFront", "OAC", "S3 Web Origin"],
+      "Global CloudFront edge PoPs terminate TLS 1.3 and cache compiled PWA bundles in front of a private S3 origin accessed exclusively via Origin Access Control.",
+    services: ["CloudFront CDN", "TLS 1.3", "OAC", "S3 Web Origin"],
     guarantee: "Zero public bucket exposure with edge-cached static delivery.",
     accent: "sky",
   },
@@ -189,33 +194,23 @@ export const FEATURED_PROJECT = {
   sourceCodeUrl: "https://github.com/maxgkdev/recipe-keeper-aws-serverless",
   demoCredentials: "guest@recipekeeper.com / HireMe2026!",
   regionLabel: "AWS eu-south-2 (Spain)",
-  highlights: [
+  migrationDeltas: [
     {
-      service: "API Gateway & Lambda (Node.js)",
-      detail:
-        "Server-side scraping and AI extraction layer bypassing browser CORS restrictions.",
+      area: "CORS & Scraping",
+      before: "Browser fetch blocked by food-blog CORS headers.",
+      after: "Server-side Node.js Lambda scraper behind API Gateway.",
     },
     {
-      service: "Secrets Manager & IAM",
-      detail:
-        "Google Gemini API credentials isolated behind least-privilege Lambda execution policies.",
+      area: "Secret Hygiene",
+      before: "API keys exposed inside client/env configuration.",
+      after: "Encrypted Secrets Manager vault with single-ARN IAM.",
     },
     {
-      service: "AWS Cognito",
-      detail:
-        "JWT authentication separating guest recruiter sessions from synchronized personal cookbooks.",
+      area: "Provisioning & Cost",
+      before: "Manual Supabase and Netlify console configuration.",
+      after: "Declarative Terraform HCL on PAY_PER_REQUEST (~$0 idle).",
     },
-    {
-      service: "DynamoDB & S3",
-      detail:
-        "NoSQL data partitioned by userId and recipeId alongside private S3 image buckets.",
-    },
-    {
-      service: "CloudFront & Route 53",
-      detail:
-        "Global HTTPS edge delivery paired with offline-capable Service Worker caching.",
-    },
-  ],
+  ] as MigrationDelta[],
   tags: [
     "AWS Serverless",
     "Terraform",
@@ -300,16 +295,16 @@ export const TOPOLOGY_NODES: TopologyNode[] = [
   },
   {
     id: "route53",
-    label: "Route 53",
-    sublabel: "DNS",
+    label: "Edge DNS",
+    sublabel: "TLS 1.3",
     category: "edge",
     x: 102,
     y: 48,
     width: 66,
     height: 46,
     inAwsRegion: false,
-    role: "Authoritative DNS routing client traffic to the nearest CloudFront edge distribution.",
-    securityNote: "Edge entry layer with HTTPS-only resolution.",
+    role: "Global anycast DNS resolving client requests to the nearest CloudFront Point of Presence over HTTPS.",
+    securityNote: "HTTPS-only edge termination with modern TLS 1.3 ciphers.",
   },
   {
     id: "cloudfront",
@@ -424,16 +419,24 @@ export const CLOUD_LABS: CloudLab[] = [
     title: "AWS-Examples",
     description:
       "A structured collection of AWS CLI scripts, IAM and networking templates, and hands-on lab exercises built while studying for the AWS Solutions Architect Associate certification.",
+    highlights: [
+      "CLI automation scripts for repeatable lab provisioning",
+      "IAM policy boundaries and VPC networking templates",
+    ],
     tags: ["AWS CLI", "Shell / Bash", "IAM & Networking"],
     repoUrl: "https://github.com/maxgkdev/AWS-Examples",
   },
   {
     id: "dummy-backend-project",
     eyebrow: "Security Fundamentals",
-    title: "Dummy-Backend-Project",
+    title: "DevSecOps Pipeline Sandbox",
     description:
-      "A sandbox backend repository focused on DevSecOps fundamentals—exploring automated pipeline security checks, secret hygiene, and hardened service configuration.",
-    tags: ["DevSecOps", "CI/CD Security", "Backend Patterns"],
+      "A sandbox backend repository focused on DevSecOps fundamentals — exploring automated pipeline security checks, secret hygiene, and hardened service configuration.",
+    highlights: [
+      "Automated CI/CD security check workflows",
+      "Secret hygiene and hardened backend configuration patterns",
+    ],
+    tags: ["DevSecOps", "CI/CD Security", "Service Hardening"],
     repoUrl: "https://github.com/maxgkdev/Dummy-Backend-Project",
   },
 ];
@@ -529,7 +532,7 @@ export const TRACE_SCENARIOS: TraceScenario[] = [
         to: "route53",
         edgeId: "edge-client-route53",
         label: "DNS Resolve",
-        log: 'route53.dns: query="A/AAAA" routing="latency" region="eu-south-2"',
+        log: 'dns.edge: host="d2tjksce0qbw7r.cloudfront.net" routing="anycast" pop="eu-south-2"',
         latencyMs: 8,
         status: "hit",
       },
@@ -689,62 +692,69 @@ export const BACKGROUND_PROJECTS: BackgroundProject[] = [
   },
 ];
 
-export const SKILL_GROUPS: SkillGroup[] = [
+export const CAPABILITIES: DomainCapability[] = [
   {
-    id: "cloud-iac",
-    title: "AWS & Infrastructure",
-    summary: "Serverless architecture and reproducible provisioning.",
-    items: [
-      {
-        name: "Compute & Edge",
-        detail: "AWS Lambda, API Gateway, Amazon S3, CloudFront, Route 53",
-      },
-      {
-        name: "Infrastructure as Code",
-        detail: "Terraform HCL, modular provisioning, state management",
-      },
-      {
-        name: "Delivery & Tooling",
-        detail: "Git, GitHub Actions, Linux, Bash scripting",
-      },
+    id: "compute-edge",
+    index: "01",
+    title: "Compute & Edge",
+    tagline: "Low-latency serverless delivery",
+    summary:
+      "Event-driven Node.js workloads paired with global CDN caching, private object origins, and managed API routing keep latency low and idle spend near zero.",
+    principle: "Origin Access Control keeps static origins completely private behind the edge.",
+    accent: "sky",
+    pills: [
+      { name: "AWS Lambda", role: "Stateless event-driven compute & API handlers" },
+      { name: "API Gateway", role: "Managed REST ingress & server-side CORS proxy" },
+      { name: "CloudFront & Route 53", role: "Global HTTPS edge delivery & DNS routing" },
+      { name: "Amazon S3", role: "Static asset hosting & private object storage" },
     ],
   },
   {
-    id: "security-data",
-    title: "Security & Data",
-    summary: "Identity isolation, secret hygiene, and NoSQL modeling.",
-    items: [
-      {
-        name: "Identity & Access",
-        detail: "AWS IAM least-privilege policies, AWS Cognito JWT auth",
-      },
-      {
-        name: "Secrets Management",
-        detail: "AWS Secrets Manager runtime retrieval, zero client keys",
-      },
-      {
-        name: "Storage & Databases",
-        detail: "DynamoDB partition/sort key modeling, private S3 buckets",
-      },
+    id: "security-identity",
+    index: "02",
+    title: "Security & Identity",
+    tagline: "Zero-trust boundaries by default",
+    summary:
+      "Workloads run under scoped IAM execution roles with token verification at ingress, encrypted runtime secret retrieval, and strict tenant data isolation.",
+    principle: "Zero API keys shipped in browser bundles or committed to Git.",
+    accent: "emerald",
+    pills: [
+      { name: "AWS Cognito JWT", role: "Edge token authorization & session isolation" },
+      { name: "AWS IAM", role: "Least-privilege single-ARN execution policies" },
+      { name: "Secrets Manager", role: "Encrypted runtime credential retrieval" },
+      { name: "DynamoDB Isolation", role: "Partitioned multi-tenant key modeling" },
+    ],
+  },
+  {
+    id: "iac-delivery",
+    index: "03",
+    title: "Infrastructure as Code",
+    tagline: "Repeatable declarative stacks",
+    summary:
+      "Tables, IAM policies, API routes, and edge distributions are authored declaratively in Terraform so environments rebuild cleanly without console drift.",
+    principle: "Reviewable plans and deterministic provisioning across environments.",
+    accent: "amber",
+    pills: [
+      { name: "Terraform HCL", role: "End-to-end declarative AWS provisioning" },
+      { name: "State Management", role: "Consistent resource dependency tracking" },
+      { name: "GitHub Actions", role: "Automated CI/CD build, lint & deploy pipelines" },
+      { name: "Linux & Bash", role: "CLI automation, verification & lab scripting" },
     ],
   },
   {
     id: "systems-eng",
-    title: "Software Engineering",
-    summary: "Backend development and low-level systems fundamentals.",
-    items: [
-      {
-        name: "Backend & Web",
-        detail: "Node.js, TypeScript, JavaScript (ES6+), React, REST APIs",
-      },
-      {
-        name: "Systems Languages",
-        detail: "C# and C++",
-      },
-      {
-        name: "Core Patterns",
-        detail: "Object-oriented design, finite state machines, async pipelines",
-      },
+    index: "04",
+    title: "Systems Engineering",
+    tagline: "Systems & runtime rigor",
+    summary:
+      "Cloud architecture grounded in hands-on software engineering — TypeScript APIs, finite state machines, physics loops, and C#/C++ fundamentals.",
+    principle: "Clear data flow and predictable state transitions at every layer.",
+    accent: "orange",
+    pills: [
+      { name: "Node.js & TypeScript", role: "Serverless Node.js runtimes & TypeScript apps" },
+      { name: "C# & C++", role: "Object-oriented & systems programming foundation" },
+      { name: "State Machines", role: "Deterministic lifecycle & gameplay logic" },
+      { name: "Async Pipelines", role: "JSON-driven asset, scraping & event flows" },
     ],
   },
 ];

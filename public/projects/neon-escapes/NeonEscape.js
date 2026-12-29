@@ -996,7 +996,7 @@ class NeonEscape extends Game {
 
         try {
             this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            this.LoadAudioBuffer("assets/sounds/music.wav", (buf) => { this.bgmBuffer = buf; });
+            this.LoadAudioBuffer("assets/sounds/music.mp3", (buf) => { this.bgmBuffer = buf; });
             this.LoadAudioBuffer("assets/sounds/jump.wav", (buf) => { this.sfxBuffers.jump = buf; });
             this.LoadAudioBuffer("assets/sounds/shoot.wav", (buf) => { this.sfxBuffers.shoot = buf; });
             this.LoadAudioBuffer("assets/sounds/stomp.wav", (buf) => { this.sfxBuffers.stomp = buf; });

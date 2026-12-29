@@ -1,12 +1,32 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Globe2, Mail } from "lucide-react";
 import { GridBeamBackground } from "@/components/GridBeamBackground";
-import { HeroGlobeScene } from "@/components/HeroGlobeScene";
 import { Magnetic } from "@/components/Magnetic";
 import { PROFILE } from "@/data/portfolio";
 import { EDGE_ORIGIN, EDGE_POPS } from "@/lib/worldGeo";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
+
+const HeroGlobeScene = lazy(() =>
+  import("@/components/HeroGlobeScene").then((m) => ({
+    default: m.HeroGlobeScene,
+  }))
+);
+
+function GlobeFallback() {
+  return (
+    <div className="flex h-full w-full items-center justify-center p-6" aria-hidden="true">
+      <svg viewBox="0 0 320 320" className="h-64 w-64 text-foreground/45" fill="none">
+        <circle cx="160" cy="160" r="118" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1.5" />
+        <ellipse cx="160" cy="160" rx="118" ry="44" stroke="currentColor" strokeOpacity="0.14" />
+        <ellipse cx="160" cy="160" rx="52" ry="118" stroke="currentColor" strokeOpacity="0.14" />
+        <path d="M 86 124 Q 130 92 172 122" stroke="#ea580c" strokeWidth="1.8" strokeDasharray="4 4" className="flow-path" />
+        <path d="M 172 122 Q 214 96 244 134" stroke="#0284c7" strokeWidth="1.6" strokeDasharray="4 4" className="flow-path" />
+        <circle cx="172" cy="122" r="5" fill="#ea580c" />
+      </svg>
+    </div>
+  );
+}
 
 interface HeroProps {
   introReady: boolean;
@@ -64,6 +84,7 @@ export function Hero({ introReady }: HeroProps) {
       if (prefersReducedMotion) return;
 
       if (!introReady) {
+        hasPlayedIntroRef.current = false;
         gsap.set(".hero-mask-line", { yPercent: 110, opacity: 0 });
         gsap.set(".hero-fade", { y: 16, opacity: 0 });
         gsap.set(".hero-stage", { scale: 0.96, opacity: 0 });
@@ -132,7 +153,7 @@ export function Hero({ introReady }: HeroProps) {
         <div className="flex min-w-0 flex-col lg:col-span-6">
           <p className="hero-fade inline-flex w-fit items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-            <span>Madrid, ES · Cloud Solutions Architect</span>
+            <span>Cloud Solutions Architect · AWS &amp; Terraform</span>
           </p>
 
           <h1 className="font-display mt-5 text-[clamp(2.15rem,5vw,4.1rem)] font-semibold leading-[1.06] tracking-[-0.036em] text-foreground">
@@ -208,7 +229,10 @@ export function Hero({ introReady }: HeroProps) {
           <div className="flex items-center justify-between gap-4 px-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Globe2 className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-              <span>Global Edge Network · Drag to Orbit</span>
+              <span>
+                Global Edge Network
+                <span className="hidden sm:inline"> · Drag to Orbit</span>
+              </span>
             </span>
             <span className="hidden text-foreground/80 sm:inline">
               Origin: {EDGE_ORIGIN.region}
@@ -217,11 +241,13 @@ export function Hero({ introReady }: HeroProps) {
 
           {/* Open Floating 3D Globe */}
           <div className="relative h-[350px] w-full sm:h-[410px] lg:h-[445px]">
-            <HeroGlobeScene
-              focusedPopId={focusedPopId}
-              introReady={introReady}
-              scrollProgressRef={scrollProgressRef}
-            />
+            <Suspense fallback={<GlobeFallback />}>
+              <HeroGlobeScene
+                focusedPopId={focusedPopId}
+                introReady={introReady}
+                scrollProgressRef={scrollProgressRef}
+              />
+            </Suspense>
           </div>
 
           {/* Minimal Edge Route Selector */}

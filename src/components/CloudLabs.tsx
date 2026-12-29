@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { BlueprintDivider } from "@/components/BlueprintDivider";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { CLOUD_LABS } from "@/data/portfolio";
@@ -83,6 +83,21 @@ export function CloudLabs() {
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
                   {lab.description}
                 </p>
+
+                <ul className="mt-4 space-y-1.5">
+                  {lab.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground sm:text-[13px]"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cloud-amber"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <div className="relative z-10 mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-5">

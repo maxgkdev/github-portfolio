@@ -1,16 +1,27 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { ArrowUpRight, CheckCircle2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BlueprintDivider } from "@/components/BlueprintDivider";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { Magnetic } from "@/components/Magnetic";
-import { NeonEscapeModal } from "@/components/NeonEscapeModal";
 import { BACKGROUND_PROJECTS } from "@/data/portfolio";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+
+const NeonEscapeModal = lazy(() =>
+  import("@/components/NeonEscapeModal").then((m) => ({
+    default: m.NeonEscapeModal,
+  }))
+);
 
 export function EngineeringBackground() {
   const sectionRef = useRef<HTMLElement>(null);
   const [gameOpen, setGameOpen] = useState(false);
+  const [hasOpenedGame, setHasOpenedGame] = useState(false);
+
+  const openGame = () => {
+    setHasOpenedGame(true);
+    setGameOpen(true);
+  };
 
   useGSAP(
     () => {
@@ -82,13 +93,17 @@ export function EngineeringBackground() {
             <SpotlightCard className="systems-card group flex flex-col overflow-hidden rounded-[4px] border border-border bg-card lg:col-span-7">
               <button
                 type="button"
-                onClick={() => setGameOpen(true)}
+                onClick={openGame}
                 aria-label="Launch Neon Escape playable game inline"
                 className="relative z-10 block aspect-[16/9] w-full cursor-pointer overflow-hidden border-b border-border bg-[#09090b] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <img
-                  src="./projects/neon-escapes/assets/background.png"
+                  src="./neon-escape-preview.webp"
                   alt="Neon Escape synthwave skyline preview"
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/15" />
@@ -151,7 +166,7 @@ export function EngineeringBackground() {
                       <Button
                         type="button"
                         size="sm"
-                        onClick={() => setGameOpen(true)}
+                        onClick={openGame}
                         className="h-9 rounded-[2px] px-4 text-xs"
                       >
                         <Play className="mr-1.5 h-3 w-3 fill-current" aria-hidden="true" />
@@ -235,7 +250,11 @@ export function EngineeringBackground() {
         </div>
       </div>
 
-      <NeonEscapeModal open={gameOpen} onOpenChange={setGameOpen} />
+      {hasOpenedGame ? (
+        <Suspense fallback={null}>
+          <NeonEscapeModal open={gameOpen} onOpenChange={setGameOpen} />
+        </Suspense>
+      ) : null}
     </section>
   );
 }

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScrollProvider } from "@/components/SmoothScroll";
 import { Preloader } from "@/components/Preloader";
 import { Navbar } from "@/components/Navbar";
@@ -13,10 +12,19 @@ import { ArchitecturalTicker } from "@/components/ArchitecturalTicker";
 import { ContactFooter } from "@/components/ContactFooter";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
+function shouldSkipIntroOnLoad(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const appRef = useRef<HTMLDivElement>(null);
-  const [introActive, setIntroActive] = useState(true);
-  const [introReady, setIntroReady] = useState(false);
+  const [introActive, setIntroActive] = useState(() => !shouldSkipIntroOnLoad());
+  const [introReady, setIntroReady] = useState(() => shouldSkipIntroOnLoad());
   const [introKey, setIntroKey] = useState(0);
 
   useGSAP(
@@ -68,40 +76,38 @@ export default function App() {
   }, []);
 
   return (
-    <TooltipProvider>
-      <SmoothScrollProvider>
-        <div
-          ref={appRef}
-          className="min-h-screen bg-background text-foreground"
+    <SmoothScrollProvider>
+      <div
+        ref={appRef}
+        className="min-h-screen bg-background text-foreground"
+      >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[2px] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
         >
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
-          >
-            Skip to main content
-          </a>
+          Skip to main content
+        </a>
 
-          <Preloader
-            key={introKey}
-            active={introActive}
-            onRevealStart={handleRevealStart}
-            onComplete={handleIntroComplete}
-          />
+        <Preloader
+          key={introKey}
+          active={introActive}
+          onRevealStart={handleRevealStart}
+          onComplete={handleIntroComplete}
+        />
 
-          <Navbar />
+        <Navbar />
 
-          <main id="main-content">
-            <Hero introReady={introReady} />
-            <PinnedArchitectureStory />
-            <FeaturedArchitecture />
-            <CloudLabs />
-            <EngineeringBackground />
-            <TechnicalArsenal />
-            <ArchitecturalTicker />
-            <ContactFooter onReplayIntro={handleReplayIntro} />
-          </main>
-        </div>
-      </SmoothScrollProvider>
-    </TooltipProvider>
+        <main id="main-content">
+          <Hero introReady={introReady} />
+          <PinnedArchitectureStory />
+          <FeaturedArchitecture />
+          <CloudLabs />
+          <EngineeringBackground />
+          <TechnicalArsenal />
+          <ArchitecturalTicker />
+          <ContactFooter onReplayIntro={handleReplayIntro} />
+        </main>
+      </div>
+    </SmoothScrollProvider>
   );
 }

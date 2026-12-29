@@ -26,10 +26,12 @@
     />
     <meta name="twitter:image" content="https://maxgkdev.github.io/github-portfolio/og-image.png" />
     <link rel="canonical" href="https://maxgkdev.github.io/github-portfolio/" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111113'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Inter,sans-serif' font-size='17' font-weight='700' fill='%23f59e0b'%3EM%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='4' fill='%2309090b'/%3E%3Cpolygon points='12,3.2 19.6,7.6 19.6,16.4 12,20.8 4.4,16.4 4.4,7.6' stroke='%23fafafa' stroke-width='1.4'/%3E%3Cpolygon points='12,7.2 16.2,9.7 12,12.2 7.8,9.7' fill='%23ea580c'/%3E%3Cpolyline points='7.8,13.6 12,16.1 16.2,13.6' stroke='%2338bdf8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
     <title>Max González Koop | Cloud Solutions Architect</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +44,10 @@
       (function () {
         try {
           var saved = localStorage.getItem("maxgk-theme");
-          if (saved === "dark") {
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (saved === "dark" || (saved === null && prefersDark)) {
             document.documentElement.classList.add("dark");
           } else {
             document.documentElement.classList.remove("dark");
