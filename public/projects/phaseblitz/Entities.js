@@ -536,6 +536,18 @@ class CoreBoss extends RectangleGO {
         };
     }
 
+    GetActiveBeams() {
+        return this.beamActive ? [this.GetBeamRect()] : [];
+    }
+
+    GetPhaseLevel() {
+        return this.phase2 ? 2 : 1;
+    }
+
+    GetPhaseLabel() {
+        return this.phase2 ? "OVERDRIVE" : "PHASE 1";
+    }
+
     TakeDamage(amount, sourceLabel = "") {
         if (!this.active || this.defeated || this.state === 'dying' || this.state === 'intro' || this.invulnTimer > 0) {
             return false;
@@ -863,6 +875,542 @@ class CoreBoss extends RectangleGO {
                 ctx.beginPath();
                 ctx.moveTo(Math.cos(a1) * 24, Math.sin(a1) * 24);
                 ctx.lineTo(Math.cos(a1 + 0.35) * 42, Math.sin(a1 + 0.35) * 42);
+                ctx.stroke();
+            }
+        }
+
+        ctx.restore();
+    }
+}
+
+class ApexBoss extends RectangleGO {
+    constructor(cfg) {
+        super(new Vector2(cfg.x, cfg.y), 86, 86, "#c084fc");
+        this.name = cfg.name || "APEX OVERLORD";
+        this.startX = cfg.x;
+        this.startY = cfg.y;
+        this.triggerX = cfg.triggerX;
+        this.arenaMinX = cfg.arenaMinX;
+        this.arenaMaxX = cfg.arenaMaxX;
+        this.floorY = cfg.floorY;
+
+        this.maxHp = 20;
+        this.hp = 20;
+        this.active = false;
+        this.defeated = false;
+        this.phase = 1; // 1 | 2 | 3
+
+        this.state = 'dormant';
+        this.stateTimer = 0;
+        this.attackIndex = 0;
+        this.subStep = 0;
+        this.waveCount = 0;
+        this.waveTimer = 0;
+        this.spiralAngle = 0;
+        this.invulnTimer = 0;
+        this.hitFlashTimer = 0;
+        this.orbitAngle = 0;
+
+        this.targetX = cfg.x;
+        this.dashSide = -1;
+        this.dashRepeats = 0;
+        this.crossY = cfg.floorY - 38;
+        this.crossX = (cfg.arenaMinX + cfg.arenaMaxX) / 2;
+        this.activeBeams = [];
+        this.warningBeams = [];
+        this.deathBoomTimer = 0;
+    }
+
+    Reset() {
+        this.position.Set(this.startX, this.startY);
+        this.hp = this.maxHp;
+        this.active = false;
+        this.defeated = false;
+        this.phase = 1;
+        this.state = 'dormant';
+        this.stateTimer = 0;
+        this.attackIndex = 0;
+        this.subStep = 0;
+        this.waveCount = 0;
+        this.waveTimer = 0;
+        this.invulnTimer = 0;
+        this.hitFlashTimer = 0;
+        this.activeBeams = [];
+        this.warningBeams = [];
+    }
+
+    Activate() {
+        if (this.active || this.defeated) return;
+        this.active = true;
+        this.state = 'intro';
+        this.stateTimer = 0.95;
+        this.position.Set((this.arenaMinX + this.arenaMaxX) / 2, this.floorY - 390);
+        if (typeof game !== 'undefined' && game) {
+            if (game.PlaySynth) game.PlaySynth('bossWarn');
+            if (game.camera && game.camera.Shake) game.camera.Shake(0.42, 48, 7);
+        }
+    }
+
+    GetActiveBeams() {
+        return this.activeBeams;
+    }
+
+    GetPhaseLevel() {
+        return this.phase;
+    }
+
+    GetPhaseLabel() {
+        if (this.phase >= 3) return "SINGULARITY";
+        if (this.phase === 2) return "PHASE 2";
+        return "PHASE 1";
+    }
+
+    GetTempoScale() {
+        if (this.phase >= 3) return 1.4;
+        if (this.phase === 2) return 1.22;
+        return 1.0;
+    }
+
+    TakeDamage(amount, sourceLabel = "") {
+        if (!this.active || this.defeated || this.state === 'dying' || this.state === 'intro' || this.invulnTimer > 0) {
+            return false;
+        }
+        const isCrit = this.state === 'vulnerable';
+        const dmg = isCrit ? amount + 1 : amount;
+        this.hp = Math.max(0, this.hp - dmg);
+        this.invulnTimer = 0.28;
+        this.hitFlashTimer = 0.14;
+
+        if (typeof game !== 'undefined' && game) {
+            if (game.PlaySynth) game.PlaySynth('bossHit');
+            if (game.SpawnBurst) {
+                game.SpawnBurst(this.position.x, this.position.y, isCrit ? "#facc15" : "#c084fc", 18, { speed: 260, size: 4 });
+            }
+            if (game.SpawnShockwave) {
+                game.SpawnShockwave(this.position.x, this.position.y, isCrit ? 105 : 70, isCrit ? "#facc15" : "#c084fc", 0.3);
+            }
+            if (game.SpawnFloatingText) {
+                const label = isCrit ? `CRIT -${dmg}!` : `-${dmg}${sourceLabel ? " " + sourceLabel : ""}`;
+                game.SpawnFloatingText(this.position.x, this.position.y - 52, label, isCrit ? "#facc15" : "#e879f9");
+            }
+            if (game.camera && game.camera.Shake) {
+                game.camera.Shake(0.16, 52, isCrit ? 6.5 : 4.5);
+            }
+            game.hitStopTimer = Math.max(game.hitStopTimer || 0, 0.045);
+
+            if (this.phase === 1 && this.hp > 0 && this.hp <= 13) {
+                this.phase = 2;
+                game.glitchTimer = 0.32;
+                game.screenFlashColor = "#c084fc";
+                game.screenFlashAlpha = 0.3;
+                if (game.PlaySynth) game.PlaySynth('bossWarn');
+                if (game.SpawnFloatingText) game.SpawnFloatingText(this.position.x, this.position.y - 76, "APEX PHASE 2!", "#facc15");
+            } else if (this.phase === 2 && this.hp > 0 && this.hp <= 6) {
+                this.phase = 3;
+                game.glitchTimer = 0.4;
+                game.screenFlashColor = "#facc15";
+                game.screenFlashAlpha = 0.36;
+                if (game.PlaySynth) game.PlaySynth('bossWarn');
+                if (game.SpawnFloatingText) game.SpawnFloatingText(this.position.x, this.position.y - 76, "SINGULARITY OVERDRIVE!", "#ffffff");
+            }
+            if (game.UpdateBossHUD) game.UpdateBossHUD();
+        }
+
+        if (this.hp <= 0) {
+            this.state = 'dying';
+            this.stateTimer = 1.5;
+            this.deathBoomTimer = 0;
+            this.activeBeams = [];
+            this.warningBeams = [];
+        }
+        return true;
+    }
+
+    Update(deltaTime) {
+        if (!this.active || this.defeated) return;
+        const dt = deltaTime * GetEnemyScale();
+        const tempo = this.GetTempoScale();
+        this.orbitAngle += dt * (2.6 * tempo);
+        if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - deltaTime);
+        if (this.hitFlashTimer > 0) this.hitFlashTimer = Math.max(0, this.hitFlashTimer - deltaTime);
+
+        const player = (typeof game !== 'undefined' && game) ? game.player : null;
+        const centerX = (this.arenaMinX + this.arenaMaxX) / 2;
+        const hoverY = this.floorY - 220;
+
+        if (this.state === 'intro') {
+            this.stateTimer -= deltaTime;
+            this.position.y += (hoverY - this.position.y) * Math.min(1, 5 * deltaTime);
+            if (this.stateTimer <= 0) {
+                this.state = 'hover';
+                this.stateTimer = 0.8;
+            }
+            return;
+        }
+
+        if (this.state === 'dying') {
+            this.stateTimer -= deltaTime;
+            this.deathBoomTimer -= deltaTime;
+            if (this.deathBoomTimer <= 0) {
+                this.deathBoomTimer = 0.13;
+                const ox = (Math.random() - 0.5) * 105;
+                const oy = (Math.random() - 0.5) * 105;
+                if (typeof game !== 'undefined' && game) {
+                    const col = Math.random() > 0.5 ? "#c084fc" : (Math.random() > 0.5 ? "#facc15" : "#ff2a55");
+                    game.SpawnBurst(this.position.x + ox, this.position.y + oy, col, 18, { speed: 290, size: 5 });
+                    if (game.SpawnShockwave) game.SpawnShockwave(this.position.x + ox, this.position.y + oy, 88, col, 0.32);
+                    if (game.camera && game.camera.Shake) game.camera.Shake(0.16, 54, 7);
+                }
+            }
+            if (this.stateTimer <= 0) {
+                this.defeated = true;
+                this.active = false;
+                if (typeof game !== 'undefined' && game && game.OnBossDefeated) {
+                    game.OnBossDefeated();
+                }
+            }
+            return;
+        }
+
+        this.stateTimer -= dt * tempo;
+
+        if (this.state === 'hover') {
+            this.activeBeams = [];
+            this.warningBeams = [];
+            const desiredX = player
+                ? Math.max(this.arenaMinX + 95, Math.min(this.arenaMaxX - 95, player.position.x))
+                : centerX;
+            this.position.x += (desiredX - this.position.x) * Math.min(1, 2.6 * dt * tempo);
+            this.position.y += (hoverY + Math.sin(this.orbitAngle * 1.4) * 16 - this.position.y) * Math.min(1, 4.5 * dt);
+
+            if (this.stateTimer <= 0) {
+                const rot = this.phase === 1
+                    ? ['spiralVolley', 'crossLaser', 'dashCharge']
+                    : ['spiralVolley', 'meteorRain', 'crossLaser', 'apexSlam', 'dashCharge'];
+                const next = rot[this.attackIndex % rot.length];
+                this.attackIndex++;
+                this.subStep = 0;
+                this.state = next;
+                this.activeBeams = [];
+                this.warningBeams = [];
+
+                if (next === 'spiralVolley') {
+                    this.waveCount = 0;
+                    this.waveTimer = 0.05;
+                    this.spiralAngle = 0;
+                    this.stateTimer = 0.45;
+                } else if (next === 'crossLaser') {
+                    this.crossY = (this.attackIndex % 2 === 0) ? (this.floorY - 38) : (this.floorY - 140);
+                    this.crossX = player
+                        ? Math.max(this.arenaMinX + 85, Math.min(this.arenaMaxX - 85, player.position.x))
+                        : centerX;
+                    this.warningBeams = [
+                        { x: this.arenaMinX, y: this.crossY - 11, w: this.arenaMaxX - this.arenaMinX, h: 22 },
+                        { x: this.crossX - 12, y: this.floorY - 460, w: 24, h: 460 }
+                    ];
+                    this.stateTimer = 0.72;
+                } else if (next === 'dashCharge') {
+                    this.dashSide = (player && player.position.x < centerX) ? 1 : -1;
+                    this.dashRepeats = this.phase >= 3 ? 1 : 0;
+                    this.stateTimer = 0.58;
+                    if (typeof game !== 'undefined' && game && game.PlaySynth) game.PlaySynth('apexCharge');
+                } else if (next === 'meteorRain') {
+                    const cols = [0.16, 0.39, 0.62, 0.85];
+                    this.warningBeams = cols.map((frac) => ({
+                        x: this.arenaMinX + (this.arenaMaxX - this.arenaMinX) * frac - 16,
+                        y: this.floorY - 460,
+                        w: 32,
+                        h: 460
+                    }));
+                    this.stateTimer = 0.65;
+                    if (typeof game !== 'undefined' && game && game.PlaySynth) game.PlaySynth('meteorDrop');
+                } else if (next === 'apexSlam') {
+                    this.targetX = player
+                        ? Math.max(this.arenaMinX + 75, Math.min(this.arenaMaxX - 75, player.position.x))
+                        : centerX;
+                    this.stateTimer = 0.52;
+                }
+            }
+        }
+        else if (this.state === 'spiralVolley') {
+            this.position.x += (centerX - this.position.x) * Math.min(1, 3.8 * dt);
+            this.position.y += (hoverY - this.position.y) * Math.min(1, 3.8 * dt);
+            if (this.subStep === 0 && this.stateTimer <= 0) {
+                this.subStep = 1;
+                this.waveTimer = 0;
+            } else if (this.subStep === 1) {
+                this.waveTimer -= dt;
+                const maxWaves = this.phase >= 2 ? 4 : 3;
+                if (this.waveTimer <= 0 && this.waveCount < maxWaves) {
+                    this.waveTimer = this.phase >= 3 ? 0.18 : 0.22;
+                    this.waveCount++;
+                    const spd = 250 + this.phase * 18;
+                    if (typeof game !== 'undefined' && game) {
+                        for (let k = 0; k < 4; k++) {
+                            const ang = this.spiralAngle + (k * Math.PI) / 2;
+                            game.SpawnEnemyProjectile(
+                                this.position.x,
+                                this.position.y,
+                                Math.cos(ang) * spd,
+                                Math.sin(ang) * spd
+                            );
+                        }
+                        if (game.PlaySynth) game.PlaySynth('droneFire');
+                    }
+                    this.spiralAngle += 0.48;
+                }
+                if (this.waveCount >= maxWaves && this.waveTimer <= -0.25) {
+                    this.state = 'hover';
+                    this.stateTimer = this.phase >= 3 ? 0.6 : 0.85;
+                }
+            }
+        }
+        else if (this.state === 'crossLaser') {
+            this.position.x += (this.crossX - this.position.x) * Math.min(1, 5.5 * dt);
+            this.position.y += (this.crossY - this.position.y) * Math.min(1, 5.5 * dt);
+            if (this.subStep === 0 && this.stateTimer <= 0) {
+                this.subStep = 1;
+                this.activeBeams = this.warningBeams.slice();
+                this.warningBeams = [];
+                this.stateTimer = 0.85;
+                if (typeof game !== 'undefined' && game) {
+                    if (game.PlaySynth) game.PlaySynth('turretZap');
+                    if (game.camera && game.camera.Shake) game.camera.Shake(0.2, 50, 5.5);
+                }
+            } else if (this.subStep === 1 && this.stateTimer <= 0) {
+                this.activeBeams = [];
+                this.state = 'hover';
+                this.stateTimer = this.phase >= 3 ? 0.58 : 0.85;
+            }
+        }
+        else if (this.state === 'meteorRain') {
+            this.position.y += ((this.floorY - 260) - this.position.y) * Math.min(1, 5 * dt);
+            if (this.subStep === 0 && this.stateTimer <= 0) {
+                this.subStep = 1;
+                this.activeBeams = this.warningBeams.slice();
+                this.warningBeams = [];
+                this.stateTimer = 0.55;
+                if (typeof game !== 'undefined' && game) {
+                    if (game.PlaySynth) game.PlaySynth('slamImpact');
+                    if (game.camera && game.camera.Shake) game.camera.Shake(0.22, 52, 6.5);
+                }
+            } else if (this.subStep === 1 && this.stateTimer <= 0) {
+                this.activeBeams = [];
+                this.state = 'hover';
+                this.stateTimer = this.phase >= 3 ? 0.55 : 0.8;
+            }
+        }
+        else if (this.state === 'dashCharge') {
+            const chargeY = this.floorY - 46;
+            if (this.subStep === 0) {
+                const startEdge = this.dashSide > 0 ? (this.arenaMaxX - 58) : (this.arenaMinX + 58);
+                this.position.x += (startEdge - this.position.x) * Math.min(1, 8 * dt);
+                this.position.y += (chargeY - this.position.y) * Math.min(1, 8 * dt);
+                if (this.stateTimer <= 0) this.subStep = 1;
+            } else if (this.subStep === 1) {
+                const dir = this.dashSide > 0 ? -1 : 1;
+                this.position.x += dir * 680 * dt;
+                this.position.y = chargeY;
+                const endEdge = dir > 0 ? (this.arenaMaxX - 58) : (this.arenaMinX + 58);
+                if ((dir > 0 && this.position.x >= endEdge) || (dir < 0 && this.position.x <= endEdge)) {
+                    this.position.x = endEdge;
+                    if (typeof game !== 'undefined' && game) {
+                        if (game.PlaySynth) game.PlaySynth('slamImpact');
+                        if (game.camera && game.camera.Shake) game.camera.Shake(0.2, 50, 6.5);
+                        if (game.SpawnShockwave) game.SpawnShockwave(this.position.x, this.position.y, 90, "#facc15", 0.3);
+                    }
+                    if (this.dashRepeats > 0) {
+                        this.dashRepeats--;
+                        this.dashSide = -this.dashSide;
+                        this.subStep = 0;
+                        this.stateTimer = 0.42;
+                        if (typeof game !== 'undefined' && game && game.PlaySynth) game.PlaySynth('apexCharge');
+                    } else {
+                        this.state = 'vulnerable';
+                        this.stateTimer = this.phase >= 3 ? 1.3 : (this.phase === 2 ? 1.45 : 1.7);
+                        if (typeof game !== 'undefined' && game && game.SpawnFloatingText) {
+                            game.SpawnFloatingText(this.position.x, this.position.y - 58, "VULNERABLE!", "#facc15");
+                        }
+                    }
+                }
+            }
+        }
+        else if (this.state === 'apexSlam') {
+            if (this.subStep === 0) {
+                this.position.x += (this.targetX - this.position.x) * Math.min(1, 7.5 * dt);
+                this.position.y += ((this.floorY - 275) - this.position.y) * Math.min(1, 7.5 * dt);
+                if (this.stateTimer <= 0) this.subStep = 1;
+            } else if (this.subStep === 1) {
+                this.position.y += 1080 * dt;
+                if (this.position.y >= this.floorY - 43) {
+                    this.position.y = this.floorY - 43;
+                    this.state = 'vulnerable';
+                    this.stateTimer = this.phase >= 3 ? 1.3 : 1.5;
+                    if (typeof game !== 'undefined' && game) {
+                        if (game.PlaySynth) game.PlaySynth('slamImpact');
+                        if (game.camera && game.camera.Shake) game.camera.Shake(0.3, 52, 8.5);
+                        if (game.SpawnShockwave) game.SpawnShockwave(this.position.x, this.floorY - 8, 145, "#c084fc", 0.38);
+                        if (game.SpawnFloatingText) game.SpawnFloatingText(this.position.x, this.position.y - 58, "VULNERABLE!", "#facc15");
+                        const ws = this.phase >= 3 ? 340 : 290;
+                        game.SpawnEnemyProjectile(this.position.x - 44, this.floorY - 18, -ws, 0);
+                        game.SpawnEnemyProjectile(this.position.x + 44, this.floorY - 18, ws, 0);
+                        game.SpawnEnemyProjectile(this.position.x - 24, this.floorY - 36, -ws * 0.65, -ws * 0.65);
+                        game.SpawnEnemyProjectile(this.position.x + 24, this.floorY - 36, ws * 0.65, -ws * 0.65);
+                    }
+                }
+            }
+        }
+        else if (this.state === 'vulnerable') {
+            this.position.y = this.floorY - 43;
+            if (this.stateTimer <= 0) {
+                this.state = 'hover';
+                this.stateTimer = this.phase >= 3 ? 0.52 : 0.78;
+            }
+        }
+    }
+
+    Draw(renderer) {
+        if (!this.active && !this.defeated && this.state === 'dormant') return;
+        if (this.defeated) return;
+        const ctx = GetGameCtx(renderer);
+
+        for (let i = 0; i < this.warningBeams.length; i++) {
+            const b = this.warningBeams[i];
+            const flash = Math.floor(performance.now() * 0.028) % 2 === 0;
+            ctx.save();
+            ctx.fillStyle = flash ? "rgba(250, 204, 21, 0.14)" : "rgba(192, 132, 252, 0.14)";
+            ctx.fillRect(b.x, b.y, b.w, b.h);
+            ctx.strokeStyle = flash ? "#facc15" : "#ff2a55";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 6]);
+            ctx.strokeRect(b.x, b.y, b.w, b.h);
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+
+        for (let i = 0; i < this.activeBeams.length; i++) {
+            const b = this.activeBeams[i];
+            ctx.save();
+            ctx.shadowColor = this.phase >= 3 ? "#facc15" : "#c084fc";
+            ctx.shadowBlur = 22;
+            ctx.fillStyle = this.phase >= 3 ? "rgba(255, 42, 85, 0.92)" : "rgba(192, 132, 252, 0.9)";
+            ctx.fillRect(b.x, b.y, b.w, b.h);
+            ctx.fillStyle = "#ffffff";
+            if (b.w > b.h) ctx.fillRect(b.x, b.y + b.h / 2 - 3, b.w, 6);
+            else ctx.fillRect(b.x + b.w / 2 - 3, b.y, 6, b.h);
+            ctx.restore();
+        }
+
+        if (this.state === 'dashCharge' && this.subStep === 0) {
+            const laneY = this.floorY - 46;
+            ctx.save();
+            ctx.fillStyle = "rgba(255, 42, 85, 0.16)";
+            ctx.fillRect(this.arenaMinX, laneY - 38, this.arenaMaxX - this.arenaMinX, 76);
+            ctx.strokeStyle = "#facc15";
+            ctx.setLineDash([10, 8]);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(this.arenaMinX, laneY - 38, this.arenaMaxX - this.arenaMinX, 76);
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+
+        if (this.state === 'apexSlam' && this.subStep === 0) {
+            ctx.save();
+            ctx.fillStyle = "rgba(192, 132, 252, 0.18)";
+            ctx.fillRect(this.targetX - 43, this.floorY - 360, 86, 360);
+            ctx.strokeStyle = "#c084fc";
+            ctx.setLineDash([6, 6]);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(this.targetX - 43, this.floorY - 360, 86, 360);
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+
+        const shakeX = (this.state === 'dying' || this.hitFlashTimer > 0) ? (Math.random() - 0.5) * 9 : 0;
+        const shakeY = (this.state === 'dying') ? (Math.random() - 0.5) * 9 : 0;
+        const isVulnerable = this.state === 'vulnerable';
+        const accent = this.hitFlashTimer > 0
+            ? "#ffffff"
+            : (isVulnerable ? "#facc15" : (this.phase >= 3 ? "#f43f5e" : (this.phase === 2 ? "#ff00ff" : "#c084fc")));
+
+        ctx.save();
+        ctx.translate(this.position.x + shakeX, this.position.y + shakeY);
+
+        if (this.phase >= 2 && this.hitFlashTimer <= 0) {
+            const auraR = 54 + Math.sin(performance.now() * 0.015) * 6;
+            ctx.strokeStyle = this.phase >= 3 ? "rgba(250, 204, 21, 0.55)" : "rgba(192, 132, 252, 0.45)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        for (let i = 0; i < 4; i++) {
+            const ang = this.orbitAngle + (i * Math.PI) / 2;
+            const ox = Math.cos(ang) * 58;
+            const oy = Math.sin(ang) * 32;
+            ctx.save();
+            ctx.translate(ox, oy);
+            ctx.rotate(ang + Math.PI / 4);
+            ctx.fillStyle = "#0e1026";
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 2;
+            ctx.shadowColor = accent;
+            ctx.shadowBlur = 12;
+            ctx.fillRect(-7, -7, 14, 14);
+            ctx.strokeRect(-7, -7, 14, 14);
+            ctx.restore();
+        }
+
+        const r = 42;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const rad = i % 2 === 0 ? r + 4 : r - 6;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = this.hitFlashTimer > 0 ? "#ffffff" : "#0b0818";
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3;
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 20;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(-this.orbitAngle * 0.9);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = this.phase >= 3 ? "#facc15" : "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(-22, -22, 44, 44);
+        ctx.restore();
+
+        const eyePulse = 13 + Math.sin(performance.now() * (isVulnerable ? 0.028 : 0.012)) * 3.5;
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 20;
+        ctx.beginPath();
+        ctx.arc(0, 0, eyePulse, 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, eyePulse * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+
+        if (this.phase >= 3 && this.hitFlashTimer <= 0) {
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 1.8;
+            for (let k = 0; k < 4; k++) {
+                const a1 = this.orbitAngle * 2.2 + (k * Math.PI) / 2;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(a1) * 24, Math.sin(a1) * 24);
+                ctx.lineTo(Math.cos(a1 + 0.3) * 52, Math.sin(a1 + 0.3) * 52);
                 ctx.stroke();
             }
         }

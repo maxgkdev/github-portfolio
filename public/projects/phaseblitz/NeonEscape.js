@@ -1,4 +1,41 @@
 // =========================================================================
+// Responsive Viewport Scaler (fits desktop embeds, fullscreen & phones)
+// =========================================================================
+function FitNeonViewport() {
+    const wrapper = document.getElementById('game-wrapper');
+    const slot = document.getElementById('game-stage-slot');
+    if (!wrapper || !slot) return;
+
+    const vv = window.visualViewport;
+    const vw = Math.max(200, Math.round(vv ? vv.width : window.innerWidth));
+    const vh = Math.max(200, Math.round(vv ? vv.height : window.innerHeight));
+    const isPortrait = vh > vw * 1.05;
+    const isCompact = vw < 820 || vh < 620;
+
+    document.body.classList.toggle('is-portrait', isPortrait);
+    document.body.classList.toggle('is-compact', isCompact);
+
+    const hasTouchDock = document.body.classList.contains('touch-enabled') &&
+        isPortrait &&
+        document.body.classList.contains('is-playing');
+    const dockH = hasTouchDock ? Math.min(176, Math.max(132, Math.round(vh * 0.24))) : 0;
+    const pad = isCompact ? 6 : 12;
+    const availW = Math.max(160, vw - pad);
+    const availH = Math.max(140, vh - pad - dockH);
+
+    const baseW = isCompact ? 804 : 808;
+    const baseH = isCompact ? 604 : 608;
+    let scale = Math.min(availW / baseW, availH / baseH);
+    if (!isCompact && !document.fullscreenElement && vw <= 920 && vh <= 700) {
+        scale = 1;
+    }
+
+    wrapper.style.transform = `scale(${scale.toFixed(4)})`;
+    slot.style.width = `${Math.floor(baseW * scale)}px`;
+    slot.style.height = `${Math.floor(baseH * scale)}px`;
+}
+
+// =========================================================================
 // Unified Input Layer: Keyboard + Safe Gamepad API + Virtual Touch Controls
 // =========================================================================
 const NeonControls = {
@@ -20,21 +57,44 @@ const NeonControls = {
     },
     _touchWired: false,
 
+    ResetTouchInputs() {
+        Object.keys(this.touch).forEach((k) => { this.touch[k] = false; });
+        document.querySelectorAll('[data-touch-btn].pressed').forEach((el) => el.classList.remove('pressed'));
+    },
+
     WireTouchUI() {
         if (this._touchWired) return;
         this._touchWired = true;
+
+        const enableTouchUI = () => {
+            if (!document.body.classList.contains('touch-enabled')) {
+                document.body.classList.add('touch-enabled');
+                const wrapper = document.getElementById('game-wrapper');
+                if (wrapper) wrapper.classList.add('touch-enabled');
+                FitNeonViewport();
+            }
+        };
+
         const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) ||
             (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        const wrapper = document.getElementById('game-wrapper');
-        if (isTouchDevice && wrapper) {
-            wrapper.classList.add('touch-enabled');
+        if (isTouchDevice) {
+            enableTouchUI();
+        } else {
+            window.addEventListener('touchstart', enableTouchUI, { passive: true, once: true });
         }
+
+        window.addEventListener('blur', () => this.ResetTouchInputs());
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) this.ResetTouchInputs();
+        });
+
         const btns = document.querySelectorAll('[data-touch-btn]');
         btns.forEach((btn) => {
             const key = btn.getAttribute('data-touch-btn');
             if (!key || !(key in this.touch)) return;
             const setDown = (e) => {
                 e.preventDefault();
+                enableTouchUI();
                 this.touch[key] = true;
                 btn.classList.add('pressed');
             };
@@ -48,6 +108,14 @@ const NeonControls = {
             btn.addEventListener('pointercancel', setUp);
             btn.addEventListener('pointerleave', setUp);
         });
+
+        window.addEventListener('resize', FitNeonViewport);
+        window.addEventListener('orientationchange', () => window.setTimeout(FitNeonViewport, 120));
+        document.addEventListener('fullscreenchange', FitNeonViewport);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', FitNeonViewport);
+        }
+        FitNeonViewport();
     },
 
     Poll() {
@@ -1113,12 +1181,14 @@ class DataShard extends RectangleGO {
 
 const STAGE_FILES = {
     1: "assets/level.json",
-    2: "assets/level2.json"
+    2: "assets/level2.json",
+    3: "assets/level3.json"
 };
 
 const STAGE_NAMES = {
     1: "NEON SKYLINE",
-    2: "CORE OVERDRIVE"
+    2: "CORE OVERDRIVE",
+    3: "APEX SINGULARITY"
 };
 
 const SECTOR_THEMES_SKYLINE = [
@@ -1133,6 +1203,13 @@ const SECTOR_THEMES_OVERDRIVE = [
     { label: "CORE 02", tint: "rgba(255, 100, 0, 0.09)", ember: "#ff7722" },
     { label: "CORE 03", tint: "rgba(180, 0, 255, 0.09)", ember: "#d946ef" },
     { label: "OVERDRIVE", tint: "rgba(255, 42, 85, 0.12)", ember: "#facc15" }
+];
+
+const SECTOR_THEMES_SINGULARITY = [
+    { label: "APEX 01", tint: "rgba(139, 92, 246, 0.10)", ember: "#c084fc" },
+    { label: "APEX 02", tint: "rgba(0, 243, 255, 0.09)", ember: "#00f3ff" },
+    { label: "APEX 03", tint: "rgba(244, 63, 94, 0.11)", ember: "#f43f5e" },
+    { label: "SINGULARITY", tint: "rgba(168, 85, 247, 0.14)", ember: "#facc15" }
 ];
 
 const STATE_NAMES = ['idle', 'run', 'jump', 'run_jump'];
@@ -1174,14 +1251,21 @@ class NeonEscape extends Game {
         this.floatingTexts = [];
         this.shockwaves = [];
 
-        // Speedrun Ghost & Splits
-        this.ghostEnabled = true;
+        // Speedrun Ghost, Splits, Full-Game Run & Public Leaderboard
+        this.ghostMode = 'pb'; // 'pb' | 'wr' | 'off'
         this.currentGhostSamples = [];
         this.pbGhostSamples = [];
+        this.wrGhostSamples = [];
+        this.wrGhostPlayer = "";
         this.ghostSampleTimer = 0;
         this.currentSplits = [];
         this.pbSplits = [];
         this.splitToastTimer = 0;
+        this.isFullRun = false;
+        this.fullRun = null;
+        this.activeLeaderboardBoard = 'stage1';
+        this.lbModalOpen = false;
+        this._lastFullRunText = "";
 
         // Cached canvas/DOM references (populated in Start)
         this.ctx = null;
@@ -1259,6 +1343,7 @@ class NeonEscape extends Game {
     }
 
     GetSectorThemes() {
+        if (this.stageTheme === "singularity") return SECTOR_THEMES_SINGULARITY;
         return this.stageTheme === "overdrive" ? SECTOR_THEMES_OVERDRIVE : SECTOR_THEMES_SKYLINE;
     }
 
@@ -1312,12 +1397,177 @@ class NeonEscape extends Game {
         if (this.audioSynth) this.audioSynth.SyncMute();
     }
 
-    ToggleGhost() {
-        this.ghostEnabled = !this.ghostEnabled;
+    UpdateGhostButtonUI() {
         const btn = this.dom.ghostBtn || document.getElementById('ghost-btn');
-        if (btn) {
-            btn.innerText = this.ghostEnabled ? "GHOST: ON" : "GHOST: OFF";
-            btn.classList.toggle('off', !this.ghostEnabled);
+        if (!btn) return;
+        if (this.ghostMode === 'wr') {
+            btn.innerText = "GHOST: WR";
+            btn.classList.add('wr');
+            btn.classList.remove('off');
+        } else if (this.ghostMode === 'off') {
+            btn.innerText = "GHOST: OFF";
+            btn.classList.add('off');
+            btn.classList.remove('wr');
+        } else {
+            btn.innerText = "GHOST: PB";
+            btn.classList.remove('off', 'wr');
+        }
+    }
+
+    ToggleGhost() {
+        this.ghostMode = this.ghostMode === 'pb' ? 'wr' : (this.ghostMode === 'wr' ? 'off' : 'pb');
+        this.UpdateGhostButtonUI();
+    }
+
+    SetGhostMode(mode) {
+        if (mode === 'pb' || mode === 'wr' || mode === 'off') {
+            this.ghostMode = mode;
+            this.UpdateGhostButtonUI();
+        }
+    }
+
+    StartFullRun() {
+        this.CloseLeaderboard();
+        this.isFullRun = true;
+        this.fullRun = {
+            time: 0, score: 0, shards: 0, totalShards: 0,
+            kills: 0, deaths: 0, hits: 0, ghosts: {}
+        };
+        this.StartGame(1, true);
+    }
+
+    SyncPlayingState() {
+        const playing = Boolean(this.gameStarted && !this.isPaused && !this.lbModalOpen);
+        document.body.classList.toggle('is-playing', playing);
+        if (!playing) NeonControls.ResetTouchInputs();
+        FitNeonViewport();
+    }
+
+    OpenLeaderboard(board = null) {
+        const modal = this.dom.lbModal || document.getElementById('leaderboard-modal');
+        if (!modal) return;
+        this.activeLeaderboardBoard = board || (this.isFullRun ? 'full' : `stage${this.currentStage}`);
+        modal.style.display = 'flex';
+        this.lbModalOpen = true;
+        this.SyncPlayingState();
+        this.RenderLeaderboard(this.activeLeaderboardBoard);
+    }
+
+    CloseLeaderboard() {
+        const modal = this.dom.lbModal || document.getElementById('leaderboard-modal');
+        if (modal) modal.style.display = 'none';
+        this.lbModalOpen = false;
+        this.SyncPlayingState();
+    }
+
+    async RenderLeaderboard(board) {
+        this.activeLeaderboardBoard = board;
+        document.querySelectorAll('.lb-tab').forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-board') === board);
+        });
+        const tbody = document.getElementById('lb-table-body');
+        const wrText = document.getElementById('lb-wr-text');
+        const wrBtn = document.getElementById('lb-race-wr-btn');
+        const srcBadge = document.getElementById('lb-source-badge');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="lb-empty">LOADING...</td></tr>';
+        if (wrBtn) wrBtn.disabled = true;
+
+        if (typeof NeonLeaderboard === 'undefined') return;
+        const data = await NeonLeaderboard.FetchBoard(board);
+        if (this.activeLeaderboardBoard !== board) return;
+
+        if (srcBadge) {
+            if (data.source === 'cloud') {
+                srcBadge.innerText = "CLOUD LIVE";
+                srcBadge.classList.remove('local');
+            } else if (data.source === 'local-server') {
+                srcBadge.innerText = "LOCAL SERVER";
+                srcBadge.classList.remove('local');
+            } else {
+                srcBadge.innerText = "LOCAL STORAGE";
+                srcBadge.classList.add('local');
+            }
+        }
+
+        const hasWrGhost = Boolean(data.wrGhost && data.wrGhost.samples && (
+            board === 'full'
+                ? Object.keys(data.wrGhost.samples).length > 0
+                : Array.isArray(data.wrGhost.samples) && data.wrGhost.samples.length >= 2
+        ));
+        if (wrText) {
+            if (data.entries.length > 0) {
+                const top = data.entries[0];
+                wrText.innerText = `WR: ${top.player} · ${Number(top.time).toFixed(2)}s${hasWrGhost ? ' (GHOST READY)' : ''}`;
+            } else {
+                wrText.innerText = "WR: NO RECORD YET — CLAIM #1!";
+            }
+        }
+        if (wrBtn) {
+            wrBtn.disabled = !hasWrGhost;
+            wrBtn.onclick = () => {
+                this.SetGhostMode('wr');
+                this.CloseLeaderboard();
+                if (board === 'full') this.StartFullRun();
+                else this.StartGame(Number(board.replace('stage', '')) || 1);
+            };
+        }
+
+        if (tbody) {
+            if (!data.entries.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="lb-empty">NO RUNS RECORDED YET</td></tr>';
+            } else {
+                tbody.innerHTML = data.entries.map((e, i) => `
+                    <tr class="${i === 0 ? 'lb-row-1' : ''}">
+                        <td>${i + 1}</td>
+                        <td>${String(e.player || 'RUNNER').replace(/[<>&]/g, '')}</td>
+                        <td>${Number(e.time || 0).toFixed(2)}s</td>
+                        <td>${Number(e.score || 0)}</td>
+                        <td>${String(e.rank || 'C')}</td>
+                        <td>${Number(e.hits || 0)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+    }
+
+    async LoadWRGhostForCurrentStage() {
+        this.wrGhostSamples = [];
+        this.wrGhostPlayer = "";
+        if (typeof NeonLeaderboard === 'undefined') return;
+        const board = NeonLeaderboard.GetBoardKey(this.currentStage, this.isFullRun);
+        const data = await NeonLeaderboard.FetchBoard(board);
+        if (!data || !data.wrGhost || !data.wrGhost.samples) return;
+        const rawSamples = this.isFullRun
+            ? data.wrGhost.samples[String(this.currentStage)]
+            : data.wrGhost.samples;
+        if (Array.isArray(rawSamples) && rawSamples.length >= 2) {
+            this.wrGhostSamples = rawSamples;
+            this.wrGhostPlayer = data.wrGhost.player || "WR";
+        }
+    }
+
+    async SubmitToLeaderboard(board, payload) {
+        const badge = document.getElementById('lb-status-badge');
+        if (badge) {
+            badge.style.display = 'inline-block';
+            badge.className = '';
+            badge.innerText = 'SAVING...';
+        }
+        if (typeof NeonLeaderboard === 'undefined') return;
+        const res = await NeonLeaderboard.SubmitRun({ board, ...payload });
+        if (!badge) return;
+        if (res && res.ok) {
+            if (res.isNewWR) {
+                badge.className = 'wr';
+                badge.innerText = '#1 WORLD RECORD!';
+            } else if (res.placement) {
+                badge.className = '';
+                badge.innerText = `RANKED #${res.placement}`;
+            } else {
+                badge.style.display = 'none';
+            }
+        } else {
+            badge.style.display = 'none';
         }
     }
 
@@ -1358,7 +1608,9 @@ class NeonEscape extends Game {
         if (this.audioSynth) {
             this.audioSynth.SetVolume(this.bgmBaseVolume);
             this.audioSynth.SetPaused(false);
-            if (this.currentStage === 2) {
+            if (this.currentStage === 3) {
+                this.audioSynth.StartDynamicLayer('singularity');
+            } else if (this.currentStage === 2) {
                 this.audioSynth.StartDynamicLayer('overdrive');
             } else {
                 this.audioSynth.StopDynamicLayer();
@@ -1502,15 +1754,17 @@ class NeonEscape extends Game {
     }
 
     OnBossDefeated() {
-        this.AddScore(1500);
+        const isApex = (typeof ApexBoss !== 'undefined' && this.boss instanceof ApexBoss);
+        const bonus = isApex ? 3000 : 1500;
+        const msg = isApex ? "APEX OVERLORD DESTROYED +3000" : "CORE DESTROYED +1500";
+        this.AddScore(bonus);
         this.PlaySynth('bossDefeat');
-        this.SpawnFloatingText(this.boss.position.x, this.boss.position.y - 30, "CORE DESTROYED +1500", "#08ff10");
+        this.SpawnFloatingText(this.boss.position.x, this.boss.position.y - 30, msg, "#08ff10");
         this.screenFlashColor = "#08ff10";
         this.screenFlashAlpha = 0.35;
         this.glitchTimer = 0.35;
         if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
 
-        // Unlock Stage 2 Escape Exit portal!
         for (let i = 0; i < this.gameObjects.length; i++) {
             const obj = this.gameObjects[i];
             if (obj instanceof NeonPlatform && obj.isGoal) {
@@ -1520,8 +1774,9 @@ class NeonEscape extends Game {
         }
 
         this.SyncBgmGain();
-        if (this.audioSynth && this.currentStage === 2) {
-            this.audioSynth.StartDynamicLayer('overdrive');
+        if (this.audioSynth) {
+            if (this.currentStage === 3) this.audioSynth.StartDynamicLayer('singularity');
+            else if (this.currentStage === 2) this.audioSynth.StartDynamicLayer('overdrive');
         }
     }
 
@@ -1543,14 +1798,18 @@ class NeonEscape extends Game {
         }
         hud.style.display = 'flex';
         const pct = Math.max(0, Math.min(100, (this.boss.hp / this.boss.maxHp) * 100));
+        const phaseLevel = this.boss.GetPhaseLevel ? this.boss.GetPhaseLevel() : (this.boss.phase2 ? 2 : 1);
+        const phaseLabel = this.boss.GetPhaseLabel ? this.boss.GetPhaseLabel() : (this.boss.phase2 ? "OVERDRIVE" : "PHASE 1");
         if (this.dom.bossFill) {
             this.dom.bossFill.style.width = `${pct.toFixed(1)}%`;
-            this.dom.bossFill.classList.toggle('phase2', this.boss.phase2);
+            this.dom.bossFill.classList.toggle('phase2', phaseLevel === 2);
+            this.dom.bossFill.classList.toggle('phase3', phaseLevel >= 3);
         }
         if (this.dom.bossNameEl) this.dom.bossNameEl.innerText = this.boss.name;
         if (this.dom.bossPhaseEl) {
-            this.dom.bossPhaseEl.innerText = this.boss.phase2 ? "OVERDRIVE" : "PHASE 1";
-            this.dom.bossPhaseEl.classList.toggle('phase2', this.boss.phase2);
+            this.dom.bossPhaseEl.innerText = phaseLabel;
+            this.dom.bossPhaseEl.classList.toggle('phase2', phaseLevel === 2);
+            this.dom.bossPhaseEl.classList.toggle('phase3', phaseLevel >= 3);
         }
     }
 
@@ -1565,17 +1824,17 @@ class NeonEscape extends Game {
     }
 
     SelectStage(stageNum) {
-        this.currentStage = stageNum === 2 ? 2 : 1;
-        const b1 = document.getElementById('stage-btn-1');
-        const b2 = document.getElementById('stage-btn-2');
-        if (b1) b1.classList.toggle('selected', this.currentStage === 1);
-        if (b2) b2.classList.toggle('selected', this.currentStage === 2);
+        this.currentStage = (stageNum === 2 || stageNum === 3) ? stageNum : 1;
+        [1, 2, 3].forEach((n) => {
+            const btn = document.getElementById(`stage-btn-${n}`);
+            if (btn) btn.classList.toggle('selected', this.currentStage === n);
+        });
         const startBtn = document.getElementById('start-btn');
         if (startBtn) startBtn.innerText = `PLAY STAGE 0${this.currentStage}`;
     }
 
     UpdateStageRecordsUI() {
-        [1, 2].forEach((stageNum) => {
+        [1, 2, 3].forEach((stageNum) => {
             const el = document.getElementById(`stage-meta-${stageNum}`);
             if (!el) return;
             try {
@@ -1650,6 +1909,9 @@ class NeonEscape extends Game {
             ghostBtn: document.getElementById('ghost-btn'),
             shieldPips: document.getElementById('shield-pips'),
             splitEl: document.getElementById('split-delta'),
+            fullRunPill: document.getElementById('full-run-pill'),
+            lbModal: document.getElementById('leaderboard-modal'),
+            handleInput: document.getElementById('player-name-input'),
             bossHud: document.getElementById('boss-hud'),
             bossFill: document.getElementById('boss-hp-fill'),
             bossNameEl: document.getElementById('boss-name'),
@@ -1663,18 +1925,49 @@ class NeonEscape extends Game {
         if (b1) b1.onclick = () => this.SelectStage(1);
         const b2 = document.getElementById('stage-btn-2');
         if (b2) b2.onclick = () => this.SelectStage(2);
+        const b3 = document.getElementById('stage-btn-3');
+        if (b3) b3.onclick = () => this.SelectStage(3);
 
         const startBtn = document.getElementById('start-btn');
         if (startBtn) startBtn.onclick = () => this.StartGame(this.currentStage);
 
+        const fullRunBtn = document.getElementById('full-run-btn');
+        if (fullRunBtn) fullRunBtn.onclick = () => this.StartFullRun();
+
+        const lbBtn = document.getElementById('leaderboard-btn');
+        if (lbBtn) lbBtn.onclick = () => this.OpenLeaderboard();
+
+        const winLbBtn = document.getElementById('win-lb-btn');
+        if (winLbBtn) winLbBtn.onclick = () => this.OpenLeaderboard(this.isFullRun ? 'full' : `stage${this.currentStage}`);
+
+        const lbCloseBtn = document.getElementById('lb-close-btn');
+        if (lbCloseBtn) lbCloseBtn.onclick = () => this.CloseLeaderboard();
+
+        document.querySelectorAll('.lb-tab').forEach((tab) => {
+            tab.onclick = () => this.RenderLeaderboard(tab.getAttribute('data-board'));
+        });
+
+        if (this.dom.handleInput && typeof NeonLeaderboard !== 'undefined') {
+            this.dom.handleInput.value = NeonLeaderboard.GetPlayerHandle();
+            this.dom.handleInput.addEventListener('keydown', (e) => e.stopPropagation());
+            this.dom.handleInput.addEventListener('keyup', (e) => e.stopPropagation());
+            this.dom.handleInput.addEventListener('input', () => {
+                NeonLeaderboard.SetPlayerHandle(this.dom.handleInput.value);
+            });
+            this.dom.handleInput.addEventListener('blur', () => {
+                this.dom.handleInput.value = NeonLeaderboard.SetPlayerHandle(this.dom.handleInput.value);
+            });
+        }
+
         const ghostBtn = this.dom.ghostBtn;
         if (ghostBtn) ghostBtn.onclick = () => this.ToggleGhost();
+        this.UpdateGhostButtonUI();
 
         const restartBtn = document.getElementById('restart-btn');
-        if (restartBtn) restartBtn.onclick = () => this.StartGame(this.currentStage);
+        if (restartBtn) restartBtn.onclick = () => this.isFullRun ? this.StartFullRun() : this.StartGame(this.currentStage);
 
         const nextStageBtn = document.getElementById('next-stage-btn');
-        if (nextStageBtn) nextStageBtn.onclick = () => this.StartGame(2);
+        if (nextStageBtn) nextStageBtn.onclick = () => this.StartGame(Math.min(3, this.currentStage + 1), this.isFullRun);
 
         const winMenuBtn = document.getElementById('win-menu-btn');
         if (winMenuBtn) winMenuBtn.onclick = () => this.QuitGame();
@@ -1689,8 +1982,11 @@ class NeonEscape extends Game {
         if (quitBtn) quitBtn.onclick = () => this.QuitGame();
 
         if (this.dom.muteBtn) this.dom.muteBtn.onclick = () => this.ToggleMute();
+        const hudPauseBtn = document.getElementById('hud-pause-btn');
+        if (hudPauseBtn) hudPauseBtn.onclick = () => this.TogglePause();
 
         NeonControls.WireTouchUI();
+        this.SyncPlayingState();
         this.SelectStage(1);
         this.UpdateStageRecordsUI();
     }
@@ -1703,17 +1999,28 @@ class NeonEscape extends Game {
         return new PowerUp(p.x, p.y, p.type, loadedImg);
     }
 
-    async StartGame(stageNum = this.currentStage) {
-        this.currentStage = stageNum === 2 ? 2 : 1;
+    async StartGame(stageNum = this.currentStage, keepFullRun = false) {
+        if (!keepFullRun) {
+            this.isFullRun = false;
+            this.fullRun = null;
+        }
+        this.currentStage = (stageNum === 2 || stageNum === 3) ? stageNum : 1;
         this.SelectStage(this.currentStage);
 
         if (this.dom.mainMenu) this.dom.mainMenu.style.display = 'none';
         if (this.dom.winMenu) this.dom.winMenu.style.display = 'none';
         if (this.dom.pauseMenu) this.dom.pauseMenu.style.display = 'none';
+        if (this.dom.lbModal) this.dom.lbModal.style.display = 'none';
+        this.lbModalOpen = false;
+        this.SyncPlayingState();
         if (this.dom.gameUI) this.dom.gameUI.style.display = 'grid';
         if (this.dom.invUI) this.dom.invUI.style.display = 'flex';
         if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
         if (this.dom.splitEl) this.dom.splitEl.style.display = 'none';
+        if (this.dom.fullRunPill) {
+            this.dom.fullRunPill.style.display = this.isFullRun ? 'inline-block' : 'none';
+            this._lastFullRunText = "";
+        }
 
         this.score = 0;
         this.timeElapsed = 0;
@@ -1755,6 +2062,11 @@ class NeonEscape extends Game {
             const sRaw = localStorage.getItem(`neon_escape_s${this.currentStage}_splits`);
             this.pbSplits = sRaw ? JSON.parse(sRaw) : [];
         } catch (e) { this.pbSplits = []; }
+        this.wrGhostSamples = [];
+        this.wrGhostPlayer = "";
+        if (this.ghostMode === 'wr') {
+            this.LoadWRGhostForCurrentStage();
+        }
 
         if (this.dom.scoreEl) this.dom.scoreEl.innerText = "0";
         if (this.dom.timeEl) this.dom.timeEl.innerText = "0.0";
@@ -1874,7 +2186,9 @@ class NeonEscape extends Game {
 
             if (data.boss) {
                 this.bossConfig = data.boss;
-                this.boss = new CoreBoss(data.boss);
+                this.boss = (data.boss.type === "apex" && typeof ApexBoss !== 'undefined')
+                    ? new ApexBoss(data.boss)
+                    : new CoreBoss(data.boss);
                 this.gameObjects.push(this.boss);
             }
 
@@ -1892,6 +2206,7 @@ class NeonEscape extends Game {
             this.camera.Start();
 
             this.gameStarted = true;
+            this.SyncPlayingState();
             this.player.ClearInventory();
             this.UpdateShieldHUD();
             this.UpdateProgressHUD();
@@ -1976,8 +2291,9 @@ class NeonEscape extends Game {
             if (this.camera) this.camera.Unlock();
             if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
             this.SyncBgmGain();
-            if (this.audioSynth && this.currentStage === 2) {
-                this.audioSynth.StartDynamicLayer('overdrive');
+            if (this.audioSynth) {
+                if (this.currentStage === 3) this.audioSynth.StartDynamicLayer('singularity');
+                else if (this.currentStage === 2) this.audioSynth.StartDynamicLayer('overdrive');
             }
         }
 
@@ -2002,6 +2318,7 @@ class NeonEscape extends Game {
         if (this.dom.pauseMenu) this.dom.pauseMenu.style.display = this.isPaused ? 'flex' : 'none';
         if (this.bgmSource) this.bgmSource.playbackRate.value = this.isPaused ? 0.5 : 1.0;
         if (this.audioSynth) this.audioSynth.SetPaused(this.isPaused);
+        this.SyncPlayingState();
     }
 
     ResumeGame() {
@@ -2009,6 +2326,7 @@ class NeonEscape extends Game {
         if (this.dom.pauseMenu) this.dom.pauseMenu.style.display = 'none';
         if (this.bgmSource) this.bgmSource.playbackRate.value = 1.0;
         if (this.audioSynth) this.audioSynth.SetPaused(false);
+        this.SyncPlayingState();
     }
 
     QuitGame() {
@@ -2020,6 +2338,7 @@ class NeonEscape extends Game {
         if (this.dom.invUI) this.dom.invUI.style.display = 'none';
         if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
         if (this.dom.mainMenu) this.dom.mainMenu.style.display = 'flex';
+        this.SyncPlayingState();
         this.UpdateStageRecordsUI();
         this.StopBGM();
     }
@@ -2068,6 +2387,12 @@ class NeonEscape extends Game {
 
     ComputeRank(finalScore, deaths, hitsTaken) {
         const effective = finalScore - deaths * 300 - hitsTaken * 80;
+        if (this.currentStage === 3) {
+            if (effective >= 7500 && deaths <= 2) return "S";
+            if (effective >= 5500) return "A";
+            if (effective >= 3600) return "B";
+            return "C";
+        }
         if (effective >= 5200 && deaths <= 1) return "S";
         if (effective >= 3800) return "A";
         if (effective >= 2400) return "B";
@@ -2076,6 +2401,7 @@ class NeonEscape extends Game {
 
     WinGame() {
         this.gameStarted = false;
+        this.SyncPlayingState();
         if (this.dom.gameUI) this.dom.gameUI.style.display = 'none';
         if (this.dom.invUI) this.dom.invUI.style.display = 'none';
         if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
@@ -2091,14 +2417,10 @@ class NeonEscape extends Game {
         }
 
         const winTitleEl = document.getElementById('win-title-text');
-        if (winTitleEl) {
-            winTitleEl.innerText = this.currentStage === 2 ? "CAMPAIGN CLEAR!" : "STAGE CLEAR!";
-        }
         const stageNameEl = document.getElementById('win-stage-name');
-        if (stageNameEl) stageNameEl.innerText = this.stageTitle;
-
         const nextBtn = document.getElementById('next-stage-btn');
-        if (nextBtn) nextBtn.style.display = this.currentStage === 1 ? 'inline-block' : 'none';
+        const lbBadge = document.getElementById('lb-status-badge');
+        if (lbBadge) lbBadge.style.display = 'none';
 
         let isNewRecord = false;
         try {
@@ -2123,16 +2445,85 @@ class NeonEscape extends Game {
         const recordBadge = document.getElementById('record-badge');
         if (recordBadge) recordBadge.style.display = isNewRecord ? 'inline-block' : 'none';
 
-        const bossLine = this.currentStage === 2 ? `&nbsp;·&nbsp; BOSS: <span style="color:#08ff10">DEFEATED</span>` : "";
-        document.getElementById('final-stats').innerHTML = `
-            TIME: <span style="color:#fff">${this.timeElapsed.toFixed(1)}s</span>
-            &nbsp;·&nbsp; BONUS: <span style="color:#00f3ff">+${timeBonus}</span><br>
-            SHARDS: <span style="color:#00f3ff">${this.shardsCollected}/${this.totalShards}</span>
-            &nbsp;·&nbsp; KILLS: <span style="color:#ff00ff">${this.enemiesKilled}</span><br>
-            HITS: <span style="color:#ffaa00">${this.hitsTaken}</span>
-            &nbsp;·&nbsp; RESPAWNS: <span style="color:#ff6b93">${this.deaths}</span>${bossLine}<br><br>
-            FINAL SCORE: <span style="color:#ffff00">${this.score}</span>
-        `;
+        const playerHandle = (typeof NeonLeaderboard !== 'undefined') ? NeonLeaderboard.GetPlayerHandle() : 'RUNNER';
+
+        if (this.isFullRun && this.fullRun) {
+            this.fullRun.time += this.timeElapsed;
+            this.fullRun.score += this.score;
+            this.fullRun.shards += this.shardsCollected;
+            this.fullRun.totalShards += this.totalShards;
+            this.fullRun.kills += this.enemiesKilled;
+            this.fullRun.deaths += this.deaths;
+            this.fullRun.hits += this.hitsTaken;
+            this.fullRun.ghosts[String(this.currentStage)] = this.currentGhostSamples.slice(0, 2000);
+
+            if (this.currentStage < 3) {
+                if (winTitleEl) winTitleEl.innerText = `STAGE 0${this.currentStage} CLEAR!`;
+                if (stageNameEl) stageNameEl.innerText = `FULL RUN · ${this.fullRun.time.toFixed(1)}s TOTAL`;
+                if (nextBtn) nextBtn.style.display = 'inline-block';
+                const bossLine = this.currentStage >= 2 ? `&nbsp;·&nbsp; BOSS: <span style="color:#08ff10">DEFEATED</span>` : "";
+                document.getElementById('final-stats').innerHTML = `
+                    STAGE TIME: <span style="color:#fff">${this.timeElapsed.toFixed(1)}s</span>
+                    &nbsp;·&nbsp; FULL: <span style="color:#facc15">${this.fullRun.time.toFixed(1)}s</span><br>
+                    SHARDS: <span style="color:#00f3ff">${this.shardsCollected}/${this.totalShards}</span>
+                    &nbsp;·&nbsp; KILLS: <span style="color:#ff00ff">${this.enemiesKilled}</span><br>
+                    HITS: <span style="color:#ffaa00">${this.hitsTaken}</span>
+                    &nbsp;·&nbsp; RESPAWNS: <span style="color:#ff6b93">${this.deaths}</span>${bossLine}<br><br>
+                    FULL SCORE: <span style="color:#ffff00">${this.fullRun.score}</span>
+                `;
+            } else {
+                const fullRank = this.ComputeRank(Math.round(this.fullRun.score / 2.2), this.fullRun.deaths, this.fullRun.hits);
+                if (rankEl) {
+                    rankEl.innerText = fullRank;
+                    rankEl.className = `rank-${fullRank.toLowerCase()}`;
+                }
+                if (winTitleEl) winTitleEl.innerText = "FULL RUN CLEAR!";
+                if (stageNameEl) stageNameEl.innerText = "ALL 3 STAGES COMPLETE";
+                if (nextBtn) nextBtn.style.display = 'none';
+                document.getElementById('final-stats').innerHTML = `
+                    TOTAL TIME: <span style="color:#facc15">${this.fullRun.time.toFixed(2)}s</span><br>
+                    SHARDS: <span style="color:#00f3ff">${this.fullRun.shards}/${this.fullRun.totalShards}</span>
+                    &nbsp;·&nbsp; KILLS: <span style="color:#ff00ff">${this.fullRun.kills}</span><br>
+                    HITS: <span style="color:#ffaa00">${this.fullRun.hits}</span>
+                    &nbsp;·&nbsp; RESPAWNS: <span style="color:#ff6b93">${this.fullRun.deaths}</span><br><br>
+                    TOTAL SCORE: <span style="color:#ffff00">${this.fullRun.score}</span>
+                `;
+                this.SubmitToLeaderboard('full', {
+                    player: playerHandle,
+                    time: this.fullRun.time,
+                    score: this.fullRun.score,
+                    rank: fullRank,
+                    deaths: this.fullRun.deaths,
+                    hits: this.fullRun.hits,
+                    shards: this.fullRun.shards,
+                    ghostSamples: this.fullRun.ghosts
+                });
+            }
+        } else {
+            if (winTitleEl) winTitleEl.innerText = this.currentStage === 3 ? "CAMPAIGN CLEAR!" : "STAGE CLEAR!";
+            if (stageNameEl) stageNameEl.innerText = this.stageTitle;
+            if (nextBtn) nextBtn.style.display = this.currentStage < 3 ? 'inline-block' : 'none';
+            const bossLine = this.currentStage >= 2 ? `&nbsp;·&nbsp; BOSS: <span style="color:#08ff10">DEFEATED</span>` : "";
+            document.getElementById('final-stats').innerHTML = `
+                TIME: <span style="color:#fff">${this.timeElapsed.toFixed(1)}s</span>
+                &nbsp;·&nbsp; BONUS: <span style="color:#00f3ff">+${timeBonus}</span><br>
+                SHARDS: <span style="color:#00f3ff">${this.shardsCollected}/${this.totalShards}</span>
+                &nbsp;·&nbsp; KILLS: <span style="color:#ff00ff">${this.enemiesKilled}</span><br>
+                HITS: <span style="color:#ffaa00">${this.hitsTaken}</span>
+                &nbsp;·&nbsp; RESPAWNS: <span style="color:#ff6b93">${this.deaths}</span>${bossLine}<br><br>
+                FINAL SCORE: <span style="color:#ffff00">${this.score}</span>
+            `;
+            this.SubmitToLeaderboard(`stage${this.currentStage}`, {
+                player: playerHandle,
+                time: this.timeElapsed,
+                score: this.score,
+                rank,
+                deaths: this.deaths,
+                hits: this.hitsTaken,
+                shards: this.shardsCollected,
+                ghostSamples: this.currentGhostSamples.slice(0, 3000)
+            });
+        }
 
         if (this.dom.winMenu) this.dom.winMenu.style.display = 'flex';
         this.StopBGM();
@@ -2185,7 +2576,7 @@ class NeonEscape extends Game {
             }
         }
 
-        if (this.currentSector >= 1 || this.stageTheme === "overdrive") {
+        if (this.currentSector >= 1 || this.stageTheme === "overdrive" || this.stageTheme === "singularity") {
             const rainScale = this.GetEnemyTimeScale();
             for (let i = 0; i < this.rainDrops.length; i++) {
                 const r = this.rainDrops[i];
@@ -2204,13 +2595,28 @@ class NeonEscape extends Game {
         const dt = Math.min(deltaTime, 0.05);
         NeonControls.Poll();
 
+        if (this.lbModalOpen) {
+            if (NeonControls.IsPauseDown()) this.CloseLeaderboard();
+            this.UpdateVFX(dt);
+            NeonControls.PostFrame();
+            return;
+        }
+
+        const isTypingHandle = document.activeElement && document.activeElement.id === 'player-name-input';
+        if (isTypingHandle) {
+            this.UpdateVFX(dt);
+            NeonControls.PostFrame();
+            return;
+        }
+
         if (Input.IsKeyDown(KEY_M)) this.ToggleMute();
 
         if (!this.gameStarted) {
             const onMenu = this.dom.mainMenu && this.dom.mainMenu.style.display !== 'none';
             const onWin = this.dom.winMenu && this.dom.winMenu.style.display !== 'none';
             if ((onMenu || onWin) && NeonControls.IsConfirmDown()) {
-                if (onWin && this.currentStage === 1) this.StartGame(2);
+                if (onWin && this.currentStage < 3) this.StartGame(this.currentStage + 1, this.isFullRun);
+                else if (this.isFullRun && onWin) this.StartFullRun();
                 else this.StartGame(this.currentStage);
                 NeonControls.PostFrame();
                 return;
@@ -2222,7 +2628,8 @@ class NeonEscape extends Game {
 
         if (NeonControls.IsPauseDown()) this.TogglePause();
         if (Input.IsKeyDown(KEY_R)) {
-            this.StartGame(this.currentStage);
+            if (this.isFullRun) this.StartFullRun();
+            else this.StartGame(this.currentStage);
             NeonControls.PostFrame();
             return;
         }
@@ -2269,6 +2676,13 @@ class NeonEscape extends Game {
             this._lastTimeText = timeText;
             this.dom.timeEl.innerText = timeText;
         }
+        if (this.isFullRun && this.fullRun && this.dom.fullRunPill) {
+            const fullText = `FULL ${(this.fullRun.time + this.timeElapsed).toFixed(1)}s`;
+            if (fullText !== this._lastFullRunText) {
+                this._lastFullRunText = fullText;
+                this.dom.fullRunPill.innerText = fullText;
+            }
+        }
 
         // Speedrun Ghost sampling every 0.07s (capped at 4000 entries)
         this.ghostSampleTimer += dt;
@@ -2303,7 +2717,10 @@ class NeonEscape extends Game {
                 this.camera.SetLock(this.bossConfig.arenaMinX, 50);
                 this.UpdateBossHUD();
                 this.SyncBgmGain();
-                if (this.audioSynth) this.audioSynth.StartDynamicLayer('boss');
+                if (this.audioSynth) {
+                    const isApex = (typeof ApexBoss !== 'undefined' && this.boss instanceof ApexBoss);
+                    this.audioSynth.StartDynamicLayer(isApex ? 'apexBoss' : 'boss');
+                }
             }
             if (this.boss.active) {
                 if (this.player.position.x < this.bossConfig.arenaMinX + 20) {
@@ -2314,11 +2731,13 @@ class NeonEscape extends Game {
                     if (this.player.velocity.x > 0) this.player.velocity.x = 0;
                 }
 
-                // Boss body & beam collision
-                if (this.boss.beamActive) {
-                    const b = this.boss.GetBeamRect();
+                // Boss body & active beams collision
+                const beams = this.boss.GetActiveBeams ? this.boss.GetActiveBeams() : (this.boss.beamActive ? [this.boss.GetBeamRect()] : []);
+                for (let bi = 0; bi < beams.length; bi++) {
+                    const b = beams[bi];
                     if (CheckOverlapRect(this.player, b.x, b.y, b.w, b.h) && !this.player.isPhaseInvuln) {
                         this.DamagePlayer(this.boss.position.x);
+                        break;
                     }
                 }
                 if (this.boss.state !== 'dying' && this.boss.state !== 'intro' && CheckOverlap(this.player, this.boss)) {
@@ -2780,12 +3199,13 @@ class NeonEscape extends Game {
     }
 
     DrawSpeedrunGhost(ctx) {
-        if (!this.ghostEnabled || !this.player || !this.pbGhostSamples || this.pbGhostSamples.length < 2) return;
+        if (this.ghostMode === 'off' || !this.player) return;
+        const isWR = this.ghostMode === 'wr' && this.wrGhostSamples && this.wrGhostSamples.length >= 2;
+        const samples = isWR ? this.wrGhostSamples : this.pbGhostSamples;
+        if (!samples || samples.length < 2) return;
         const t = this.timeElapsed;
-        const samples = this.pbGhostSamples;
         if (t > samples[samples.length - 1][0]) return;
 
-        // Binary search surrounding samples
         let lo = 0, hi = samples.length - 1;
         while (lo < hi - 1) {
             const mid = (lo + hi) >> 1;
@@ -2800,17 +3220,20 @@ class NeonEscape extends Game {
         const gy = a[2] + (b[2] - a[2]) * frac;
         const facingRight = a[3] === 1;
         const state = STATE_NAMES[a[4]] || 'idle';
+        const ghostColor = isWR ? "#facc15" : "#00f3ff";
+        const ghostAlpha = isWR ? 0.42 : 0.34;
+        const ghostLabel = isWR ? `WR · ${this.wrGhostPlayer}` : "PB";
 
         ctx.save();
-        ctx.shadowColor = "#00f3ff";
-        ctx.shadowBlur = 12;
-        this.player.DrawSpriteFrame(ctx, state, 0, gx, gy, facingRight, 1, 1, 0.34);
+        ctx.shadowColor = ghostColor;
+        ctx.shadowBlur = isWR ? 16 : 12;
+        this.player.DrawSpriteFrame(ctx, state, 0, gx, gy, facingRight, 1, 1, ghostAlpha);
         ctx.shadowBlur = 0;
-        ctx.globalAlpha = 0.72;
+        ctx.globalAlpha = 0.85;
         ctx.font = "7px 'Press Start 2P', monospace";
         ctx.textAlign = "center";
-        ctx.fillStyle = "#00f3ff";
-        ctx.fillText("PB", gx, gy - 34);
+        ctx.fillStyle = ghostColor;
+        ctx.fillText(ghostLabel, gx, gy - 34);
         ctx.restore();
     }
 
@@ -2928,11 +3351,13 @@ class NeonEscape extends Game {
         ctx.fillRect(0, 0, cw, ch);
 
         // Diagonal neon rain
-        if (this.currentSector >= 1 || this.stageTheme === "overdrive") {
+        if (this.currentSector >= 1 || this.stageTheme === "overdrive" || this.stageTheme === "singularity") {
             ctx.save();
-            ctx.strokeStyle = this.stageTheme === "overdrive"
-                ? "rgba(255, 80, 120, 0.24)"
-                : (this.currentSector >= 3 ? "rgba(8, 255, 16, 0.22)" : "rgba(0, 243, 255, 0.2)");
+            ctx.strokeStyle = this.stageTheme === "singularity"
+                ? "rgba(192, 132, 252, 0.28)"
+                : (this.stageTheme === "overdrive"
+                    ? "rgba(255, 80, 120, 0.24)"
+                    : (this.currentSector >= 3 ? "rgba(8, 255, 16, 0.22)" : "rgba(0, 243, 255, 0.2)"));
             ctx.lineWidth = 1.25;
             ctx.beginPath();
             for (let i = 0; i < this.rainDrops.length; i++) {
@@ -2964,10 +3389,11 @@ class NeonEscape extends Game {
         if (this.gameStarted && this.boss && this.boss.active && this.bossConfig) {
             const topY = this.bossConfig.floorY - 460;
             const beamH = 460;
+            const cColor = this.currentStage === 3 ? "#c084fc" : "#ff2a55";
             ctx.save();
-            ctx.shadowColor = "#ff2a55";
+            ctx.shadowColor = cColor;
             ctx.shadowBlur = 14;
-            ctx.fillStyle = "rgba(255, 42, 85, 0.72)";
+            ctx.fillStyle = this.currentStage === 3 ? "rgba(192, 132, 252, 0.72)" : "rgba(255, 42, 85, 0.72)";
             ctx.fillRect(this.bossConfig.arenaMinX, topY, 6, beamH);
             ctx.fillRect(this.bossConfig.arenaMaxX - 6, topY, 6, beamH);
             ctx.fillStyle = "rgba(255, 255, 255, 0.85)";

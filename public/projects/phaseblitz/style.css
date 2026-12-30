@@ -1,27 +1,58 @@
 /* General Layout */
-body {
+html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     background-color: #050505;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
     overflow: hidden;
     font-family: 'Press Start 2P', cursive;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 body, #game-wrapper {
     cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="%2300f3ff" stroke-width="2" /></svg>') 8 8, auto;
 }
 
+#viewport-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#game-stage-slot {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 0 0 auto;
+}
+
 #game-wrapper {
     position: relative;
     width: 800px;
     height: 600px;
+    flex: 0 0 auto;
+    transform-origin: center center;
+    box-sizing: content-box;
     border: 4px solid #00f3ff;
     box-shadow: 0 0 20px #00f3ff;
     background: #050505;
+}
+
+body.is-compact #game-wrapper {
+    border-width: 2px;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.7);
 }
 
 #myCanvas {
@@ -73,13 +104,13 @@ body, #game-wrapper {
 /* Stage Selector Cards */
 .stage-selector {
     display: flex;
-    gap: 14px;
+    gap: 10px;
     margin: 6px 0 18px 0;
 }
 
 .stage-card {
-    width: 245px;
-    padding: 13px 14px;
+    width: 215px;
+    padding: 12px 10px;
     background: rgba(8, 11, 26, 0.88);
     border: 2px solid rgba(0, 243, 255, 0.35);
     color: #e2e8f0;
@@ -109,6 +140,12 @@ body, #game-wrapper {
     box-shadow: 0 0 16px rgba(255, 42, 85, 0.42);
 }
 
+.stage-card[id="stage-btn-3"].selected {
+    border-color: #c084fc;
+    background: rgba(192, 132, 252, 0.14);
+    box-shadow: 0 0 18px rgba(192, 132, 252, 0.48);
+}
+
 .stage-num {
     font-size: 8px;
     color: #00f3ff;
@@ -119,8 +156,12 @@ body, #game-wrapper {
     color: #ff6b93;
 }
 
+.stage-card[id="stage-btn-3"] .stage-num {
+    color: #c084fc;
+}
+
 .stage-name {
-    font-size: 11px;
+    font-size: 9.5px;
     color: #ffffff;
     white-space: nowrap;
 }
@@ -133,21 +174,262 @@ body, #game-wrapper {
 
 .menu-start-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: 6px;
+}
+
+.menu-start-row .menu-btn {
+    padding: 11px 15px;
+    font-size: 10.5px;
+    margin: 2px;
+}
+
+.menu-btn-lb {
+    border-color: #c084fc;
+    color: #c084fc;
+}
+
+.menu-btn-lb:hover {
+    background: #c084fc;
+    color: #000;
+    box-shadow: 0 0 18px #c084fc;
+}
+
+.menu-meta-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.handle-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 7.5px;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+#player-name-input {
+    width: 118px;
+    padding: 5px 7px;
+    border: 1px solid rgba(0, 243, 255, 0.65);
+    background: rgba(5, 8, 20, 0.9);
+    color: #00f3ff;
+    font-family: inherit;
+    font-size: 8.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+#player-name-input:focus {
+    border-color: #facc15;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+}
+
+.ghost-cycle-btn {
+    padding: 6px 10px;
+    font-size: 7.5px;
+}
+
+.ghost-cycle-btn.wr {
+    border-color: #facc15;
+    color: #facc15;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+}
+
+.ghost-cycle-btn.wr:hover {
+    background: #facc15;
+    color: #000;
+}
+
+.ghost-cycle-btn.off {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.hud-sub-pills {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+#full-run-pill {
+    padding: 2px 6px;
+    font-size: 7px;
+    border: 1px solid #facc15;
+    background: rgba(250, 204, 21, 0.16);
+    color: #facc15;
+    text-shadow: 0 0 6px #facc15;
+}
+
+#lb-status-badge {
+    padding: 6px 10px;
+    border: 2px solid #c084fc;
+    background: rgba(192, 132, 252, 0.18);
+    color: #e879f9;
+    font-size: 8.5px;
+    text-shadow: 0 0 8px #c084fc;
+}
+
+#lb-status-badge.wr {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.18);
+    color: #facc15;
+    text-shadow: 0 0 10px #facc15;
+    animation: pulse-animation 0.8s infinite;
+}
+
+/* Public Leaderboard Modal */
+.lb-overlay {
+    z-index: 25;
+    background: rgba(5, 6, 14, 0.96);
+    justify-content: flex-start;
+    padding: 22px 28px 18px;
+    gap: 10px;
+}
+
+.lb-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.lb-title {
+    font-size: 18px;
+    margin: 0;
+}
+
+.lb-source {
+    font-size: 7px;
+    padding: 4px 7px;
+    border: 1px solid #08ff10;
+    color: #08ff10;
+    background: rgba(8, 255, 16, 0.12);
+    white-space: nowrap;
+}
+
+.lb-source.local {
+    border-color: #facc15;
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.12);
+}
+
+.lb-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
 }
 
-.menu-btn-ghost {
-    border-color: rgba(0, 243, 255, 0.55);
-    color: #00f3ff;
-    font-size: 9px;
-    padding: 12px 14px;
+.lb-tab {
+    padding: 8px 6px;
+    font-family: inherit;
+    font-size: 8px;
+    background: rgba(8, 12, 28, 0.9);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    color: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: all 0.15s ease;
 }
 
-.menu-btn-ghost.off {
-    border-color: rgba(255, 255, 255, 0.3);
-    color: rgba(255, 255, 255, 0.45);
+.lb-tab:hover {
+    border-color: #00f3ff;
+    color: #ffffff;
+}
+
+.lb-tab.active {
+    border-color: #c084fc;
+    background: rgba(192, 132, 252, 0.22);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+}
+
+.lb-wr-bar {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    background: rgba(250, 204, 21, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+#lb-wr-text {
+    font-size: 8px;
+    color: #facc15;
+    text-align: left;
+}
+
+.lb-wr-btn {
+    border-color: #facc15;
+    color: #facc15;
+    padding: 6px 10px;
+}
+
+.lb-wr-btn:hover:not(:disabled) {
+    background: #facc15;
+    color: #000;
+}
+
+.lb-wr-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.lb-table-wrap {
+    width: 100%;
+    flex: 1;
+    min-height: 220px;
+    max-height: 315px;
+    overflow-y: auto;
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    background: rgba(6, 9, 22, 0.97);
+}
+
+.lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8px;
+    text-align: left;
+}
+
+.lb-table thead th {
+    position: sticky;
+    top: 0;
+    background: #0d1328;
+    color: #00f3ff;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(0, 243, 255, 0.45);
+    font-weight: normal;
+}
+
+.lb-table tbody td {
+    padding: 8px 10px;
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lb-table tbody tr.lb-row-1 td {
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.06);
+}
+
+.lb-empty {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.52);
+    padding: 28px 12px !important;
 }
 
 .controls-hint {
@@ -292,6 +574,14 @@ body, #game-wrapper {
     animation: pulse-animation 0.7s infinite;
 }
 
+#boss-phase.phase3 {
+    color: #ffffff;
+    border-color: #c084fc;
+    background: rgba(192, 132, 252, 0.28);
+    text-shadow: 0 0 8px #facc15;
+    animation: pulse-animation 0.45s infinite;
+}
+
 .boss-hp-track {
     height: 11px;
     border: 2px solid #ff2a55;
@@ -308,6 +598,10 @@ body, #game-wrapper {
 
 #boss-hp-fill.phase2 {
     background: linear-gradient(90deg, #ff00ff, #ff2a55, #facc15);
+}
+
+#boss-hp-fill.phase3 {
+    background: linear-gradient(90deg, #c084fc, #f43f5e, #facc15, #ffffff);
 }
 
 .hud-meta-row {
@@ -465,60 +759,114 @@ body, #game-wrapper {
     pointer-events: none;
 }
 
-#game-wrapper.touch-enabled #inventory-ui {
-    bottom: 108px;
-}
-
-/* Mobile Touch Controls (hidden on desktop mouse devices) */
+/* Mobile Touch Controls (shown only on touch devices during active gameplay) */
 #touch-controls {
     display: none;
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 12px;
+    box-sizing: border-box;
+    z-index: 30;
+}
+
+body.touch-enabled.is-playing #touch-controls {
+    display: flex;
+}
+
+/* Portrait phone: dock controls cleanly below the scaled game frame */
+body.touch-enabled.is-portrait.is-playing #viewport-stage {
+    justify-content: center;
+    gap: 10px;
+    padding: max(6px, env(safe-area-inset-top)) 4px max(8px, env(safe-area-inset-bottom));
+}
+
+body.touch-enabled.is-portrait.is-playing #touch-controls {
+    width: 100%;
+    max-width: 520px;
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+    flex: 0 0 auto;
+}
+
+/* Landscape phone: overlay thumb clusters on lower corners */
+body.touch-enabled:not(.is-portrait).is-playing #touch-controls {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
     justify-content: space-between;
     align-items: flex-end;
     pointer-events: none;
-    z-index: 15;
 }
 
-#game-wrapper.touch-enabled #touch-controls {
+.touch-dpad {
     display: flex;
+    gap: 10px;
+    pointer-events: auto;
 }
 
-.touch-dpad,
 .touch-actions {
     display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     gap: 8px;
     pointer-events: auto;
 }
 
+.touch-row {
+    display: flex;
+    align-items: center;
+}
+
+.touch-row-top {
+    gap: 7px;
+}
+
+.touch-row-bottom {
+    gap: 8px;
+}
+
 .touch-btn {
-    width: 56px;
-    height: 52px;
-    border: 2px solid rgba(0, 243, 255, 0.65);
-    background: rgba(6, 10, 24, 0.62);
+    border: 2px solid rgba(0, 243, 255, 0.72);
+    background: rgba(6, 10, 24, 0.72);
     color: #00f3ff;
     font-family: inherit;
-    font-size: 9px;
     user-select: none;
+    -webkit-user-select: none;
     touch-action: none;
-    border-radius: 4px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
 }
 
-.touch-btn.pressed {
-    background: rgba(0, 243, 255, 0.35);
-    color: #ffffff;
+.touch-btn-dir {
+    width: 64px;
+    height: 64px;
+    font-size: 16px;
 }
 
-.touch-btn-jump {
-    border-color: #08ff10;
-    color: #08ff10;
+.touch-btn-sm {
+    width: 52px;
+    height: 36px;
+    font-size: 7px;
 }
 
 .touch-btn-dash {
+    width: 76px;
+    height: 54px;
+    font-size: 9px;
     border-color: #ff2e88;
     color: #ff2e88;
+}
+
+.touch-btn-jump {
+    width: 86px;
+    height: 54px;
+    font-size: 10px;
+    border-color: #08ff10;
+    color: #08ff10;
 }
 
 .touch-btn-slam {
@@ -526,10 +874,44 @@ body, #game-wrapper {
     color: #facc15;
 }
 
-.touch-btn-sm {
-    width: 48px;
-    height: 44px;
-    font-size: 7px;
+.touch-btn.pressed {
+    background: rgba(0, 243, 255, 0.35);
+    color: #ffffff;
+}
+
+.touch-btn-dash.pressed {
+    background: rgba(255, 46, 136, 0.38);
+}
+
+.touch-btn-jump.pressed {
+    background: rgba(8, 255, 16, 0.34);
+}
+
+.touch-btn-slam.pressed {
+    background: rgba(250, 204, 21, 0.34);
+}
+
+@media (max-height: 440px) {
+    .touch-btn-dir {
+        width: 54px;
+        height: 54px;
+        font-size: 14px;
+    }
+    .touch-btn-sm {
+        width: 48px;
+        height: 32px;
+        font-size: 6.5px;
+    }
+    .touch-btn-dash {
+        width: 68px;
+        height: 46px;
+        font-size: 8.5px;
+    }
+    .touch-btn-jump {
+        width: 76px;
+        height: 46px;
+        font-size: 9px;
+    }
 }
 
 .slot {
@@ -779,6 +1161,8 @@ input[type=range] {
 
 input[type=range]:focus {
     outline: none;
+    -webkit-user-select: text;
+    user-select: text;
 }
 
 input[type=range]::-webkit-slider-runnable-track {

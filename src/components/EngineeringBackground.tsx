@@ -7,9 +7,9 @@ import { Magnetic } from "@/components/Magnetic";
 import { BACKGROUND_PROJECTS } from "@/data/portfolio";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-const NeonEscapeModal = lazy(() =>
-  import("@/components/NeonEscapeModal").then((m) => ({
-    default: m.NeonEscapeModal,
+const PhaseblitzModal = lazy(() =>
+  import("@/components/PhaseblitzModal").then((m) => ({
+    default: m.PhaseblitzModal,
   }))
 );
 
@@ -57,7 +57,7 @@ export function EngineeringBackground() {
     { scope: sectionRef }
   );
 
-  const neonEscape = BACKGROUND_PROJECTS.find((p) => p.isInternalPlayable);
+  const phaseblitz = BACKGROUND_PROJECTS.find((p) => p.isInternalPlayable);
   const lumkee = BACKGROUND_PROJECTS.find((p) => !p.isInternalPlayable);
 
   return (
@@ -88,18 +88,18 @@ export function EngineeringBackground() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-12">
-          {/* Neon Escape — Playable Feature Bento (7 cols) */}
-          {neonEscape ? (
+          {/* PHASEBLITZ — Playable Feature Bento (7 cols) */}
+          {phaseblitz ? (
             <SpotlightCard className="systems-card group flex flex-col overflow-hidden rounded-[4px] border border-border bg-card lg:col-span-7">
               <button
                 type="button"
                 onClick={openGame}
-                aria-label="Launch Neon Escape playable game inline"
+                aria-label="Launch PHASEBLITZ playable game inline"
                 className="relative z-10 block aspect-[16/9] w-full cursor-pointer overflow-hidden border-b border-border bg-[#09090b] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <img
-                  src="./neon-escape-preview.webp"
-                  alt="Neon Escape synthwave skyline preview"
+                  src="./phaseblitz-preview.png"
+                  alt="PHASEBLITZ cyberpunk skyline gameplay preview"
                   width={1280}
                   height={720}
                   loading="lazy"
@@ -113,7 +113,7 @@ export function EngineeringBackground() {
                     className="h-1.5 w-1.5 rounded-full bg-emerald-400"
                     aria-hidden="true"
                   />
-                  2 Stages · Playable Inline
+                  3 Stages · Live Cloud WR
                 </div>
 
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -127,21 +127,21 @@ export function EngineeringBackground() {
               <div className="relative z-10 flex flex-1 flex-col justify-between p-6 sm:p-7">
                 <div>
                   <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                    <span className="text-foreground">03.1</span> · {neonEscape.eyebrow}
+                    <span className="text-foreground">03.1</span> · {phaseblitz.eyebrow}
                   </span>
 
                   <h3 className="font-display mt-2.5 text-2xl font-semibold tracking-[-0.025em] text-foreground">
-                    {neonEscape.title}
+                    {phaseblitz.title}
                   </h3>
                   <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                    {neonEscape.subtitle}
+                    {phaseblitz.subtitle}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    {neonEscape.description}
+                    {phaseblitz.description}
                   </p>
 
                   <ul className="mt-4 space-y-2">
-                    {neonEscape.highlights.map((bullet) => (
+                    {phaseblitz.highlights.map((bullet) => (
                       <li
                         key={bullet}
                         className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground sm:text-sm"
@@ -158,7 +158,7 @@ export function EngineeringBackground() {
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-5">
                   <span className="font-mono text-[11px] text-muted-foreground">
-                    {neonEscape.tags.join(" · ")}
+                    {phaseblitz.tags.join(" · ")}
                   </span>
 
                   <div className="flex flex-wrap items-center gap-4">
@@ -173,14 +173,14 @@ export function EngineeringBackground() {
                         Play in Browser
                       </Button>
                     </Magnetic>
-                    {neonEscape.secondaryHref && neonEscape.secondaryCtaLabel ? (
+                    {phaseblitz.secondaryHref && phaseblitz.secondaryCtaLabel ? (
                       <a
-                        href={neonEscape.secondaryHref}
+                        href={phaseblitz.secondaryHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 border-b border-foreground/35 pb-0.5 text-xs font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <span>{neonEscape.secondaryCtaLabel}</span>
+                        <span>{phaseblitz.secondaryCtaLabel}</span>
                         <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                       </a>
                     ) : null}
@@ -252,7 +252,7 @@ export function EngineeringBackground() {
 
       {hasOpenedGame ? (
         <Suspense fallback={null}>
-          <NeonEscapeModal open={gameOpen} onOpenChange={setGameOpen} />
+          <PhaseblitzModal open={gameOpen} onOpenChange={setGameOpen} />
         </Suspense>
       ) : null}
     </section>

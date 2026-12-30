@@ -5,7 +5,7 @@
 class NeonAudioSynth {
     constructor(gameRef) {
         this.game = gameRef;
-        this.dynamicMode = 'none'; // 'none' | 'overdrive' | 'boss'
+        this.dynamicMode = 'none'; // 'none' | 'overdrive' | 'boss' | 'singularity' | 'apexBoss'
         this.sequencerId = null;
         this.stepIndex = 0;
         this.nextNoteTime = 0;
@@ -31,7 +31,9 @@ class NeonAudioSynth {
 
     GetEffectiveLayerGain() {
         if (!this.game || this.game.muted || this.paused) return 0;
+        if (this.dynamicMode === 'apexBoss') return Math.max(0.06, this.volume * 0.52);
         if (this.dynamicMode === 'boss') return Math.max(0.05, this.volume * 0.48);
+        if (this.dynamicMode === 'singularity') return Math.max(0.035, this.volume * 0.32);
         if (this.dynamicMode === 'overdrive') return Math.max(0.03, this.volume * 0.28);
         return 0;
     }
@@ -77,7 +79,7 @@ class NeonAudioSynth {
 
         this.stepIndex = 0;
         this.nextNoteTime = this.ctx.currentTime + 0.04;
-        const stepMs = nextMode === 'boss' ? 98 : 108; // ~152 BPM / ~138 BPM 16ths
+        const stepMs = nextMode === 'apexBoss' ? 93 : (nextMode === 'boss' ? 98 : (nextMode === 'singularity' ? 104 : 108));
         this.sequencerId = window.setInterval(() => this.TickSequencer(stepMs / 1000), 50);
     }
 
@@ -181,6 +183,46 @@ class NeonAudioSynth {
             const lf = lead[step % 8];
             if (lf > 0 && step >= 16) {
                 playNode(lf, lf, stepSec * 0.75, 'square', 0.08, 1900);
+            }
+        } else if (this.dynamicMode === 'singularity') {
+            // 144 BPM deep violet pulse + shimmering high-pass arp
+            const sBass = [49, 49, 55, 55, 65.41, 65.41, 61.74, 55];
+            if (step % 2 === 0) {
+                const f = sBass[Math.floor(step / 4) % sBass.length];
+                playNode(f, f * 0.99, stepSec * 1.5, 'sawtooth', 0.26, 360);
+            }
+            if (step % 4 === 0) {
+                playNode(122, 40, 0.1, 'sine', 0.34, 0);
+            }
+            const sArp = [293.66, 349.23, 440, 523.25, 587.33, 523.25, 440, 349.23];
+            if (step % 2 === 1) {
+                const af = sArp[(Math.floor(step / 2) + (step >= 16 ? 3 : 0)) % sArp.length];
+                playNode(af, af, stepSec * 0.8, 'triangle', 0.1, 1750);
+            }
+        } else if (this.dynamicMode === 'apexBoss') {
+            // 160 BPM relentless double-kick + aggressive minor bass & stabs
+            const aBass = [
+                55, 55, 110, 55, 65.41, 55, 123.47, 55,
+                58.27, 58.27, 116.54, 58.27, 49, 55, 98, 61.74
+            ];
+            const bf = aBass[step % 16];
+            playNode(bf, bf * 0.96, stepSec * 0.85, 'sawtooth', 0.38, 620);
+
+            // Double-kick accents
+            if (step % 4 === 0 || step === 14 || step === 30) {
+                playNode(150, 36, 0.1, 'sine', 0.58, 0);
+            }
+            if (step % 8 === 4) {
+                playNode(290, 95, 0.065, 'square', 0.2, 1450);
+            }
+            if (step === 0 || step === 12 || step === 16 || step === 26) {
+                playNode(329.63, 311.13, stepSec * 1.9, 'sawtooth', 0.16, 1850);
+                playNode(392.0, 369.99, stepSec * 1.9, 'sawtooth', 0.13, 1850);
+            }
+            const aLead = [587.33, 659.25, 0, 783.99, 739.99, 0, 659.25, 587.33];
+            const lf = aLead[step % 8];
+            if (lf > 0 && step >= 12) {
+                playNode(lf, lf, stepSec * 0.7, 'square', 0.095, 2200);
             }
         }
     }
@@ -287,6 +329,13 @@ class NeonAudioSynth {
             case 'bossWarn':
                 playTone(440, 620, 0.18, 'sawtooth', 0.14, 0);
                 playTone(440, 620, 0.18, 'sawtooth', 0.14, 0.24);
+                break;
+            case 'apexCharge':
+                playTone(260, 820, 0.22, 'sawtooth', 0.16, 0);
+                playTone(390, 980, 0.2, 'triangle', 0.11, 0.02);
+                break;
+            case 'meteorDrop':
+                playTone(920, 180, 0.26, 'sawtooth', 0.14, 0);
                 break;
             case 'bossHit':
                 playTone(260, 90, 0.16, 'sawtooth', 0.18, 0);

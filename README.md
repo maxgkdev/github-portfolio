@@ -9,7 +9,7 @@ Live site: https://maxgkdev.github.io/github-portfolio/
 - **Interactive 3D Edge Network Globe** (`Three.js`, lazy-loaded) — Dot-matrix Earth with great-circle CloudFront routes terminating at `eu-south-2` (Madrid), drag-to-orbit on desktop, and touch-safe vertical scrolling on mobile.
 - **Pinned Request Lifecycle Story** (`GSAP ScrollTrigger` + `Lenis`) — 4-layer walkthrough across Edge, Ingress, Compute, and Data with a full `prefers-reduced-motion` fallback.
 - **Interactive Architecture Workbench** — Topology inspector & simulated request tracer (`AI Extract`, `Edge PWA`, `Chaos: 401`, `Offline SW`), Terraform HCL preview with simulated `terraform apply` drawer, and AWS Well-Architected pillar breakdown.
-- **Playable Legacy Engine Route** (`Neon Escape`) — Preserved 2D Box2D platformer built on custom `HTML5_Engine`, lazy-loaded inside an accessible scaled modal or playable standalone.
+- **Playable Action Platformer (`PHASEBLITZ`)** — 3-stage custom `HTML5_Engine` platformer with multi-phase bosses, responsive mobile controls, and a live AWS Lambda + DynamoDB World Record ghost leaderboard — playable inline, standalone, or on [itch.io](https://maxgk10.itch.io/phaseblitz).
 - **Editorial Light / Obsidian Dark Theme** — Respects system color scheme on first visit and transitions via the View Transitions API.
 
 ## Tech Stack

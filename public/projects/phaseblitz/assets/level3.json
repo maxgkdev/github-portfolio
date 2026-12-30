@@ -1,0 +1,205 @@
+{
+  "stageId": 3,
+  "title": "APEX SINGULARITY",
+  "theme": "singularity",
+  "platforms": [
+    { "x": 200, "y": 460, "width": 360, "height": 20, "color": "#c084fc" },
+    { "x": 610, "y": 430, "width": 180, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 890, "y": 390, "width": 170, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 1170, "y": 350, "width": 170, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 1520, "y": 370, "width": 300, "height": 20, "color": "#00f3ff" },
+    { "x": 1920, "y": 320, "width": 160, "height": 20, "color": "#facc15", "moveX": 110, "moveY": 0, "speed": 2.2 },
+    { "x": 2420, "y": 370, "width": 420, "height": 20, "color": "#c084fc" },
+
+    { "x": 2860, "y": 400, "width": 220, "height": 20, "color": "#00f3ff" },
+    { "x": 3280, "y": 420, "width": 500, "height": 20, "color": "#c084fc" },
+    { "x": 3175, "y": 245, "width": 22, "height": 150, "color": "#00f3ff", "isWall": true },
+    { "x": 3335, "y": 245, "width": 22, "height": 150, "color": "#00f3ff", "isWall": true },
+    { "x": 3255, "y": 160, "width": 190, "height": 18, "color": "#facc15" },
+
+    { "x": 3780, "y": 420, "width": 260, "height": 20, "color": "#f43f5e" },
+    { "x": 4160, "y": 360, "width": 150, "height": 20, "color": "#facc15", "moveX": 0, "moveY": -120, "speed": 2.3 },
+    { "x": 4520, "y": 290, "width": 300, "height": 20, "color": "#00f3ff" },
+    { "x": 4920, "y": 340, "width": 160, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 5300, "y": 350, "width": 400, "height": 20, "color": "#c084fc" },
+
+    { "x": 5820, "y": 380, "width": 180, "height": 20, "color": "#c084fc" },
+    { "x": 6160, "y": 310, "width": 160, "height": 20, "color": "#facc15", "moveX": 90, "moveY": 0, "speed": 2.0 },
+    { "x": 6520, "y": 250, "width": 180, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 6880, "y": 290, "width": 160, "height": 20, "color": "#00f3ff", "moveX": 0, "moveY": -100, "speed": 2.1 },
+    { "x": 7240, "y": 230, "width": 200, "height": 20, "color": "#c084fc" },
+    { "x": 7600, "y": 310, "width": 170, "height": 20, "color": "#facc15", "moveX": 95, "moveY": 0, "speed": 2.2 },
+    { "x": 7940, "y": 360, "width": 170, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 8280, "y": 380, "width": 400, "height": 20, "color": "#f43f5e" },
+
+    { "x": 8780, "y": 400, "width": 420, "height": 20, "color": "#c084fc" },
+    { "x": 9180, "y": 440, "width": 150, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 9500, "y": 390, "width": 340, "height": 20, "color": "#00f3ff" },
+    { "x": 9880, "y": 340, "width": 150, "height": 20, "color": "#facc15", "moveX": 110, "moveY": 0, "speed": 2.4 },
+    { "x": 10240, "y": 320, "width": 160, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 10540, "y": 370, "width": 160, "height": 20, "color": "#f43f5e", "moveX": 0, "moveY": -95, "speed": 2.3 },
+    { "x": 10940, "y": 390, "width": 400, "height": 20, "color": "#c084fc" },
+
+    { "x": 11420, "y": 420, "width": 340, "height": 20, "color": "#00f3ff" },
+    { "x": 11800, "y": 270, "width": 220, "height": 20, "color": "#c084fc" },
+    { "x": 12160, "y": 320, "width": 170, "height": 20, "color": "#ffaa00", "isCrumble": true },
+    { "x": 12540, "y": 390, "width": 680, "height": 20, "color": "#f43f5e" },
+    { "x": 13110, "y": 385, "width": 160, "height": 20, "color": "#ffaa00", "isCrumble": true },
+
+    { "x": 13620, "y": 480, "width": 660, "height": 28, "color": "#c084fc" },
+    { "x": 13420, "y": 350, "width": 120, "height": 16, "color": "#00f3ff" },
+    { "x": 13820, "y": 350, "width": 120, "height": 16, "color": "#00f3ff" },
+    { "x": 13620, "y": 290, "width": 110, "height": 16, "color": "#facc15" },
+    { "x": 13620, "y": 472, "width": 148, "height": 28, "color": "#08ff10", "isGoal": true, "goalLocked": true }
+  ],
+  "gravityZones": [
+    { "x": 6820, "y": 230, "width": 2360, "height": 380, "gravityScale": 0.48 }
+  ],
+  "speedPads": [
+    { "x": 260, "y": 450, "width": 96, "height": 12, "dir": 1, "boostSpeed": 680 },
+    { "x": 8630, "y": 390, "width": 96, "height": 12, "dir": 1, "boostSpeed": 680 },
+    { "x": 11310, "y": 410, "width": 96, "height": 12, "dir": 1, "boostSpeed": 700 }
+  ],
+  "sawblades": [
+    { "x": 1310, "y": 295, "radius": 22, "moveX": 0, "moveY": 85, "speed": 2.4, "phase": 0 },
+    { "x": 3780, "y": 330, "radius": 22, "moveX": 90, "moveY": 0, "speed": 2.3, "phase": 0.6 },
+    { "x": 6350, "y": 250, "radius": 22, "moveX": 0, "moveY": 95, "speed": 2.3, "phase": 1.0 },
+    { "x": 7060, "y": 220, "radius": 22, "moveX": 0, "moveY": 90, "speed": 2.5, "phase": 1.8 },
+    { "x": 7760, "y": 265, "radius": 22, "moveX": 85, "moveY": 0, "speed": 2.4, "phase": 0.3 },
+    { "x": 9420, "y": 310, "radius": 22, "moveX": 0, "moveY": 80, "speed": 2.6, "phase": 1.4 },
+    { "x": 12000, "y": 255, "radius": 22, "moveX": 0, "moveY": 75, "speed": 2.6, "phase": 0.9 }
+  ],
+  "switches": [
+    { "x": 3255, "y": 151, "targetId": "s3_gate1", "label": "BREACH" },
+    { "x": 8660, "y": 390, "targetId": "s3_bridge", "label": "BRIDGE" }
+  ],
+  "barriers": [
+    { "x": 3485, "y": 340, "width": 18, "height": 140, "switchId": "s3_gate1", "mode": "barrier" },
+    { "x": 9180, "y": 350, "width": 230, "height": 18, "switchId": "s3_bridge", "mode": "bridge" }
+  ],
+  "signs": [
+    { "x": 320, "y": 340, "text": "APEX GAUNTLET", "color": "#c084fc", "arrow": "RIGHT" },
+    { "x": 3255, "y": 360, "text": "WALL-JUMP BREACH", "color": "#facc15", "arrow": "UP" },
+    { "x": 5840, "y": 175, "text": "SINGULARITY LOW-G", "color": "#c084fc", "arrow": "RIGHT" },
+    { "x": 8680, "y": 295, "text": "HACK BRIDGE", "color": "#facc15", "arrow": "RIGHT" },
+    { "x": 13040, "y": 275, "text": "APEX ARENA", "color": "#f43f5e", "arrow": "RIGHT" }
+  ],
+  "boss": {
+    "type": "apex",
+    "x": 13620,
+    "y": 220,
+    "triggerX": 13335,
+    "arenaMinX": 13300,
+    "arenaMaxX": 13940,
+    "floorY": 466,
+    "name": "APEX OVERLORD"
+  },
+  "enemies": [
+    { "x": 1520, "y": 340, "patrolWidth": 220, "speed": 220 },
+    { "x": 2380, "y": 340, "patrolWidth": 240, "speed": 230 },
+    { "x": 3180, "y": 390, "patrolWidth": 220, "speed": 220 },
+    { "x": 4520, "y": 260, "patrolWidth": 200, "speed": 240 },
+    { "x": 5240, "y": 320, "patrolWidth": 240, "speed": 240 },
+    { "x": 8260, "y": 350, "patrolWidth": 260, "speed": 250 },
+    { "x": 9500, "y": 360, "patrolWidth": 240, "speed": 250 },
+    { "x": 10880, "y": 360, "patrolWidth": 240, "speed": 250 },
+    { "x": 12460, "y": 360, "patrolWidth": 320, "speed": 260 }
+  ],
+  "drones": [
+    { "x": 1920, "y": 180, "patrolWidth": 280, "speed": 135 },
+    { "x": 4520, "y": 145, "patrolWidth": 260, "speed": 140 },
+    { "x": 6160, "y": 155, "patrolWidth": 280, "speed": 145 },
+    { "x": 7240, "y": 110, "patrolWidth": 260, "speed": 150 },
+    { "x": 9880, "y": 185, "patrolWidth": 260, "speed": 145 },
+    { "x": 11800, "y": 135, "patrolWidth": 260, "speed": 155 }
+  ],
+  "turrets": [
+    { "x": 2420, "y": 360, "dir": -1, "beamLength": 230, "cycleOffset": 0 },
+    { "x": 4620, "y": 280, "dir": -1, "beamLength": 220, "cycleOffset": 0.7 },
+    { "x": 8900, "y": 390, "dir": -1, "beamLength": 240, "cycleOffset": 1.2 },
+    { "x": 11060, "y": 380, "dir": -1, "beamLength": 240, "cycleOffset": 0.4 },
+    { "x": 12680, "y": 380, "dir": -1, "beamLength": 260, "cycleOffset": 1.5 }
+  ],
+  "chargers": [
+    { "x": 3800, "y": 410, "patrolWidth": 180, "speed": 145 },
+    { "x": 8780, "y": 390, "patrolWidth": 240, "speed": 150 },
+    { "x": 10940, "y": 380, "patrolWidth": 260, "speed": 150 },
+    { "x": 12420, "y": 380, "patrolWidth": 260, "speed": 155 },
+    { "x": 12640, "y": 380, "patrolWidth": 220, "speed": 160 }
+  ],
+  "powerups": [
+    { "x": 300, "y": 390, "type": "doubleJump" },
+    { "x": 1520, "y": 310, "type": "gun" },
+    { "x": 2860, "y": 330, "type": "invincibility" },
+    { "x": 3255, "y": 108, "type": "magnet" },
+    { "x": 4520, "y": 220, "type": "gun" },
+    { "x": 5820, "y": 310, "type": "doubleJump" },
+    { "x": 7240, "y": 165, "type": "overclock" },
+    { "x": 8780, "y": 330, "type": "invincibility" },
+    { "x": 9500, "y": 320, "type": "gun" },
+    { "x": 10940, "y": 315, "type": "doubleJump" },
+    { "x": 12540, "y": 315, "type": "invincibility" }
+  ],
+  "checkpoints": [
+    { "x": 2540, "y": 360, "sector": 1, "label": "APEX 02" },
+    { "x": 5300, "y": 340, "sector": 2, "label": "APEX 03" },
+    { "x": 8240, "y": 370, "sector": 2, "label": "APEX 04" },
+    { "x": 10940, "y": 380, "sector": 3, "label": "APEX 05" },
+    { "x": 12800, "y": 380, "sector": 3, "label": "APEX GATE" }
+  ],
+  "bouncePads": [
+    { "x": 11530, "y": 410, "width": 52, "height": 12, "power": 880 },
+    { "x": 13355, "y": 466, "width": 48, "height": 12, "power": 790 },
+    { "x": 13885, "y": 466, "width": 48, "height": 12, "power": 790 }
+  ],
+  "shards": [
+    { "x": 450, "y": 390 },
+    { "x": 520, "y": 375 },
+    { "x": 610, "y": 355 },
+    { "x": 750, "y": 345 },
+    { "x": 890, "y": 320 },
+    { "x": 1040, "y": 300 },
+    { "x": 1170, "y": 280 },
+    { "x": 1440, "y": 295 },
+    { "x": 1620, "y": 295 },
+    { "x": 1840, "y": 240 },
+    { "x": 2010, "y": 240 },
+    { "x": 2280, "y": 290 },
+    { "x": 2760, "y": 330 },
+    { "x": 2920, "y": 330 },
+    { "x": 3255, "y": 285 },
+    { "x": 3255, "y": 220 },
+    { "x": 3720, "y": 340 },
+    { "x": 3880, "y": 340 },
+    { "x": 4160, "y": 215 },
+    { "x": 4440, "y": 215 },
+    { "x": 4640, "y": 215 },
+    { "x": 4920, "y": 270 },
+    { "x": 5180, "y": 280 },
+    { "x": 5660, "y": 310 },
+    { "x": 5940, "y": 270 },
+    { "x": 6160, "y": 220 },
+    { "x": 6420, "y": 190 },
+    { "x": 6620, "y": 185 },
+    { "x": 6880, "y": 165 },
+    { "x": 7160, "y": 160 },
+    { "x": 7320, "y": 160 },
+    { "x": 7560, "y": 210 },
+    { "x": 7740, "y": 230 },
+    { "x": 7940, "y": 285 },
+    { "x": 8180, "y": 300 },
+    { "x": 8640, "y": 320 },
+    { "x": 8880, "y": 320 },
+    { "x": 9180, "y": 280 },
+    { "x": 9420, "y": 315 },
+    { "x": 9620, "y": 315 },
+    { "x": 9900, "y": 255 },
+    { "x": 10240, "y": 245 },
+    { "x": 10540, "y": 245 },
+    { "x": 10840, "y": 315 },
+    { "x": 11380, "y": 345 },
+    { "x": 11720, "y": 195 },
+    { "x": 11880, "y": 195 },
+    { "x": 12160, "y": 245 }
+  ]
+}

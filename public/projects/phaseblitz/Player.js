@@ -736,33 +736,6 @@ class Player extends RectangleGO {
             ctx.restore();
         }
 
-        // Diegetic dash energy ring / pip near player's shoulder
-        const readyPct = this.dashReadyPct;
-        const pipX = this.position.x + (this.facingRight ? -22 : 22);
-        const pipY = this.position.y - 24;
-        ctx.save();
-        if (readyPct >= 1) {
-            ctx.globalAlpha = this.dashReadyGlowTimer > 0 ? 0.92 : 0.42;
-            ctx.fillStyle = "#00f3ff";
-            ctx.shadowColor = "#00f3ff";
-            ctx.shadowBlur = 10;
-            ctx.beginPath();
-            ctx.arc(pipX, pipY, 3.6, 0, Math.PI * 2);
-            ctx.fill();
-        } else {
-            ctx.globalAlpha = 0.85;
-            ctx.strokeStyle = "rgba(255, 46, 136, 0.35)";
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.arc(pipX, pipY, 6, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.strokeStyle = "#ff2e88";
-            ctx.beginPath();
-            ctx.arc(pipX, pipY, 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * readyPct);
-            ctx.stroke();
-        }
-        ctx.restore();
-
         // Air Slam energy cone
         if (this.isSlamming) {
             ctx.save();
@@ -777,19 +750,6 @@ class Player extends RectangleGO {
             ctx.lineTo(this.position.x + 22, this.position.y - 12);
             ctx.closePath();
             ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        // Phase Dash aura ring
-        if (this.isDashing) {
-            ctx.save();
-            ctx.strokeStyle = "#00f3ff";
-            ctx.lineWidth = 2.5;
-            ctx.shadowColor = "#00f3ff";
-            ctx.shadowBlur = 14;
-            ctx.beginPath();
-            ctx.ellipse(this.position.x, this.position.y, 26, 18, 0, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
         }

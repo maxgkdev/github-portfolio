@@ -3,7 +3,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { ExternalLink, Gamepad2, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface NeonEscapeModalProps {
+interface PhaseblitzModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -11,7 +11,7 @@ interface NeonEscapeModalProps {
 const STAGE_NATURAL_WIDTH = 820;
 const STAGE_NATURAL_HEIGHT = 620;
 
-export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
+export function PhaseblitzModal({ open, onOpenChange }: PhaseblitzModalProps) {
   const [reloadKey, setReloadKey] = useState(0);
   const [scale, setScale] = useState(0.85);
   const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null);
@@ -62,7 +62,7 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           onEscapeKeyDown={(e) => {
-            // Preserve Escape for pausing inside Neon Escape
+            // Preserve Escape for pausing inside PHASEBLITZ
             e.preventDefault();
           }}
           className="fixed left-1/2 top-1/2 z-50 flex max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[4px] border border-border/80 bg-card shadow-2xl focus:outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:w-[calc(100vw-3rem)]"
@@ -75,10 +75,10 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
               </span>
               <div className="min-w-0">
                 <DialogPrimitive.Title className="font-display truncate text-sm font-bold tracking-tight text-foreground sm:text-base">
-                  Neon Escape
+                  PHASEBLITZ
                 </DialogPrimitive.Title>
                 <DialogPrimitive.Description className="truncate font-mono text-[11px] text-muted-foreground">
-                  HTML5_Engine · Box2D · 800×600 Canvas
+                  HTML5_Engine · 3 Stages · Live AWS Cloud Leaderboard
                 </DialogPrimitive.Description>
               </div>
             </div>
@@ -102,12 +102,28 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
                 className="h-8 gap-1.5 rounded-[2px] px-3 font-mono text-[11px]"
               >
                 <a
-                  href="./projects/neon-escapes/index.html"
+                  href="./projects/phaseblitz/index.html"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   <span className="hidden sm:inline">Standalone</span>
+                </a>
+              </Button>
+
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 rounded-[2px] px-3 font-mono text-[11px]"
+              >
+                <a
+                  href="https://maxgk10.itch.io/phaseblitz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">itch.io</span>
                 </a>
               </Button>
 
@@ -142,8 +158,8 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
                 <iframe
                   key={reloadKey}
                   ref={iframeRef}
-                  src="./projects/neon-escapes/index.html"
-                  title="Neon Escape playable game"
+                  src="./projects/phaseblitz/index.html"
+                  title="PHASEBLITZ playable game"
                   onLoad={focusGame}
                   style={{
                     width: `${STAGE_NATURAL_WIDTH}px`,
@@ -184,15 +200,21 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
               </span>
               <span>
                 <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-foreground">
-                  1/2/3
+                  S
                 </kbd>{" "}
-                Power-Ups
+                Slam
               </span>
               <span>
                 <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-foreground">
                   F
                 </kbd>{" "}
                 Shoot
+              </span>
+              <span>
+                <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-foreground">
+                  1-3/E
+                </kbd>{" "}
+                Power-Ups
               </span>
               <span>
                 <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-foreground">
@@ -203,7 +225,7 @@ export function NeonEscapeModal({ open, onOpenChange }: NeonEscapeModalProps) {
             </div>
 
             <div className="shrink-0 font-mono text-[10px] text-muted-foreground/85">
-              Box2D rigid-body · 4-state sprite FSM · async level.json
+              3 stages · 2 bosses · AWS Lambda + DynamoDB WR ghost
             </div>
           </div>
         </DialogPrimitive.Content>

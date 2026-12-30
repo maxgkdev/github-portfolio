@@ -655,22 +655,22 @@ export const TERRAFORM_APPLY_STEPS: TerraformApplyStep[] = [
 
 export const BACKGROUND_PROJECTS: BackgroundProject[] = [
   {
-    id: "neon-escape",
-    eyebrow: "University Project · 2D Physics",
-    title: "Neon Escape",
-    subtitle: "Custom JavaScript Engine Platformer",
+    id: "phaseblitz",
+    eyebrow: "Indie Action Platformer · AWS Serverless",
+    title: "PHASEBLITZ",
+    subtitle: "3-Stage Cyber Action Platformer & Cloud Leaderboard",
     description:
-      "A university 2D action-platformer built with vanilla JavaScript, CSS, and my custom HTML5_Engine framework. Implemented custom player physics and state-machine animations paired with an asynchronous JSON pipeline for level geometry, power-ups, and enemy behaviors.",
+      "A 3-stage cyberpunk action platformer built on my custom vanilla JavaScript HTML5_Engine. Combines Dash-Strike, Air Slam, and Wall-Jump physics with multi-phase boss fights, responsive mobile controls, and a live AWS Lambda + DynamoDB World Record ghost leaderboard.",
     highlights: [
-      "Box2D rigid-body physics integrated with custom state-machine animations",
-      "Asynchronous level.json parser spawning geometry, enemies, and power-ups",
-      "Preserved as a playable static route in this repository",
+      "3-stage campaign with multi-phase bosses, finite power-ups, and 60fps canvas VFX",
+      "Live AWS API Gateway, Lambda & DynamoDB global leaderboard with WR ghost racing",
+      "Responsive desktop, gamepad, and mobile touch controls — playable inline or on itch.io",
     ],
-    tags: ["Vanilla JS", "HTML5_Engine", "Box2D", "JSON Pipeline", "Canvas API"],
+    tags: ["Vanilla JS", "HTML5_Engine", "AWS Lambda", "DynamoDB", "Terraform", "Canvas API"],
     ctaLabel: "Play in Browser",
-    href: "./projects/neon-escapes/index.html",
-    secondaryCtaLabel: "Engine Source",
-    secondaryHref: "https://github.com/maxgkdev/HTML5_Engine",
+    href: "./projects/phaseblitz/index.html",
+    secondaryCtaLabel: "Play on itch.io",
+    secondaryHref: "https://maxgk10.itch.io/phaseblitz",
     isInternalPlayable: true,
   },
   {
