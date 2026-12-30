@@ -7,6 +7,10 @@
     { "x": 750, "y": 450, "width": 400, "height": 20, "color": "#ff00ff" },
     { "x": 1150, "y": 400, "width": 300, "height": 20, "color": "#00f3ff" },
 
+    { "x": 1190, "y": 230, "width": 22, "height": 150, "color": "#00ff88", "isWall": true },
+    { "x": 1350, "y": 230, "width": 22, "height": 150, "color": "#00ff88", "isWall": true },
+    { "x": 1270, "y": 150, "width": 180, "height": 18, "color": "#00ff88" },
+
     { "x": 1600, "y": 400, "width": 150, "height": 20, "color": "#ffff00", "moveX": 0, "moveY": 150, "speed": 2 },
     { "x": 1900, "y": 250, "width": 300, "height": 20, "color": "#00f3ff" },
     { "x": 2400, "y": 250, "width": 150, "height": 20, "color": "#ff00ff", "moveX": 200, "moveY": 0, "speed": 1.5 },
@@ -18,6 +22,10 @@
     { "x": 4400, "y": 150, "width": 300, "height": 20, "color": "#00f3ff" },
     { "x": 4900, "y": 150, "width": 150, "height": 20, "color": "#ff00ff", "moveX": 0, "moveY": 250, "speed": 1.2 },
     { "x": 5400, "y": 450, "width": 800, "height": 20, "color": "#00f3ff" },
+
+    { "x": 5535, "y": 280, "width": 22, "height": 150, "color": "#00f3ff", "isWall": true },
+    { "x": 5705, "y": 280, "width": 22, "height": 150, "color": "#00f3ff", "isWall": true },
+    { "x": 5620, "y": 195, "width": 180, "height": 18, "color": "#ff2e88" },
 
     { "x": 6000, "y": 400, "width": 150, "height": 20, "color": "#ffff00", "moveX": 150, "moveY": 100, "speed": 1 },
     { "x": 6350, "y": 300, "width": 150, "height": 20, "color": "#ffff00", "moveX": 0, "moveY": -150, "speed": 1.5 },
@@ -35,6 +43,23 @@
     { "x": 9600, "y": 450, "width": 600, "height": 20, "color": "#00f3ff" },
 
     { "x": 10300, "y": 400, "width": 400, "height": 40, "color": "#08ff10", "isGoal": true }
+  ],
+  "switches": [
+    { "x": 3500, "y": 440, "targetId": "s1_bridge", "label": "BRIDGE" }
+  ],
+  "barriers": [
+    { "x": 3920, "y": 360, "width": 220, "height": 18, "switchId": "s1_bridge", "mode": "bridge" }
+  ],
+  "speedPads": [
+    { "x": 780, "y": 440, "width": 96, "height": 12, "dir": 1, "boostSpeed": 660 },
+    { "x": 9520, "y": 440, "width": 100, "height": 12, "dir": 1, "boostSpeed": 680 }
+  ],
+  "signs": [
+    { "x": 330, "y": 325, "text": "SHIFT: DASH-STRIKE", "color": "#00f3ff", "arrow": "RIGHT" },
+    { "x": 1270, "y": 332, "text": "WALL-JUMP", "color": "#00ff88", "arrow": "UP" },
+    { "x": 1950, "y": 148, "text": "S IN AIR: SLAM", "color": "#ff2e88", "arrow": "DOWN" },
+    { "x": 3520, "y": 355, "text": "HACK BRIDGE", "color": "#facc15", "arrow": "RIGHT" },
+    { "x": 9960, "y": 330, "text": "EXIT AHEAD", "color": "#08ff10", "arrow": "RIGHT" }
   ],
   "enemies": [
     { "x": 750, "y": 420, "patrolWidth": 300, "speed": 100 },
@@ -66,10 +91,12 @@
   "powerups": [
     { "x": 300, "y": 380, "type": "doubleJump" },
     { "x": 900, "y": 280, "type": "gun" },
+    { "x": 1270, "y": 105, "type": "overclock" },
     { "x": 2000, "y": 200, "type": "invincibility" },
     { "x": 3600, "y": 400, "type": "doubleJump" },
     { "x": 4400, "y": 100, "type": "gun" },
     { "x": 5400, "y": 400, "type": "invincibility" },
+    { "x": 5620, "y": 150, "type": "magnet" },
     { "x": 7400, "y": 250, "type": "doubleJump" },
     { "x": 8300, "y": 150, "type": "gun" }
   ],
@@ -87,6 +114,9 @@
     { "x": 465, "y": 365 },
     { "x": 520, "y": 350 },
     { "x": 575, "y": 365 },
+    { "x": 1220, "y": 115 },
+    { "x": 1320, "y": 115 },
+    { "x": 1270, "y": 215 },
     { "x": 1350, "y": 325 },
     { "x": 1440, "y": 290 },
     { "x": 1600, "y": 230 },
@@ -104,6 +134,8 @@
     { "x": 4720, "y": 140 },
     { "x": 5250, "y": 370 },
     { "x": 5520, "y": 340 },
+    { "x": 5570, "y": 155 },
+    { "x": 5670, "y": 155 },
     { "x": 5760, "y": 370 },
     { "x": 6200, "y": 240 },
     { "x": 6520, "y": 150 },

@@ -1,3 +1,131 @@
+// =========================================================================
+// Unified Input Layer: Keyboard + Safe Gamepad API + Virtual Touch Controls
+// =========================================================================
+const NeonControls = {
+    touch: {
+        left: false, right: false, jump: false, dash: false,
+        slam: false, shoot: false, item: false
+    },
+    prevTouch: {
+        left: false, right: false, jump: false, dash: false,
+        slam: false, shoot: false, item: false
+    },
+    gpState: {
+        left: false, right: false, jump: false, dash: false,
+        slam: false, shoot: false, item: false, pause: false, confirm: false
+    },
+    prevGpState: {
+        left: false, right: false, jump: false, dash: false,
+        slam: false, shoot: false, item: false, pause: false, confirm: false
+    },
+    _touchWired: false,
+
+    WireTouchUI() {
+        if (this._touchWired) return;
+        this._touchWired = true;
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) ||
+            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        const wrapper = document.getElementById('game-wrapper');
+        if (isTouchDevice && wrapper) {
+            wrapper.classList.add('touch-enabled');
+        }
+        const btns = document.querySelectorAll('[data-touch-btn]');
+        btns.forEach((btn) => {
+            const key = btn.getAttribute('data-touch-btn');
+            if (!key || !(key in this.touch)) return;
+            const setDown = (e) => {
+                e.preventDefault();
+                this.touch[key] = true;
+                btn.classList.add('pressed');
+            };
+            const setUp = (e) => {
+                e.preventDefault();
+                this.touch[key] = false;
+                btn.classList.remove('pressed');
+            };
+            btn.addEventListener('pointerdown', setDown);
+            btn.addEventListener('pointerup', setUp);
+            btn.addEventListener('pointercancel', setUp);
+            btn.addEventListener('pointerleave', setUp);
+        });
+    },
+
+    Poll() {
+        Object.assign(this.prevGpState, this.gpState);
+        const next = {
+            left: false, right: false, jump: false, dash: false,
+            slam: false, shoot: false, item: false, pause: false, confirm: false
+        };
+        const pads = (navigator.getGamepads ? navigator.getGamepads() : null) || [];
+        for (let i = 0; i < pads.length; i++) {
+            const gp = pads[i];
+            if (!gp || !gp.connected) continue;
+            const ax0 = gp.axes && gp.axes.length > 0 ? gp.axes[0] : 0;
+            const ax1 = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
+            const b = (idx) => Boolean(gp.buttons && gp.buttons[idx] && gp.buttons[idx].pressed);
+            if (ax0 < -0.28 || b(14)) next.left = true;
+            if (ax0 > 0.28 || b(15)) next.right = true;
+            if (b(0)) { next.jump = true; next.confirm = true; }
+            if (b(2) || b(5) || b(7)) next.dash = true;
+            if (b(3) || b(13) || ax1 > 0.65) next.slam = true;
+            if (b(1)) next.shoot = true;
+            if (b(4)) next.item = true;
+            if (b(9)) { next.pause = true; next.confirm = true; }
+        }
+        this.gpState = next;
+    },
+
+    PostFrame() {
+        Object.assign(this.prevTouch, this.touch);
+    },
+
+    GetMoveDir() {
+        let dir = 0;
+        if (Input.IsKeyPressed(KEY_A) || Input.IsKeyPressed(KEY_LEFT) || this.touch.left || this.gpState.left) dir -= 1;
+        if (Input.IsKeyPressed(KEY_D) || Input.IsKeyPressed(KEY_RIGHT) || this.touch.right || this.gpState.right) dir += 1;
+        return dir;
+    },
+
+    IsJumpDown() {
+        return Input.IsKeyDown(KEY_SPACE) || Input.IsKeyDown(KEY_W) || Input.IsKeyDown(KEY_UP) ||
+            (this.touch.jump && !this.prevTouch.jump) || (this.gpState.jump && !this.prevGpState.jump);
+    },
+
+    IsJumpUp() {
+        return Input.IsKeyUp(KEY_SPACE) || Input.IsKeyUp(KEY_W) || Input.IsKeyUp(KEY_UP) ||
+            (!this.touch.jump && this.prevTouch.jump) || (!this.gpState.jump && this.prevGpState.jump);
+    },
+
+    IsDashDown() {
+        return Input.IsKeyDown(KEY_LSHIFT) || Input.IsKeyDown(KEY_K_CODE) ||
+            (this.touch.dash && !this.prevTouch.dash) || (this.gpState.dash && !this.prevGpState.dash);
+    },
+
+    IsSlamDown() {
+        return Input.IsKeyDown(KEY_S) || Input.IsKeyDown(KEY_DOWN) ||
+            (this.touch.slam && !this.prevTouch.slam) || (this.gpState.slam && !this.prevGpState.slam);
+    },
+
+    IsShootDown() {
+        return Input.IsKeyDown(KEY_F) ||
+            (this.touch.shoot && !this.prevTouch.shoot) || (this.gpState.shoot && !this.prevGpState.shoot);
+    },
+
+    IsItemDown() {
+        return Input.IsKeyDown(KEY_E) ||
+            (this.touch.item && !this.prevTouch.item) || (this.gpState.item && !this.prevGpState.item);
+    },
+
+    IsPauseDown() {
+        return Input.IsKeyDown(KEY_ESCAPE) || (this.gpState.pause && !this.prevGpState.pause);
+    },
+
+    IsConfirmDown() {
+        return Input.IsKeyDown(KEY_ENTER) || Input.IsKeyDown(KEY_SPACE) ||
+            (this.gpState.confirm && !this.prevGpState.confirm);
+    }
+};
+
 function CheckOverlap(a, b) {
     let ax = a.position.x - a.width / 2;
     let ay = a.position.y - a.height / 2;
@@ -16,6 +144,19 @@ class NeonCamera extends FollowCamera {
     constructor(position, target, minX, maxX, minY, maxY, smoothingSpeed = 6.5) {
         super(position, target, minX, maxX, minY, maxY, smoothingSpeed, Vector2.Zero());
         this.lookAheadX = 70;
+        this.isLocked = false;
+        this.lockX = 0;
+        this.lockY = 0;
+    }
+
+    SetLock(lockX, lockY) {
+        this.isLocked = true;
+        this.lockX = lockX;
+        this.lockY = lockY;
+    }
+
+    Unlock() {
+        this.isLocked = false;
     }
 
     Start() {
@@ -27,16 +168,21 @@ class NeonCamera extends FollowCamera {
     }
 
     Update(deltaTime) {
-        const desiredLook = this.target.facingRight ? 75 : -75;
-        this.lookAheadX += (desiredLook - this.lookAheadX) * Math.min(1, 5.2 * deltaTime);
+        if (this.isLocked) {
+            this.targetPosition.x = this.lockX;
+            this.targetPosition.y = this.lockY;
+        } else {
+            const desiredLook = this.target.facingRight ? 75 : -75;
+            this.lookAheadX += (desiredLook - this.lookAheadX) * Math.min(1, 5.2 * deltaTime);
 
-        this.targetPosition.x = this.target.position.x - canvas.width / 2 + this.lookAheadX;
-        this.targetPosition.y = this.target.position.y - canvas.height / 2 - 24;
+            this.targetPosition.x = this.target.position.x - canvas.width / 2 + this.lookAheadX;
+            this.targetPosition.y = this.target.position.y - canvas.height / 2 - 24;
 
-        if (this.targetPosition.x < this.minX) this.targetPosition.x = this.minX;
-        if (this.targetPosition.x > this.maxX) this.targetPosition.x = this.maxX;
-        if (this.targetPosition.y < this.minY) this.targetPosition.y = this.minY;
-        if (this.targetPosition.y > this.maxY) this.targetPosition.y = this.maxY;
+            if (this.targetPosition.x < this.minX) this.targetPosition.x = this.minX;
+            if (this.targetPosition.x > this.maxX) this.targetPosition.x = this.maxX;
+            if (this.targetPosition.y < this.minY) this.targetPosition.y = this.minY;
+            if (this.targetPosition.y > this.maxY) this.targetPosition.y = this.maxY;
+        }
 
         this.shakingValue.Set(0, 0);
         if (this.shakingTime > 0) {
@@ -58,11 +204,13 @@ class NeonCamera extends FollowCamera {
 }
 
 class NeonPlatform extends RectangleGO {
-    constructor(x, y, w, h, colorStr, isGoal, moveX = 0, moveY = 0, speed = 0, isCrumble = false) {
+    constructor(x, y, w, h, colorStr, isGoal, moveX = 0, moveY = 0, speed = 0, isCrumble = false, isWall = false, goalLocked = false) {
         super(new Vector2(x, y), w, h, colorStr);
         this.neonColor = colorStr || "#00f3ff";
         this.isGoal = Boolean(isGoal);
+        this.goalLocked = Boolean(goalLocked);
         this.isCrumble = Boolean(isCrumble);
+        this.isWall = Boolean(isWall);
 
         this.startX = x;
         this.startY = y;
@@ -73,8 +221,7 @@ class NeonPlatform extends RectangleGO {
         this.dx = 0;
         this.dy = 0;
 
-        // Crumble hazard state machine
-        this.crumbleState = 'solid'; // 'solid' | 'shaking' | 'fallen'
+        this.crumbleState = 'solid';
         this.crumbleTimer = 0;
         this.reformFlash = 0;
     }
@@ -140,7 +287,7 @@ class NeonPlatform extends RectangleGO {
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         const shakeX = this.crumbleState === 'shaking' ? (Math.random() - 0.5) * 6 : 0;
         const shakeY = this.crumbleState === 'shaking' ? (Math.random() - 0.5) * 3 : 0;
         const left = this.position.x - this.width / 2 + shakeX;
@@ -148,7 +295,6 @@ class NeonPlatform extends RectangleGO {
 
         ctx.save();
 
-        // Fallen crumble wireframe ghost
         if (this.crumbleState === 'fallen') {
             ctx.strokeStyle = this.neonColor;
             ctx.globalAlpha = 0.25;
@@ -156,6 +302,38 @@ class NeonPlatform extends RectangleGO {
             ctx.setLineDash([5, 7]);
             ctx.strokeRect(left + 0.5, top + 0.5, this.width - 1, this.height - 1);
             ctx.setLineDash([]);
+            ctx.restore();
+            return;
+        }
+
+        // Solid climbable vertical wall styling
+        if (this.isWall) {
+            ctx.fillStyle = "#0b1022";
+            ctx.fillRect(left, top, this.width, this.height);
+
+            // Diagonal structural braces inside wall
+            ctx.fillStyle = "rgba(0, 243, 255, 0.08)";
+            for (let sy = top + 12; sy < top + this.height - 10; sy += 22) {
+                ctx.fillRect(left + 4, sy, Math.max(4, this.width - 8), 8);
+            }
+
+            // Neon grip rails on left & right edges so players recognize wall-jumps immediately
+            ctx.fillStyle = this.neonColor;
+            ctx.shadowColor = this.neonColor;
+            ctx.shadowBlur = 10;
+            ctx.fillRect(left, top, 3.5, this.height);
+            ctx.fillRect(left + this.width - 3.5, top, 3.5, this.height);
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+            for (let gy = top + 16; gy < top + this.height - 12; gy += 28) {
+                ctx.fillRect(left + 1, gy, 2, 10);
+                ctx.fillRect(left + this.width - 3, gy, 2, 10);
+            }
+
+            ctx.strokeStyle = this.neonColor;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(left + 0.5, top + 0.5, this.width - 1, this.height - 1);
             ctx.restore();
             return;
         }
@@ -186,34 +364,36 @@ class NeonPlatform extends RectangleGO {
             ctx.globalAlpha = 1;
         }
 
-        // Animated exit portal beam on Goal platform
+        // Animated exit portal beam on Goal platform (locked crimson vs unlocked neon green)
         if (this.isGoal) {
+            const portalColor = this.goalLocked ? "#ff2a55" : "#08ff10";
             const pulse = 0.2 + Math.sin(performance.now() * 0.006) * 0.08;
             const beamGrad = ctx.createLinearGradient(0, top - 280, 0, top);
-            beamGrad.addColorStop(0, "rgba(8, 255, 16, 0)");
-            beamGrad.addColorStop(1, `rgba(8, 255, 16, ${pulse + 0.16})`);
+            beamGrad.addColorStop(0, this.goalLocked ? "rgba(255, 42, 85, 0)" : "rgba(8, 255, 16, 0)");
+            beamGrad.addColorStop(1, this.goalLocked ? `rgba(255, 42, 85, ${pulse * 0.7})` : `rgba(8, 255, 16, ${pulse + 0.18})`);
             ctx.fillStyle = beamGrad;
-            ctx.fillRect(left + 40, top - 280, this.width - 80, 280);
+            ctx.fillRect(left + 24, top - 280, Math.max(20, this.width - 48), 280);
 
-            ctx.fillStyle = "#08ff10";
-            ctx.shadowColor = "#08ff10";
+            ctx.fillStyle = portalColor;
+            ctx.shadowColor = portalColor;
             ctx.shadowBlur = 14;
-            ctx.fillRect(left + 38, top - 90, 6, 90);
-            ctx.fillRect(left + this.width - 44, top - 90, 6, 90);
+            ctx.fillRect(left + 22, top - 90, 6, 90);
+            ctx.fillRect(left + this.width - 28, top - 90, 6, 90);
 
-            ctx.font = "11px 'Press Start 2P', monospace";
+            ctx.font = "9px 'Press Start 2P', monospace";
             ctx.textAlign = "center";
             ctx.fillStyle = "#ffffff";
-            ctx.fillText("ESCAPE EXIT", this.position.x, top - 108 + Math.sin(performance.now() * 0.005) * 4);
+            const exitLabel = this.goalLocked ? "LOCKED" : "ESCAPE EXIT";
+            ctx.fillText(exitLabel, this.position.x, top - 108 + Math.sin(performance.now() * 0.005) * 4);
             ctx.shadowBlur = 0;
         }
 
-        // Cyber-hull dark body
-        const edgeColor = this.crumbleState === 'shaking' ? "#ff2a55" : (this.reformFlash > 0 ? "#ffffff" : this.neonColor);
+        const edgeColor = this.goalLocked
+            ? "#ff2a55"
+            : (this.crumbleState === 'shaking' ? "#ff2a55" : (this.reformFlash > 0 ? "#ffffff" : this.neonColor));
         ctx.fillStyle = this.isCrumble ? "#16111c" : "#0b0d18";
         ctx.fillRect(left, top, this.width, this.height);
 
-        // Inner hull segments (crumble platforms get amber hazard stripes)
         if (this.isCrumble) {
             ctx.fillStyle = this.crumbleState === 'shaking' ? "rgba(255, 42, 85, 0.35)" : "rgba(255, 170, 0, 0.24)";
             for (let sx = left + 8; sx < left + this.width - 10; sx += 24) {
@@ -226,19 +406,16 @@ class NeonPlatform extends RectangleGO {
             }
         }
 
-        // Neon top energy edge
         ctx.fillStyle = edgeColor;
         ctx.shadowColor = edgeColor;
         ctx.shadowBlur = 12;
         ctx.fillRect(left, top, this.width, 4);
         ctx.shadowBlur = 0;
 
-        // Crisp border
         ctx.strokeStyle = edgeColor;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(left + 0.5, top + 0.5, this.width - 1, this.height - 1);
 
-        // Top white hairline
         ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
         ctx.fillRect(left + 2, top + 1, this.width - 4, 1.5);
 
@@ -269,7 +446,8 @@ class NeonEnemy extends RectangleGO {
     }
 
     Update(deltaTime) {
-        this.position.x += this.speed * this.direction * deltaTime;
+        const dt = deltaTime * GetEnemyScale();
+        this.position.x += this.speed * this.direction * dt;
 
         if (this.position.x > this.startX + this.patrolWidth / 2) {
             this.position.x = this.startX + this.patrolWidth / 2;
@@ -280,19 +458,17 @@ class NeonEnemy extends RectangleGO {
         }
 
         if (this.img) {
-            this.frameTimer += deltaTime;
+            this.frameTimer += dt;
             if (this.frameTimer >= this.animSpeed) {
                 this.frameTimer = 0;
                 this.currentFrame++;
-                if (this.currentFrame >= this.frames) {
-                    this.currentFrame = 0;
-                }
+                if (this.currentFrame >= this.frames) this.currentFrame = 0;
             }
         }
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
 
         ctx.save();
         ctx.fillStyle = "rgba(255, 42, 85, 0.25)";
@@ -303,7 +479,6 @@ class NeonEnemy extends RectangleGO {
 
         if (this.img && this.img.complete && this.img.naturalWidth !== 0) {
             ctx.imageSmoothingEnabled = false;
-
             let frameWidth = this.img.width / this.cols;
             let frameHeight = this.img.height / this.rows;
             let col = this.currentFrame % this.cols;
@@ -336,23 +511,25 @@ class EnemyProjectile extends RectangleGO {
         this.vy = vy;
         this.life = 2.6;
         this.expired = false;
+        this.phased = false;
     }
 
     Update(deltaTime) {
-        this.position.x += this.vx * deltaTime;
-        this.position.y += this.vy * deltaTime;
-        this.life -= deltaTime;
+        const dt = deltaTime * GetEnemyScale();
+        this.position.x += this.vx * dt;
+        this.position.y += this.vy * dt;
+        this.life -= dt;
         if (this.life <= 0) this.expired = true;
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         ctx.save();
-        ctx.shadowColor = "#ff2a55";
+        ctx.shadowColor = this.phased ? "#00f3ff" : "#ff2a55";
         ctx.shadowBlur = 12;
         ctx.beginPath();
         ctx.arc(this.position.x, this.position.y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = "#ff2a55";
+        ctx.fillStyle = this.phased ? "#00f3ff" : "#ff2a55";
         ctx.fill();
         ctx.beginPath();
         ctx.arc(this.position.x, this.position.y, 3, 0, Math.PI * 2);
@@ -384,17 +561,18 @@ class HoverDrone extends RectangleGO {
     }
 
     Update(deltaTime) {
-        this.hoverPhase += deltaTime * 3.5;
+        const dt = deltaTime * GetEnemyScale();
+        this.hoverPhase += dt * 3.5;
         this.position.y = this.baseY + Math.sin(this.hoverPhase) * 14;
 
-        this.frameTimer += deltaTime;
+        this.frameTimer += dt;
         if (this.frameTimer >= 0.09) {
             this.frameTimer = 0;
             this.currentFrame = (this.currentFrame + 1) % 4;
         }
 
         if (this.aimTimer > 0) {
-            this.aimTimer -= deltaTime;
+            this.aimTimer -= dt;
             if (this.aimTimer <= 0 && typeof game !== 'undefined' && game && game.player && !game.player.hidden) {
                 const dx = this.targetX - this.position.x;
                 const dy = this.targetY - this.position.y;
@@ -407,8 +585,7 @@ class HoverDrone extends RectangleGO {
             return;
         }
 
-        // Patrol smoothly horizontally
-        this.position.x += this.speed * this.direction * deltaTime;
+        this.position.x += this.speed * this.direction * dt;
         if (this.position.x > this.startX + this.patrolWidth / 2) {
             this.position.x = this.startX + this.patrolWidth / 2;
             this.direction = -1;
@@ -417,9 +594,8 @@ class HoverDrone extends RectangleGO {
             this.direction = 1;
         }
 
-        // Acquire player and start 0.5s telegraph aim
         if (this.cooldownTimer > 0) {
-            this.cooldownTimer -= deltaTime;
+            this.cooldownTimer -= dt;
         } else if (typeof game !== 'undefined' && game && game.player && !game.player.hidden) {
             const dx = game.player.position.x - this.position.x;
             const dy = game.player.position.y - this.position.y;
@@ -432,9 +608,8 @@ class HoverDrone extends RectangleGO {
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
 
-        // Telegraph laser sightline before firing
         if (this.aimTimer > 0) {
             ctx.save();
             ctx.strokeStyle = this.aimTimer < 0.18 ? "#ff2a55" : "#facc15";
@@ -471,7 +646,6 @@ class LaserTurret extends RectangleGO {
         this.beamLength = beamLength;
         this.img = img;
 
-        // Rhythmic state machine: idle (1.6s) -> warn (0.55s) -> firing (0.85s)
         this.cycleDuration = 3.0;
         this.timer = cycleOffset % this.cycleDuration;
         this.prevState = 'idle';
@@ -486,16 +660,13 @@ class LaserTurret extends RectangleGO {
     }
 
     Update(deltaTime) {
-        this.timer = (this.timer + deltaTime) % this.cycleDuration;
+        const dt = deltaTime * GetEnemyScale();
+        this.timer = (this.timer + dt) % this.cycleDuration;
         this.prevState = this.state;
 
-        if (this.timer < 1.6) {
-            this.state = 'idle';
-        } else if (this.timer < 2.15) {
-            this.state = 'warn';
-        } else {
-            this.state = 'firing';
-        }
+        if (this.timer < 1.6) this.state = 'idle';
+        else if (this.timer < 2.15) this.state = 'warn';
+        else this.state = 'firing';
 
         if (this.prevState !== 'firing' && this.state === 'firing') {
             if (typeof game !== 'undefined' && game && game.player && Math.abs(game.player.position.x - this.position.x) < 620) {
@@ -505,11 +676,10 @@ class LaserTurret extends RectangleGO {
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         const beam = this.GetBeamRect();
         const beamMidY = beam.y + beam.h / 2;
 
-        // Warning sightline
         if (this.state === 'warn') {
             ctx.save();
             ctx.strokeStyle = Math.floor(this.timer * 20) % 2 === 0 ? "#ff2a55" : "#fef08a";
@@ -522,9 +692,7 @@ class LaserTurret extends RectangleGO {
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.restore();
-        }
-        // Active deadly laser beam
-        else if (this.state === 'firing') {
+        } else if (this.state === 'firing') {
             ctx.save();
             ctx.shadowColor = "#ff2a55";
             ctx.shadowBlur = 16;
@@ -564,14 +732,15 @@ class CyberCharger extends RectangleGO {
         this.currentFrame = 0;
         this.frameTimer = 0;
 
-        this.state = 'patrol'; // 'patrol' | 'windup' | 'charge' | 'recover'
+        this.state = 'patrol';
         this.stateTimer = 0;
     }
 
     Update(deltaTime) {
+        const dt = deltaTime * GetEnemyScale();
         const animStep = this.state === 'charge' ? 0.05 : 0.12;
         if (this.state !== 'windup') {
-            this.frameTimer += deltaTime;
+            this.frameTimer += dt;
             if (this.frameTimer >= animStep) {
                 this.frameTimer = 0;
                 this.currentFrame = (this.currentFrame + 1) % 4;
@@ -582,7 +751,7 @@ class CyberCharger extends RectangleGO {
         const maxX = this.startX + this.patrolWidth / 2;
 
         if (this.state === 'patrol') {
-            this.position.x += this.baseSpeed * this.direction * deltaTime;
+            this.position.x += this.baseSpeed * this.direction * dt;
             if (this.position.x >= maxX) {
                 this.position.x = maxX;
                 this.direction = -1;
@@ -602,7 +771,7 @@ class CyberCharger extends RectangleGO {
                 }
             }
         } else if (this.state === 'windup') {
-            this.stateTimer -= deltaTime;
+            this.stateTimer -= dt;
             if (this.stateTimer <= 0) {
                 this.state = 'charge';
                 this.stateTimer = 0.72;
@@ -611,8 +780,8 @@ class CyberCharger extends RectangleGO {
                 }
             }
         } else if (this.state === 'charge') {
-            this.stateTimer -= deltaTime;
-            this.position.x += this.baseSpeed * 2.6 * this.direction * deltaTime;
+            this.stateTimer -= dt;
+            this.position.x += this.baseSpeed * 2.6 * this.direction * dt;
             if (this.position.x >= maxX) {
                 this.position.x = maxX;
                 this.state = 'recover';
@@ -626,17 +795,14 @@ class CyberCharger extends RectangleGO {
                 this.stateTimer = 0.65;
             }
         } else if (this.state === 'recover') {
-            this.stateTimer -= deltaTime;
-            if (this.stateTimer <= 0) {
-                this.state = 'patrol';
-            }
+            this.stateTimer -= dt;
+            if (this.stateTimer <= 0) this.state = 'patrol';
         }
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
 
-        // Alert icon during windup telegraph
         if (this.state === 'windup') {
             ctx.save();
             ctx.font = "12px 'Press Start 2P', monospace";
@@ -686,7 +852,7 @@ class Bullet extends RectangleGO {
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         const dir = Math.cos(this.rotation) >= 0 ? 1 : -1;
 
         ctx.save();
@@ -714,13 +880,21 @@ class Bullet extends RectangleGO {
 
 class PowerUp extends RectangleGO {
     constructor(x, y, type, img) {
-        const colors = { doubleJump: "#00ff88", invincibility: "#ffff00", gun: "#00f3ff" };
+        const colors = {
+            doubleJump: "#00ff88",
+            invincibility: "#ffff00",
+            gun: "#00f3ff",
+            magnet: "#ff2e88",
+            overclock: "#c084fc"
+        };
         super(new Vector2(x, y), 32, 32, colors[type] || "#00f3ff");
         this.baseY = y;
         this.bobPhase = Math.random() * Math.PI * 2;
         this.type = type;
-        this.img = img;
+        this.img = img || null;
         this.neonColor = colors[type] || "#00f3ff";
+        this.spawnX = x;
+        this.spawnY = y;
     }
 
     Update(deltaTime) {
@@ -729,7 +903,7 @@ class PowerUp extends RectangleGO {
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         const pulse = 20 + Math.sin(this.bobPhase * 1.6) * 2.5;
 
         ctx.save();
@@ -750,7 +924,48 @@ class PowerUp extends RectangleGO {
             ctx.drawImage(this.img, this.position.x - drawSize / 2, this.position.y - drawSize / 2, drawSize, drawSize);
             ctx.restore();
         } else {
-            renderer.DrawFillBasicRectangle(this.position.x - this.width / 2, this.position.y - this.height / 2, this.width, this.height, this.neonColor);
+            // Crisp procedural fallback icon for Magnet / Overclock
+            ctx.save();
+            ctx.translate(this.position.x, this.position.y);
+            ctx.shadowColor = this.neonColor;
+            ctx.shadowBlur = 10;
+            if (this.type === 'magnet') {
+                ctx.fillStyle = "#ff2e88";
+                ctx.strokeStyle = "#00f3ff";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 2, 10, 0, Math.PI, false);
+                ctx.lineTo(-10, -9);
+                ctx.lineTo(-4, -9);
+                ctx.lineTo(-4, 2);
+                ctx.arc(0, 2, 4, Math.PI, 0, true);
+                ctx.lineTo(4, -9);
+                ctx.lineTo(10, -9);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (this.type === 'overclock') {
+                ctx.fillStyle = "#1a0b2e";
+                ctx.strokeStyle = "#c084fc";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = "#00f3ff";
+                ctx.beginPath();
+                ctx.moveTo(2, -9);
+                ctx.lineTo(-5, 1);
+                ctx.lineTo(0, 1);
+                ctx.lineTo(-2, 9);
+                ctx.lineTo(5, -1);
+                ctx.lineTo(0, -1);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                renderer.DrawFillBasicRectangle(-12, -12, 24, 24, this.neonColor);
+            }
+            ctx.restore();
         }
     }
 }
@@ -770,7 +985,7 @@ class CheckpointBeacon extends RectangleGO {
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         const color = this.activated ? "#08ff10" : "#00f3ff";
         const poleX = this.position.x;
 
@@ -826,7 +1041,7 @@ class BouncePad extends RectangleGO {
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         const left = this.position.x - this.width / 2;
         const squash = this.compressTimer > 0 ? 4 : 0;
         const top = this.position.y - this.height / 2 + squash;
@@ -863,15 +1078,18 @@ class DataShard extends RectangleGO {
         super(new Vector2(x, y), 18, 18, "#00f3ff");
         this.baseY = y;
         this.phase = x * 0.02;
+        this.magnetized = false;
     }
 
     Update(deltaTime) {
         this.phase += deltaTime * 3.8;
-        this.position.y = this.baseY + Math.sin(this.phase) * 4.5;
+        if (!this.magnetized) {
+            this.position.y = this.baseY + Math.sin(this.phase) * 4.5;
+        }
     }
 
     Draw(renderer) {
-        const ctx = renderer.ctx || document.getElementById('myCanvas').getContext('2d');
+        const ctx = GetGameCtx(renderer);
         const spinWidth = Math.max(3, Math.abs(Math.cos(this.phase * 0.9)) * 8.5);
 
         ctx.save();
@@ -917,6 +1135,8 @@ const SECTOR_THEMES_OVERDRIVE = [
     { label: "OVERDRIVE", tint: "rgba(255, 42, 85, 0.12)", ember: "#facc15" }
 ];
 
+const STATE_NAMES = ['idle', 'run', 'jump', 'run_jump'];
+
 class NeonEscape extends Game {
     constructor(renderer) {
         super(renderer);
@@ -931,19 +1151,45 @@ class NeonEscape extends Game {
         this.shardsCollected = 0;
         this.totalShards = 0;
         this.deaths = 0;
+        this.hitsTaken = 0;
         this.currentSector = 0;
         this.goalX = 10300;
         this.activeCheckpoint = { x: 200, y: 370 };
         this.checkpointPercents = [];
+        this.boss = null;
+        this.bossConfig = null;
+        this.lastSlotsFullText = 0;
 
+        // VFX & Feedback
         this.hitStopTimer = 0;
         this.deathTimer = 0;
         this.comboCount = 0;
         this.comboTimer = 0;
         this.shardStreak = 0;
         this.shardStreakTimer = 0;
+        this.glitchTimer = 0;
+        this.screenFlashColor = "#ffffff";
+        this.screenFlashAlpha = 0;
         this.particles = [];
         this.floatingTexts = [];
+        this.shockwaves = [];
+
+        // Speedrun Ghost & Splits
+        this.ghostEnabled = true;
+        this.currentGhostSamples = [];
+        this.pbGhostSamples = [];
+        this.ghostSampleTimer = 0;
+        this.currentSplits = [];
+        this.pbSplits = [];
+        this.splitToastTimer = 0;
+
+        // Cached canvas/DOM references (populated in Start)
+        this.ctx = null;
+        this.dom = {};
+        this._lastScoreText = "";
+        this._lastTimeText = "";
+        this._lastPctText = "";
+
         this.ambientStars = Array.from({ length: 42 }, (_, idx) => ({
             x: (idx * 197) % 1600,
             y: (idx * 89) % 440,
@@ -993,6 +1239,7 @@ class NeonEscape extends Game {
         this.bgmSource = null;
         this.bgmGain = null;
         this.isBgmPlaying = false;
+        this.bgmBaseVolume = 0.4;
 
         try {
             this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1004,6 +1251,11 @@ class NeonEscape extends Game {
         } catch (err) {
             this.audioCtx = null;
         }
+        this.audioSynth = (typeof NeonAudioSynth !== 'undefined') ? new NeonAudioSynth(this) : null;
+    }
+
+    GetEnemyTimeScale() {
+        return (this.player && this.player.activePowerUps && this.player.activePowerUps.overclock) ? 0.42 : 1.0;
     }
 
     GetSectorThemes() {
@@ -1043,67 +1295,38 @@ class NeonEscape extends Game {
         }
     }
 
-    PlaySynth(type) {
-        if (this.muted || !this.audioCtx) return;
-        if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
-
-        const now = this.audioCtx.currentTime;
-        const playTone = (freqStart, freqEnd, dur, wave, vol, delay = 0) => {
-            const osc = this.audioCtx.createOscillator();
-            const gain = this.audioCtx.createGain();
-            osc.type = wave;
-            osc.frequency.setValueAtTime(freqStart, now + delay);
-            osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + delay + dur);
-            gain.gain.setValueAtTime(vol, now + delay);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-            osc.connect(gain);
-            gain.connect(this.audioCtx.destination);
-            osc.start(now + delay);
-            osc.stop(now + delay + dur);
-        };
-
-        if (type === 'shard') {
-            const pitchBoost = Math.min(8, this.shardStreak) * 45;
-            playTone(620 + pitchBoost, 960 + pitchBoost, 0.09, 'triangle', 0.16);
-        } else if (type === 'bounce') {
-            playTone(190, 680, 0.18, 'sawtooth', 0.14);
-        } else if (type === 'dash') {
-            playTone(540, 180, 0.11, 'sawtooth', 0.13);
-        } else if (type === 'droneFire') {
-            playTone(680, 210, 0.13, 'square', 0.08);
-        } else if (type === 'turretZap') {
-            playTone(880, 160, 0.22, 'sawtooth', 0.09);
-        } else if (type === 'chargerAlert') {
-            playTone(420, 660, 0.09, 'square', 0.09, 0);
-            playTone(660, 880, 0.1, 'square', 0.09, 0.09);
-        } else if (type === 'crumble') {
-            playTone(160, 58, 0.22, 'sawtooth', 0.14);
-        } else if (type === 'checkpoint') {
-            playTone(440, 440, 0.14, 'triangle', 0.18, 0);
-            playTone(659, 659, 0.18, 'triangle', 0.18, 0.09);
-            playTone(880, 880, 0.28, 'triangle', 0.18, 0.18);
-        } else if (type === 'winFanfare') {
-            playTone(523, 523, 0.14, 'triangle', 0.18, 0);
-            playTone(659, 659, 0.14, 'triangle', 0.18, 0.12);
-            playTone(784, 784, 0.14, 'triangle', 0.18, 0.24);
-            playTone(1046, 1046, 0.36, 'triangle', 0.2, 0.36);
-        } else if (type === 'death') {
-            playTone(320, 75, 0.34, 'sawtooth', 0.18);
+    PlaySynth(type, extra = {}) {
+        if (this.audioSynth) {
+            this.audioSynth.Play(type, extra);
         }
     }
 
     ToggleMute() {
         this.muted = !this.muted;
-        const btn = document.getElementById('mute-btn');
+        const btn = this.dom.muteBtn || document.getElementById('mute-btn');
         if (btn) {
             btn.innerText = this.muted ? "MUTED" : "SFX ON";
             btn.classList.toggle('muted', this.muted);
         }
-        if (this.bgmGain) {
-            const slider = document.getElementById('volume-slider');
-            const vol = slider ? parseFloat(slider.value) : 0.4;
-            this.bgmGain.gain.value = this.muted ? 0 : vol;
+        this.SyncBgmGain();
+        if (this.audioSynth) this.audioSynth.SyncMute();
+    }
+
+    ToggleGhost() {
+        this.ghostEnabled = !this.ghostEnabled;
+        const btn = this.dom.ghostBtn || document.getElementById('ghost-btn');
+        if (btn) {
+            btn.innerText = this.ghostEnabled ? "GHOST: ON" : "GHOST: OFF";
+            btn.classList.toggle('off', !this.ghostEnabled);
         }
+    }
+
+    SyncBgmGain() {
+        if (!this.bgmGain) return;
+        const slider = document.getElementById('volume-slider');
+        this.bgmBaseVolume = slider ? parseFloat(slider.value) : 0.4;
+        const duck = (this.boss && this.boss.active) ? 0.22 : 1.0;
+        this.bgmGain.gain.value = this.muted ? 0 : (this.bgmBaseVolume * duck);
     }
 
     PlayBGM() {
@@ -1116,14 +1339,14 @@ class NeonEscape extends Game {
 
         this.bgmGain = this.audioCtx.createGain();
         let slider = document.getElementById('volume-slider');
-        const targetVol = slider ? parseFloat(slider.value) : 0.4;
-        this.bgmGain.gain.value = this.muted ? 0 : targetVol;
+        this.bgmBaseVolume = slider ? parseFloat(slider.value) : 0.4;
+        this.bgmGain.gain.value = this.muted ? 0 : this.bgmBaseVolume;
 
         if (slider) {
             slider.oninput = (e) => {
-                if (this.bgmGain && !this.muted) {
-                    this.bgmGain.gain.value = parseFloat(e.target.value);
-                }
+                this.bgmBaseVolume = parseFloat(e.target.value);
+                this.SyncBgmGain();
+                if (this.audioSynth) this.audioSynth.SetVolume(this.bgmBaseVolume);
             };
         }
 
@@ -1131,6 +1354,16 @@ class NeonEscape extends Game {
         this.bgmGain.connect(this.audioCtx.destination);
         this.bgmSource.start(0);
         this.isBgmPlaying = true;
+
+        if (this.audioSynth) {
+            this.audioSynth.SetVolume(this.bgmBaseVolume);
+            this.audioSynth.SetPaused(false);
+            if (this.currentStage === 2) {
+                this.audioSynth.StartDynamicLayer('overdrive');
+            } else {
+                this.audioSynth.StopDynamicLayer();
+            }
+        }
     }
 
     StopBGM() {
@@ -1139,6 +1372,7 @@ class NeonEscape extends Game {
             try { this.bgmSource.disconnect(); } catch (e) {}
             this.isBgmPlaying = false;
         }
+        if (this.audioSynth) this.audioSynth.StopDynamicLayer();
     }
 
     SpawnBurst(x, y, color, count = 10, opts = {}) {
@@ -1162,8 +1396,8 @@ class NeonEscape extends Game {
                 maxLife: lifeBase
             });
         }
-        if (this.particles.length > 200) {
-            this.particles.splice(0, this.particles.length - 200);
+        if (this.particles.length > 240) {
+            this.particles.splice(0, this.particles.length - 240);
         }
     }
 
@@ -1183,32 +1417,151 @@ class NeonEscape extends Game {
         }
     }
 
+    SpawnShockwave(x, y, maxRadius = 90, color = "#00f3ff", duration = 0.34) {
+        if (typeof ShockwaveRing !== 'undefined') {
+            this.shockwaves.push(new ShockwaveRing(x, y, maxRadius, color, duration));
+            if (this.shockwaves.length > 12) this.shockwaves.shift();
+        }
+    }
+
     SpawnFloatingText(x, y, text, color = "#ffff00") {
         this.floatingTexts.push({
             x: x,
             y: y,
             text: text,
             color: color,
-            life: 0.78,
-            maxLife: 0.78
+            life: 0.85,
+            maxLife: 0.85
         });
-        if (this.floatingTexts.length > 24) {
-            this.floatingTexts.shift();
-        }
+        if (this.floatingTexts.length > 24) this.floatingTexts.shift();
     }
 
     SpawnEnemyProjectile(x, y, vx, vy) {
         this.gameObjects.push(new EnemyProjectile(x, y, vx, vy));
     }
 
+    SpawnBullet(pos, rotation) {
+        this.gameObjects.push(new Bullet(pos, rotation));
+    }
+
     OnPlayerShoot(x, y, facingRight) {
         this.SpawnBurst(x, y, "#00f3ff", 6, { speed: 150, size: 3, gravity: 0, life: 0.18 });
-        if (this.camera && this.camera.Shake) {
-            this.camera.Shake(0.08, 45, 2.2);
+        if (this.camera && this.camera.Shake) this.camera.Shake(0.08, 45, 2.2);
+        if (this.player) this.player.velocity.x += facingRight ? -45 : 45;
+    }
+
+    ActivateSwitch(targetId, x, y) {
+        let count = 0;
+        let isBridge = false;
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            const obj = this.gameObjects[i];
+            if (typeof LaserBarrier !== 'undefined' && obj instanceof LaserBarrier && obj.switchId === targetId) {
+                obj.Unlock();
+                if (obj.mode === "bridge") isBridge = true;
+                count++;
+            }
         }
-        if (this.player) {
-            this.player.velocity.x += facingRight ? -45 : 45;
+        if (count > 0) {
+            this.SpawnFloatingText(x, y - 34, isBridge ? "BRIDGE ONLINE!" : "BARRIER DOWN!", "#08ff10");
+            this.screenFlashColor = "#08ff10";
+            this.screenFlashAlpha = 0.14;
+            if (this.camera && this.camera.Shake) this.camera.Shake(0.16, 44, 4);
         }
+    }
+
+    OnPlayerSlamLand(x, y) {
+        this.PlaySynth('slamImpact');
+        this.SpawnShockwave(x, y - 4, 96, "#ff2e88", 0.34);
+        this.SpawnBurst(x, y, "#ff2e88", 18, { speed: 240, size: 4 });
+        this.SpawnDust(x, y, 10, "#e0f8ff");
+        if (this.camera && this.camera.Shake) this.camera.Shake(0.18, 50, 6.5);
+
+        // Shockwave kills nearby enemies, damages boss, and triggers switches
+        for (let i = this.gameObjects.length - 1; i >= 0; i--) {
+            const obj = this.gameObjects[i];
+            const isKillable = (obj instanceof NeonEnemy || obj instanceof HoverDrone || obj instanceof LaserTurret || obj instanceof CyberCharger);
+            if (isKillable) {
+                if (Math.abs(obj.position.x - x) < 96 && Math.abs(obj.position.y - y) < 58) {
+                    const ex = obj.position.x;
+                    const ey = obj.position.y;
+                    const pts = (obj.killScore || 100) + 50;
+                    this.gameObjects.splice(i, 1);
+                    this.RegisterEnemyKill(ex, ey, pts, "SLAM!");
+                }
+            } else if (typeof HackSwitch !== 'undefined' && obj instanceof HackSwitch && !obj.activated) {
+                if (Math.hypot(obj.position.x - x, obj.position.y - y) < 88) {
+                    obj.Trigger();
+                }
+            }
+        }
+        if (this.boss && this.boss.active && !this.boss.defeated) {
+            if (Math.hypot(this.boss.position.x - x, this.boss.position.y - y) < 115) {
+                this.boss.TakeDamage(3, "SLAM");
+            }
+        }
+    }
+
+    OnBossDefeated() {
+        this.AddScore(1500);
+        this.PlaySynth('bossDefeat');
+        this.SpawnFloatingText(this.boss.position.x, this.boss.position.y - 30, "CORE DESTROYED +1500", "#08ff10");
+        this.screenFlashColor = "#08ff10";
+        this.screenFlashAlpha = 0.35;
+        this.glitchTimer = 0.35;
+        if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
+
+        // Unlock Stage 2 Escape Exit portal!
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            const obj = this.gameObjects[i];
+            if (obj instanceof NeonPlatform && obj.isGoal) {
+                obj.goalLocked = false;
+                this.SpawnBurst(obj.position.x, obj.position.y - 40, "#08ff10", 28, { speed: 280, size: 5 });
+            }
+        }
+
+        this.SyncBgmGain();
+        if (this.audioSynth && this.currentStage === 2) {
+            this.audioSynth.StartDynamicLayer('overdrive');
+        }
+    }
+
+    UpdateShieldHUD() {
+        const container = this.dom.shieldPips || document.getElementById('shield-pips');
+        if (!container || !this.player) return;
+        const pips = container.querySelectorAll('.shield-pip');
+        pips.forEach((pip, idx) => {
+            pip.classList.toggle('filled', idx < this.player.shield);
+        });
+    }
+
+    UpdateBossHUD() {
+        const hud = this.dom.bossHud || document.getElementById('boss-hud');
+        if (!hud || !this.boss) return;
+        if (!this.boss.active || this.boss.defeated) {
+            hud.style.display = 'none';
+            return;
+        }
+        hud.style.display = 'flex';
+        const pct = Math.max(0, Math.min(100, (this.boss.hp / this.boss.maxHp) * 100));
+        if (this.dom.bossFill) {
+            this.dom.bossFill.style.width = `${pct.toFixed(1)}%`;
+            this.dom.bossFill.classList.toggle('phase2', this.boss.phase2);
+        }
+        if (this.dom.bossNameEl) this.dom.bossNameEl.innerText = this.boss.name;
+        if (this.dom.bossPhaseEl) {
+            this.dom.bossPhaseEl.innerText = this.boss.phase2 ? "OVERDRIVE" : "PHASE 1";
+            this.dom.bossPhaseEl.classList.toggle('phase2', this.boss.phase2);
+        }
+    }
+
+    ShowSplitDelta(deltaSec) {
+        const el = this.dom.splitEl || document.getElementById('split-delta');
+        if (!el) return;
+        const sign = deltaSec <= 0 ? "-" : "+";
+        el.innerText = `${sign}${Math.abs(deltaSec).toFixed(1)}s`;
+        el.className = deltaSec <= 0 ? "ahead" : "behind";
+        el.style.display = 'inline-block';
+        this.splitToastTimer = 2.4;
     }
 
     SelectStage(stageNum) {
@@ -1254,32 +1607,57 @@ class NeonEscape extends Game {
 
     UpdateProgressHUD() {
         if (!this.player) return;
-        const pct = Math.max(0, Math.min(100, ((this.player.position.x - 200) / (this.goalX - 200)) * 100));
-        const fill = document.getElementById('progress-fill');
-        const label = document.getElementById('progress-pct');
-        if (fill) fill.style.width = `${pct.toFixed(1)}%`;
-        if (label) label.innerText = `${Math.round(pct)}%`;
+        const pct = Math.max(0, Math.min(100, ((this.player.position.x - 200) / Math.max(1, this.goalX - 200)) * 100));
+        if (this.dom.progressFill) this.dom.progressFill.style.width = `${pct.toFixed(1)}%`;
+        const pctText = `${Math.round(pct)}%`;
+        if (this.dom.progressPct && pctText !== this._lastPctText) {
+            this._lastPctText = pctText;
+            this.dom.progressPct.innerText = pctText;
+        }
 
         const themes = this.GetSectorThemes();
         const theme = themes[this.currentSector] || themes[0];
-        const sectorEl = document.getElementById('sector-label');
-        if (sectorEl) {
-            sectorEl.innerText = theme.label;
-            sectorEl.style.color = theme.ember;
+        if (this.dom.sectorEl) {
+            this.dom.sectorEl.innerText = theme.label;
+            this.dom.sectorEl.style.color = theme.ember;
         }
 
-        const dashFill = document.getElementById('dash-fill');
-        if (dashFill) {
+        if (this.dom.dashFill) {
             const ready = this.player.dashReadyPct;
-            dashFill.style.width = `${Math.round(ready * 100)}%`;
-            dashFill.style.background = ready >= 1 ? "#00f3ff" : "#ff2e88";
+            this.dom.dashFill.style.width = `${Math.round(ready * 100)}%`;
+            this.dom.dashFill.style.background = ready >= 1 ? "#00f3ff" : "#ff2e88";
         }
     }
 
     Start() {
         super.Start();
-        const invUI = document.getElementById('inventory-ui');
-        if (invUI) invUI.style.display = 'none';
+        const canvasEl = document.getElementById('myCanvas');
+        this.ctx = canvasEl ? canvasEl.getContext('2d') : null;
+        this.dom = {
+            mainMenu: document.getElementById('main-menu'),
+            winMenu: document.getElementById('win-menu'),
+            pauseMenu: document.getElementById('pause-menu'),
+            gameUI: document.getElementById('game-ui'),
+            invUI: document.getElementById('inventory-ui'),
+            timeEl: document.getElementById('time-val'),
+            scoreEl: document.getElementById('score-val'),
+            progressFill: document.getElementById('progress-fill'),
+            progressPct: document.getElementById('progress-pct'),
+            sectorEl: document.getElementById('sector-label'),
+            dashFill: document.getElementById('dash-fill'),
+            comboEl: document.getElementById('combo-badge'),
+            muteBtn: document.getElementById('mute-btn'),
+            ghostBtn: document.getElementById('ghost-btn'),
+            shieldPips: document.getElementById('shield-pips'),
+            splitEl: document.getElementById('split-delta'),
+            bossHud: document.getElementById('boss-hud'),
+            bossFill: document.getElementById('boss-hp-fill'),
+            bossNameEl: document.getElementById('boss-name'),
+            bossPhaseEl: document.getElementById('boss-phase')
+        };
+
+        if (this.dom.invUI) this.dom.invUI.style.display = 'none';
+        if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
 
         const b1 = document.getElementById('stage-btn-1');
         if (b1) b1.onclick = () => this.SelectStage(1);
@@ -1288,6 +1666,9 @@ class NeonEscape extends Game {
 
         const startBtn = document.getElementById('start-btn');
         if (startBtn) startBtn.onclick = () => this.StartGame(this.currentStage);
+
+        const ghostBtn = this.dom.ghostBtn;
+        if (ghostBtn) ghostBtn.onclick = () => this.ToggleGhost();
 
         const restartBtn = document.getElementById('restart-btn');
         if (restartBtn) restartBtn.onclick = () => this.StartGame(this.currentStage);
@@ -1307,24 +1688,32 @@ class NeonEscape extends Game {
         const quitBtn = document.getElementById('quit-btn');
         if (quitBtn) quitBtn.onclick = () => this.QuitGame();
 
-        const muteBtn = document.getElementById('mute-btn');
-        if (muteBtn) muteBtn.onclick = () => this.ToggleMute();
+        if (this.dom.muteBtn) this.dom.muteBtn.onclick = () => this.ToggleMute();
 
+        NeonControls.WireTouchUI();
         this.SelectStage(1);
         this.UpdateStageRecordsUI();
+    }
+
+    CreatePowerUpObject(p) {
+        let loadedImg = null;
+        if (p.type === 'doubleJump') loadedImg = this.graphicAssets.itemDoubleJump.img;
+        if (p.type === 'gun') loadedImg = this.graphicAssets.itemGun.img;
+        if (p.type === 'invincibility') loadedImg = this.graphicAssets.itemInvincibility.img;
+        return new PowerUp(p.x, p.y, p.type, loadedImg);
     }
 
     async StartGame(stageNum = this.currentStage) {
         this.currentStage = stageNum === 2 ? 2 : 1;
         this.SelectStage(this.currentStage);
 
-        document.getElementById('main-menu').style.display = 'none';
-        document.getElementById('win-menu').style.display = 'none';
-        document.getElementById('pause-menu').style.display = 'none';
-        document.getElementById('game-ui').style.display = 'grid';
-
-        const invUI = document.getElementById('inventory-ui');
-        if (invUI) invUI.style.display = 'flex';
+        if (this.dom.mainMenu) this.dom.mainMenu.style.display = 'none';
+        if (this.dom.winMenu) this.dom.winMenu.style.display = 'none';
+        if (this.dom.pauseMenu) this.dom.pauseMenu.style.display = 'none';
+        if (this.dom.gameUI) this.dom.gameUI.style.display = 'grid';
+        if (this.dom.invUI) this.dom.invUI.style.display = 'flex';
+        if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
+        if (this.dom.splitEl) this.dom.splitEl.style.display = 'none';
 
         this.score = 0;
         this.timeElapsed = 0;
@@ -1332,6 +1721,7 @@ class NeonEscape extends Game {
         this.shardsCollected = 0;
         this.totalShards = 0;
         this.deaths = 0;
+        this.hitsTaken = 0;
         this.currentSector = 0;
         this.isPaused = false;
         this.hitStopTimer = 0;
@@ -1340,15 +1730,35 @@ class NeonEscape extends Game {
         this.comboTimer = 0;
         this.shardStreak = 0;
         this.shardStreakTimer = 0;
+        this.glitchTimer = 0;
+        this.screenFlashAlpha = 0;
+        this.splitToastTimer = 0;
+        this.boss = null;
+        this.bossConfig = null;
         this.activeCheckpoint = { x: 200, y: 370 };
         this.particles = [];
         this.floatingTexts = [];
+        this.shockwaves = [];
         this.checkpointPercents = [];
+        this.currentGhostSamples = [];
+        this.ghostSampleTimer = 0;
+        this.currentSplits = [];
+        this._lastScoreText = "0";
+        this._lastTimeText = "0.0";
+        this._lastPctText = "0%";
 
-        document.getElementById('score-val').innerText = "0";
-        document.getElementById('time-val').innerText = "0.0";
-        const comboEl = document.getElementById('combo-badge');
-        if (comboEl) comboEl.style.display = 'none';
+        try {
+            const gRaw = localStorage.getItem(`neon_escape_s${this.currentStage}_ghost`);
+            this.pbGhostSamples = gRaw ? JSON.parse(gRaw) : [];
+        } catch (e) { this.pbGhostSamples = []; }
+        try {
+            const sRaw = localStorage.getItem(`neon_escape_s${this.currentStage}_splits`);
+            this.pbSplits = sRaw ? JSON.parse(sRaw) : [];
+        } catch (e) { this.pbSplits = []; }
+
+        if (this.dom.scoreEl) this.dom.scoreEl.innerText = "0";
+        if (this.dom.timeEl) this.dom.timeEl.innerText = "0.0";
+        if (this.dom.comboEl) this.dom.comboEl.style.display = 'none';
 
         this.gameObjects = [];
 
@@ -1360,19 +1770,48 @@ class NeonEscape extends Game {
             this.stageTheme = data.theme || (this.currentStage === 2 ? "overdrive" : "skyline");
             this.stageTitle = data.title || STAGE_NAMES[this.currentStage];
 
+            // Background decorative signs first (behind player)
+            if (data.signs) {
+                data.signs.forEach(s => {
+                    this.gameObjects.push(new NeonSign(s.x, s.y, s.text, s.color, s.arrow));
+                });
+            }
+
+            if (data.gravityZones) {
+                data.gravityZones.forEach(g => {
+                    this.gameObjects.push(new GravityZone(g.x, g.y, g.width, g.height, g.gravityScale));
+                });
+            }
+
             if (data.platforms) {
                 data.platforms.forEach(p => {
                     if (p.isGoal) this.goalX = p.x;
-                    this.gameObjects.push(new NeonPlatform(p.x, p.y, p.width, p.height, p.color, p.isGoal, p.moveX, p.moveY, p.speed, p.isCrumble));
+                    this.gameObjects.push(new NeonPlatform(
+                        p.x, p.y, p.width, p.height, p.color,
+                        p.isGoal, p.moveX, p.moveY, p.speed,
+                        p.isCrumble, p.isWall, p.goalLocked
+                    ));
+                });
+            }
+
+            if (data.barriers) {
+                data.barriers.forEach(b => {
+                    this.gameObjects.push(new LaserBarrier(b.x, b.y, b.width, b.height, b.switchId, b.mode || "barrier"));
+                });
+            }
+
+            if (data.switches) {
+                data.switches.forEach(sw => {
+                    this.gameObjects.push(new HackSwitch(sw.x, sw.y, sw.targetId, sw.label));
                 });
             }
 
             if (data.checkpoints) {
                 data.checkpoints.forEach((cp, idx) => {
-                    const beacon = new CheckpointBeacon(cp.x, cp.y, cp.sector || idx + 1, cp.label);
+                    const beacon = new CheckpointBeacon(cp.x, cp.y, cp.sector !== undefined ? cp.sector : idx + 1, cp.label);
                     beacon.tickIndex = idx;
                     this.gameObjects.push(beacon);
-                    const pct = Math.max(0, Math.min(100, ((cp.x - 200) / (this.goalX - 200)) * 100));
+                    const pct = Math.max(0, Math.min(100, ((cp.x - 200) / Math.max(1, this.goalX - 200)) * 100));
                     this.checkpointPercents.push({ x: cp.x, pct });
                 });
             }
@@ -1381,6 +1820,18 @@ class NeonEscape extends Game {
             if (data.bouncePads) {
                 data.bouncePads.forEach(b => {
                     this.gameObjects.push(new BouncePad(b.x, b.y, b.width, b.height, b.power));
+                });
+            }
+
+            if (data.speedPads) {
+                data.speedPads.forEach(sp => {
+                    this.gameObjects.push(new SpeedPad(sp.x, sp.y, sp.width, sp.height, sp.dir, sp.boostSpeed));
+                });
+            }
+
+            if (data.sawblades) {
+                data.sawblades.forEach(sb => {
+                    this.gameObjects.push(new Sawblade(sb.x, sb.y, sb.radius, sb.moveX, sb.moveY, sb.speed, sb.phase));
                 });
             }
 
@@ -1417,12 +1868,14 @@ class NeonEscape extends Game {
 
             if (data.powerups) {
                 data.powerups.forEach(p => {
-                    let loadedImg = null;
-                    if (p.type === 'doubleJump') loadedImg = this.graphicAssets.itemDoubleJump.img;
-                    if (p.type === 'gun') loadedImg = this.graphicAssets.itemGun.img;
-                    if (p.type === 'invincibility') loadedImg = this.graphicAssets.itemInvincibility.img;
-                    this.gameObjects.push(new PowerUp(p.x, p.y, p.type, loadedImg));
+                    this.gameObjects.push(this.CreatePowerUpObject(p));
                 });
+            }
+
+            if (data.boss) {
+                this.bossConfig = data.boss;
+                this.boss = new CoreBoss(data.boss);
+                this.gameObjects.push(this.boss);
             }
 
             this.player = new Player(
@@ -1434,11 +1887,13 @@ class NeonEscape extends Game {
             );
             this.gameObjects.push(this.player);
 
-            this.camera = new NeonCamera(new Vector2(400, 300), this.player, -60, this.goalX - 200, -180, 120, 6.5);
+            const maxCamX = this.bossConfig ? this.bossConfig.arenaMinX : (this.goalX - 200);
+            this.camera = new NeonCamera(new Vector2(400, 300), this.player, -60, maxCamX, -180, 120, 6.5);
             this.camera.Start();
 
             this.gameStarted = true;
             this.player.ClearInventory();
+            this.UpdateShieldHUD();
             this.UpdateProgressHUD();
 
             this.StopBGM();
@@ -1448,28 +1903,64 @@ class NeonEscape extends Game {
         }
     }
 
-    TriggerPlayerDeath() {
+    DamagePlayer(sourceX) {
+        if (!this.player || this.deathTimer > 0) return;
+        if (this.player.spawnInvulnTimer > 0 || this.player.activePowerUps.invincibility) return;
+
+        this.hitsTaken++;
+        this.player.shield = Math.max(0, this.player.shield - 1);
+        this.UpdateShieldHUD();
+
+        if (this.player.shield <= 0) {
+            this.TriggerPlayerDeath();
+            return;
+        }
+
+        // Non-lethal shield hit feedback + knockback + i-frames
+        const dir = (this.player.position.x >= sourceX) ? 1 : -1;
+        this.player.CancelSlam();
+        this.player.dashTimer = 0;
+        this.player.velocity.Set(dir * 240, -290);
+        this.player.knockbackTimer = 0.2;
+        this.player.spawnInvulnTimer = 1.15;
+        this.player.hitFlashTimer = 0.25;
+        this.hitStopTimer = 0.055;
+        this.glitchTimer = 0.22;
+        this.screenFlashColor = "#ff2a55";
+        this.screenFlashAlpha = 0.28;
+
+        this.PlaySynth('shieldHit');
+        this.SpawnShockwave(this.player.position.x, this.player.position.y, 70, "#ff2a55", 0.3);
+        this.SpawnBurst(this.player.position.x, this.player.position.y, "#00f3ff", 14, { speed: 220, size: 4 });
+        this.SpawnFloatingText(this.player.position.x, this.player.position.y - 30, "SHIELD HIT!", "#ff6b93");
+        if (this.camera && this.camera.Shake) this.camera.Shake(0.22, 48, 7);
+    }
+
+    TriggerPlayerDeath(fromPit = false) {
         if (this.deathTimer > 0 || !this.player) return;
         this.deaths++;
         this.deathTimer = 0.45;
         this.comboCount = 0;
         this.comboTimer = 0;
-        const comboEl = document.getElementById('combo-badge');
-        if (comboEl) comboEl.style.display = 'none';
+        if (this.dom.comboEl) this.dom.comboEl.style.display = 'none';
+
+        const burstX = this.player.position.x;
+        const burstY = (fromPit && this.camera) ? (this.camera.position.y + 590) : this.player.position.y;
 
         this.player.hidden = true;
+        this.player.CancelSlam();
         this.player.velocity.Set(0, 0);
-        this.SpawnBurst(this.player.position.x, this.player.position.y, "#ff00ff", 24, { speed: 290, size: 5 });
-        this.SpawnBurst(this.player.position.x, this.player.position.y, "#00f3ff", 14, { speed: 240, size: 4 });
+        this.glitchTimer = 0.28;
+        this.screenFlashColor = "#ff00ff";
+        this.screenFlashAlpha = 0.32;
+        this.SpawnBurst(burstX, burstY, "#ff00ff", 24, { speed: 290, size: 5 });
+        this.SpawnBurst(burstX, burstY, "#00f3ff", 14, { speed: 240, size: 4 });
         this.PlaySynth('death');
-        if (this.camera && this.camera.Shake) {
-            this.camera.Shake(0.32, 48, 8);
-        }
+        if (this.camera && this.camera.Shake) this.camera.Shake(0.32, 48, 8);
     }
 
     RespawnAtCheckpoint() {
         if (!this.player) return;
-        // Restore any fallen crumbling platforms cleanly so respawn is never soft-locked
         for (let i = 0; i < this.gameObjects.length; i++) {
             const obj = this.gameObjects[i];
             if (obj instanceof NeonPlatform && obj.isCrumble) obj.ResetCrumble();
@@ -1478,87 +1969,105 @@ class NeonEscape extends Game {
                 i--;
             }
         }
+
+        // Reset Stage 2 Boss cleanly if player died before defeating it
+        if (this.boss && !this.boss.defeated) {
+            this.boss.Reset();
+            if (this.camera) this.camera.Unlock();
+            if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
+            this.SyncBgmGain();
+            if (this.audioSynth && this.currentStage === 2) {
+                this.audioSynth.StartDynamicLayer('overdrive');
+            }
+        }
+
         this.player.position.Set(this.activeCheckpoint.x, this.activeCheckpoint.y);
         this.player.velocity.Set(0, 0);
         this.player.isGrounded = false;
         this.player.wasGrounded = false;
         this.player.hasDoubleJumped = false;
         this.player.dashTimer = 0;
+        this.player.CancelSlam();
         this.player.ResetDash();
+        this.player.shield = this.player.maxShield;
         this.player.hidden = false;
         this.player.spawnInvulnTimer = 1.2;
         this.player.afterimages = [];
+        this.UpdateShieldHUD();
         this.SpawnBurst(this.player.position.x, this.player.position.y, "#00f3ff", 16, { speed: 180 });
     }
 
     TogglePause() {
         this.isPaused = !this.isPaused;
-        if (this.isPaused) {
-            document.getElementById('pause-menu').style.display = 'flex';
-            if (this.bgmSource) this.bgmSource.playbackRate.value = 0.5;
-        } else {
-            document.getElementById('pause-menu').style.display = 'none';
-            if (this.bgmSource) this.bgmSource.playbackRate.value = 1.0;
-        }
+        if (this.dom.pauseMenu) this.dom.pauseMenu.style.display = this.isPaused ? 'flex' : 'none';
+        if (this.bgmSource) this.bgmSource.playbackRate.value = this.isPaused ? 0.5 : 1.0;
+        if (this.audioSynth) this.audioSynth.SetPaused(this.isPaused);
     }
 
     ResumeGame() {
         this.isPaused = false;
-        document.getElementById('pause-menu').style.display = 'none';
+        if (this.dom.pauseMenu) this.dom.pauseMenu.style.display = 'none';
         if (this.bgmSource) this.bgmSource.playbackRate.value = 1.0;
+        if (this.audioSynth) this.audioSynth.SetPaused(false);
     }
 
     QuitGame() {
         this.gameStarted = false;
         this.isPaused = false;
-        document.getElementById('pause-menu').style.display = 'none';
-        document.getElementById('win-menu').style.display = 'none';
-        document.getElementById('game-ui').style.display = 'none';
-        const invUI = document.getElementById('inventory-ui');
-        if (invUI) invUI.style.display = 'none';
-        document.getElementById('main-menu').style.display = 'flex';
+        if (this.dom.pauseMenu) this.dom.pauseMenu.style.display = 'none';
+        if (this.dom.winMenu) this.dom.winMenu.style.display = 'none';
+        if (this.dom.gameUI) this.dom.gameUI.style.display = 'none';
+        if (this.dom.invUI) this.dom.invUI.style.display = 'none';
+        if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
+        if (this.dom.mainMenu) this.dom.mainMenu.style.display = 'flex';
         this.UpdateStageRecordsUI();
         this.StopBGM();
     }
 
     AddScore(points) {
         this.score += points;
-        document.getElementById('score-val').innerText = this.score;
+        const s = String(this.score);
+        if (this.dom.scoreEl && s !== this._lastScoreText) {
+            this._lastScoreText = s;
+            this.dom.scoreEl.innerText = s;
+        }
     }
 
-    RegisterEnemyKill(enemyX, enemyY, basePoints = 100) {
+    RegisterEnemyKill(enemyX, enemyY, basePoints = 100, tag = "") {
         this.enemiesKilled++;
         this.comboCount = this.comboTimer > 0 ? this.comboCount + 1 : 1;
         this.comboTimer = 3.5;
 
         const pts = basePoints * this.comboCount;
         this.AddScore(pts);
-        this.PlaySound('stomp');
+        if (tag === "DASH!") {
+            this.PlaySynth('dashStrike', { combo: this.comboCount });
+        } else {
+            const comboRate = 1.0 + Math.min(0.42, (this.comboCount - 1) * 0.08);
+            this.PlaySound('stomp', comboRate);
+        }
         this.hitStopTimer = 0.04;
 
         this.SpawnBurst(enemyX, enemyY, "#ff2a55", 16, { speed: 250, size: 4.5 });
         this.SpawnBurst(enemyX, enemyY, "#ffff00", 8, { speed: 180, size: 3 });
 
-        const label = this.comboCount > 1 ? `+${pts} (${this.comboCount}x!)` : `+${pts}`;
+        const prefix = tag ? `${tag} ` : "";
+        const label = this.comboCount > 1 ? `${prefix}+${pts} (${this.comboCount}x!)` : `${prefix}+${pts}`;
         this.SpawnFloatingText(enemyX, enemyY - 18, label, this.comboCount > 1 ? "#ffff00" : "#ff66cc");
 
-        const comboEl = document.getElementById('combo-badge');
-        if (comboEl) {
+        if (this.dom.comboEl) {
             if (this.comboCount > 1) {
-                comboEl.innerText = `${this.comboCount}x`;
-                comboEl.style.display = 'inline-block';
+                this.dom.comboEl.innerText = `${this.comboCount}x`;
+                this.dom.comboEl.style.display = 'inline-block';
             } else {
-                comboEl.style.display = 'none';
+                this.dom.comboEl.style.display = 'none';
             }
         }
-
-        if (this.camera && this.camera.Shake) {
-            this.camera.Shake(0.14, 48, 4.5);
-        }
+        if (this.camera && this.camera.Shake) this.camera.Shake(0.14, 48, 4.5);
     }
 
-    ComputeRank(finalScore, deaths) {
-        const effective = finalScore - deaths * 300;
+    ComputeRank(finalScore, deaths, hitsTaken) {
+        const effective = finalScore - deaths * 300 - hitsTaken * 80;
         if (effective >= 5200 && deaths <= 1) return "S";
         if (effective >= 3800) return "A";
         if (effective >= 2400) return "B";
@@ -1567,20 +2076,24 @@ class NeonEscape extends Game {
 
     WinGame() {
         this.gameStarted = false;
-        document.getElementById('game-ui').style.display = 'none';
-        const invUI = document.getElementById('inventory-ui');
-        if (invUI) invUI.style.display = 'none';
+        if (this.dom.gameUI) this.dom.gameUI.style.display = 'none';
+        if (this.dom.invUI) this.dom.invUI.style.display = 'none';
+        if (this.dom.bossHud) this.dom.bossHud.style.display = 'none';
 
         let timeBonus = Math.max(0, Math.floor(5000 - (this.timeElapsed * 48)));
         this.AddScore(timeBonus);
 
-        const rank = this.ComputeRank(this.score, this.deaths);
+        const rank = this.ComputeRank(this.score, this.deaths, this.hitsTaken);
         const rankEl = document.getElementById('rank-badge');
         if (rankEl) {
             rankEl.innerText = rank;
             rankEl.className = `rank-${rank.toLowerCase()}`;
         }
 
+        const winTitleEl = document.getElementById('win-title-text');
+        if (winTitleEl) {
+            winTitleEl.innerText = this.currentStage === 2 ? "CAMPAIGN CLEAR!" : "STAGE CLEAR!";
+        }
         const stageNameEl = document.getElementById('win-stage-name');
         if (stageNameEl) stageNameEl.innerText = this.stageTitle;
 
@@ -1592,7 +2105,8 @@ class NeonEscape extends Game {
             const key = `neon_escape_s${this.currentStage}_best`;
             const raw = localStorage.getItem(key);
             const prev = raw ? JSON.parse(raw) : null;
-            if (!prev || this.score > prev.score || this.timeElapsed < prev.time) {
+            const isFaster = !prev || this.timeElapsed < prev.time;
+            if (!prev || this.score > prev.score || isFaster) {
                 isNewRecord = true;
                 localStorage.setItem(key, JSON.stringify({
                     score: Math.max(this.score, prev ? prev.score : 0),
@@ -1600,30 +2114,41 @@ class NeonEscape extends Game {
                     rank: prev && prev.score > this.score ? prev.rank : rank
                 }));
             }
+            if (isFaster || !this.pbGhostSamples || this.pbGhostSamples.length === 0) {
+                localStorage.setItem(`neon_escape_s${this.currentStage}_ghost`, JSON.stringify(this.currentGhostSamples));
+                localStorage.setItem(`neon_escape_s${this.currentStage}_splits`, JSON.stringify(this.currentSplits));
+            }
         } catch (e) {}
 
         const recordBadge = document.getElementById('record-badge');
         if (recordBadge) recordBadge.style.display = isNewRecord ? 'inline-block' : 'none';
 
+        const bossLine = this.currentStage === 2 ? `&nbsp;·&nbsp; BOSS: <span style="color:#08ff10">DEFEATED</span>` : "";
         document.getElementById('final-stats').innerHTML = `
             TIME: <span style="color:#fff">${this.timeElapsed.toFixed(1)}s</span>
             &nbsp;·&nbsp; BONUS: <span style="color:#00f3ff">+${timeBonus}</span><br>
             SHARDS: <span style="color:#00f3ff">${this.shardsCollected}/${this.totalShards}</span>
             &nbsp;·&nbsp; KILLS: <span style="color:#ff00ff">${this.enemiesKilled}</span><br>
-            RESPAWNS: <span style="color:#ff6b93">${this.deaths}</span><br><br>
+            HITS: <span style="color:#ffaa00">${this.hitsTaken}</span>
+            &nbsp;·&nbsp; RESPAWNS: <span style="color:#ff6b93">${this.deaths}</span>${bossLine}<br><br>
             FINAL SCORE: <span style="color:#ffff00">${this.score}</span>
         `;
 
-        document.getElementById('win-menu').style.display = 'flex';
+        if (this.dom.winMenu) this.dom.winMenu.style.display = 'flex';
         this.StopBGM();
         this.PlaySynth('winFanfare');
     }
 
-    SpawnBullet(pos, rotation) {
-        this.gameObjects.push(new Bullet(pos, rotation));
-    }
-
     UpdateVFX(dt) {
+        if (this.glitchTimer > 0) this.glitchTimer = Math.max(0, this.glitchTimer - dt);
+        if (this.screenFlashAlpha > 0) this.screenFlashAlpha = Math.max(0, this.screenFlashAlpha - dt * 1.45);
+        if (this.splitToastTimer > 0) {
+            this.splitToastTimer -= dt;
+            if (this.splitToastTimer <= 0 && this.dom.splitEl) {
+                this.dom.splitEl.style.display = 'none';
+            }
+        }
+
         for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
             p.life -= dt;
@@ -1634,6 +2159,10 @@ class NeonEscape extends Game {
             p.vy += p.gravity * dt;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
+        }
+
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            if (!this.shockwaves[i].Update(dt)) this.shockwaves.splice(i, 1);
         }
 
         for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
@@ -1657,10 +2186,11 @@ class NeonEscape extends Game {
         }
 
         if (this.currentSector >= 1 || this.stageTheme === "overdrive") {
+            const rainScale = this.GetEnemyTimeScale();
             for (let i = 0; i < this.rainDrops.length; i++) {
                 const r = this.rainDrops[i];
-                r.y += r.speed * dt;
-                r.x -= r.speed * 0.2 * dt;
+                r.y += r.speed * dt * rainScale;
+                r.x -= r.speed * 0.2 * dt * rainScale;
                 if (r.y > 620) {
                     r.y = -24;
                     r.x = (r.x + 211) % 900;
@@ -1672,39 +2202,41 @@ class NeonEscape extends Game {
 
     Update(deltaTime) {
         const dt = Math.min(deltaTime, 0.05);
+        NeonControls.Poll();
 
-        if (Input.IsKeyDown(KEY_M)) {
-            this.ToggleMute();
-        }
+        if (Input.IsKeyDown(KEY_M)) this.ToggleMute();
 
         if (!this.gameStarted) {
-            const mainMenu = document.getElementById('main-menu');
-            const winMenu = document.getElementById('win-menu');
-            const onMenu = mainMenu && mainMenu.style.display !== 'none';
-            const onWin = winMenu && winMenu.style.display !== 'none';
-            if ((onMenu || onWin) && (Input.IsKeyDown(KEY_ENTER) || Input.IsKeyDown(KEY_SPACE))) {
+            const onMenu = this.dom.mainMenu && this.dom.mainMenu.style.display !== 'none';
+            const onWin = this.dom.winMenu && this.dom.winMenu.style.display !== 'none';
+            if ((onMenu || onWin) && NeonControls.IsConfirmDown()) {
                 if (onWin && this.currentStage === 1) this.StartGame(2);
                 else this.StartGame(this.currentStage);
+                NeonControls.PostFrame();
                 return;
             }
             this.UpdateVFX(dt);
+            NeonControls.PostFrame();
             return;
         }
 
-        if (Input.IsKeyDown(KEY_ESCAPE)) {
-            this.TogglePause();
-        }
+        if (NeonControls.IsPauseDown()) this.TogglePause();
         if (Input.IsKeyDown(KEY_R)) {
             this.StartGame(this.currentStage);
+            NeonControls.PostFrame();
             return;
         }
 
-        if (this.isPaused) return;
+        if (this.isPaused) {
+            NeonControls.PostFrame();
+            return;
+        }
 
         this.UpdateVFX(dt);
 
         if (this.hitStopTimer > 0) {
             this.hitStopTimer = Math.max(0, this.hitStopTimer - dt);
+            NeonControls.PostFrame();
             return;
         }
 
@@ -1712,6 +2244,7 @@ class NeonEscape extends Game {
             this.deathTimer -= dt;
             if (this.camera) this.camera.Update(dt);
             if (this.deathTimer <= 0) this.RespawnAtCheckpoint();
+            NeonControls.PostFrame();
             return;
         }
 
@@ -1719,8 +2252,7 @@ class NeonEscape extends Game {
             this.comboTimer -= dt;
             if (this.comboTimer <= 0) {
                 this.comboCount = 0;
-                const comboEl = document.getElementById('combo-badge');
-                if (comboEl) comboEl.style.display = 'none';
+                if (this.dom.comboEl) this.dom.comboEl.style.display = 'none';
             }
         }
         if (this.shardStreakTimer > 0) {
@@ -1732,44 +2264,193 @@ class NeonEscape extends Game {
         super.Update(dt);
 
         this.timeElapsed += dt;
-        document.getElementById('time-val').innerText = this.timeElapsed.toFixed(1);
+        const timeText = this.timeElapsed.toFixed(1);
+        if (this.dom.timeEl && timeText !== this._lastTimeText) {
+            this._lastTimeText = timeText;
+            this.dom.timeEl.innerText = timeText;
+        }
+
+        // Speedrun Ghost sampling every 0.07s (capped at 4000 entries)
+        this.ghostSampleTimer += dt;
+        if (this.ghostSampleTimer >= 0.07 && this.player && !this.player.hidden && this.currentGhostSamples.length < 4000) {
+            this.ghostSampleTimer = 0;
+            const sIdx = Math.max(0, STATE_NAMES.indexOf(this.player.currentState));
+            this.currentGhostSamples.push([
+                +(this.timeElapsed.toFixed(2)),
+                Math.round(this.player.position.x),
+                Math.round(this.player.position.y),
+                this.player.facingRight ? 1 : 0,
+                sIdx
+            ]);
+        }
 
         if (this.player.position.y > 760) {
-            this.TriggerPlayerDeath();
+            this.TriggerPlayerDeath(true);
+            NeonControls.PostFrame();
             return;
         }
 
+        // IMPORTANT: reset per-frame contact/zone flags AFTER super.Update(dt), BEFORE collision resolution
         this.player.isGrounded = false;
+        this.player.wallContactDir = 0;
+        this.player.inLowGravity = false;
+        this.player.gravityScale = 1.0;
 
+        // Stage 2 Boss Arena trigger & containment clamp
+        if (this.boss && this.bossConfig && !this.boss.defeated) {
+            if (!this.boss.active && this.player.position.x >= this.bossConfig.triggerX) {
+                this.boss.Activate();
+                this.camera.SetLock(this.bossConfig.arenaMinX, 50);
+                this.UpdateBossHUD();
+                this.SyncBgmGain();
+                if (this.audioSynth) this.audioSynth.StartDynamicLayer('boss');
+            }
+            if (this.boss.active) {
+                if (this.player.position.x < this.bossConfig.arenaMinX + 20) {
+                    this.player.position.x = this.bossConfig.arenaMinX + 20;
+                    if (this.player.velocity.x < 0) this.player.velocity.x = 0;
+                } else if (this.player.position.x > this.bossConfig.arenaMaxX - 20) {
+                    this.player.position.x = this.bossConfig.arenaMaxX - 20;
+                    if (this.player.velocity.x > 0) this.player.velocity.x = 0;
+                }
+
+                // Boss body & beam collision
+                if (this.boss.beamActive) {
+                    const b = this.boss.GetBeamRect();
+                    if (CheckOverlapRect(this.player, b.x, b.y, b.w, b.h) && !this.player.isPhaseInvuln) {
+                        this.DamagePlayer(this.boss.position.x);
+                    }
+                }
+                if (this.boss.state !== 'dying' && this.boss.state !== 'intro' && CheckOverlap(this.player, this.boss)) {
+                    const py = this.player.position.y - this.player.height / 2;
+                    const oy = this.boss.position.y - this.boss.height / 2;
+                    const prevBottom = py + this.player.height - (this.player.velocity.y * dt);
+                    if (this.player.isDashing) {
+                        this.boss.TakeDamage(2, "DASH");
+                        this.player.velocity.x = (this.player.position.x < this.boss.position.x ? -1 : 1) * 320;
+                        this.player.velocity.y = -320;
+                        this.player.dashTimer = 0;
+                        this.player.ResetDash();
+                    } else if (this.player.isSlamming) {
+                        this.boss.TakeDamage(3, "SLAM");
+                        this.player.CancelSlam();
+                        this.player.velocity.y = -580;
+                        this.player.hasDoubleJumped = false;
+                        this.player.ResetDash();
+                    } else if (this.player.velocity.y > 0 && prevBottom <= oy + 24) {
+                        this.boss.TakeDamage(2, "STOMP");
+                        this.player.velocity.y = -540;
+                        this.player.hasDoubleJumped = false;
+                        this.player.ResetDash();
+                    } else if (!this.player.isPhaseInvuln) {
+                        this.DamagePlayer(this.boss.position.x);
+                    }
+                }
+            }
+        }
+
+        // Main object collision loop
         for (let i = 0; i < this.gameObjects.length; i++) {
             let obj = this.gameObjects[i];
 
-            if (obj instanceof Bullet) {
+            if (typeof GravityZone !== 'undefined' && obj instanceof GravityZone) {
+                if (CheckOverlap(this.player, obj)) {
+                    this.player.inLowGravity = true;
+                    this.player.gravityScale = obj.gravityScale;
+                }
+            }
+            else if (typeof SpeedPad !== 'undefined' && obj instanceof SpeedPad) {
+                if (CheckOverlap(this.player, obj) && obj.cooldown <= 0) {
+                    this.player.velocity.x = obj.dir * obj.boostSpeed;
+                    this.player.speedBoostTimer = 0.45;
+                    this.player.trailBoostTimer = 0.42;
+                    this.player.ResetDash();
+                    this.player.TriggerSquash(1.28, 0.78);
+                    obj.Trigger();
+                    this.PlaySynth('speedPad');
+                    this.SpawnBurst(obj.position.x, obj.position.y, "#facc15", 12, { speed: 220, size: 3.5 });
+                    this.SpawnFloatingText(obj.position.x, obj.position.y - 22, "TURBO!", "#facc15");
+                }
+            }
+            else if (typeof Sawblade !== 'undefined' && obj instanceof Sawblade) {
+                if (CheckOverlap(this.player, obj) && !this.player.isPhaseInvuln) {
+                    this.DamagePlayer(obj.position.x);
+                }
+            }
+            else if (typeof HackSwitch !== 'undefined' && obj instanceof HackSwitch) {
+                if (!obj.activated && CheckOverlap(this.player, obj)) {
+                    obj.Trigger();
+                }
+            }
+            else if (typeof LaserBarrier !== 'undefined' && obj instanceof LaserBarrier) {
+                if (obj.activeBarrier) {
+                    const px = this.player.position.x - this.player.width / 2;
+                    const py = this.player.position.y - this.player.height / 2;
+                    const ox = obj.position.x - obj.width / 2;
+                    const oy = obj.position.y - obj.height / 2;
+                    if (px < ox + obj.width && px + this.player.width > ox && py < oy + obj.height && py + this.player.height > oy) {
+                        if (this.player.position.x < obj.position.x) {
+                            this.player.position.x = ox - this.player.width / 2;
+                            if (this.player.velocity.x > 0) this.player.velocity.x = 0;
+                        } else {
+                            this.player.position.x = ox + obj.width + this.player.width / 2;
+                            if (this.player.velocity.x < 0) this.player.velocity.x = 0;
+                        }
+                        if (!this.player.isPhaseInvuln) this.DamagePlayer(obj.position.x);
+                    }
+                } else if (obj.bridgeSolid) {
+                    let px = this.player.position.x - this.player.width / 2;
+                    let py = this.player.position.y - this.player.height / 2;
+                    let playerBottom = py + this.player.height;
+                    let ox = obj.position.x - obj.width / 2;
+                    let oy = obj.position.y - obj.height / 2;
+                    if (px < ox + obj.width && px + this.player.width > ox && py < oy + obj.height && playerBottom > oy) {
+                        let prevBottom = playerBottom - (this.player.velocity.y * dt);
+                        if (this.player.velocity.y >= 0 && prevBottom <= oy + 32) {
+                            this.player.position.y = oy - this.player.height / 2;
+                            this.player.velocity.y = 0;
+                            this.player.isGrounded = true;
+                        }
+                    }
+                }
+            }
+            else if (obj instanceof Bullet) {
                 if (obj.expired || Math.abs(obj.position.x - this.player.position.x) > 900) {
                     this.gameObjects.splice(i, 1);
                     i--;
                     continue;
                 }
                 let bulletHit = false;
-                for (let j = 0; j < this.gameObjects.length; j++) {
-                    let other = this.gameObjects[j];
-                    const isKillable = (other instanceof NeonEnemy || other instanceof HoverDrone || other instanceof LaserTurret || other instanceof CyberCharger);
-                    if (isKillable && CheckOverlap(obj, other)) {
-                        const ex = other.position.x;
-                        const ey = other.position.y;
-                        const pts = other.killScore || 100;
-                        this.gameObjects.splice(j, 1);
-                        if (j <= i) i--;
-                        bulletHit = true;
-                        this.RegisterEnemyKill(ex, ey, pts);
-                        break;
-                    }
-                    if (other instanceof EnemyProjectile && CheckOverlap(obj, other)) {
-                        this.SpawnBurst(other.position.x, other.position.y, "#ff2a55", 6, { speed: 120, size: 3 });
-                        this.gameObjects.splice(j, 1);
-                        if (j <= i) i--;
-                        bulletHit = true;
-                        break;
+                if (this.boss && this.boss.active && !this.boss.defeated && CheckOverlap(obj, this.boss)) {
+                    this.boss.TakeDamage(1);
+                    bulletHit = true;
+                }
+                if (!bulletHit) {
+                    for (let j = 0; j < this.gameObjects.length; j++) {
+                        let other = this.gameObjects[j];
+                        const isKillable = (other instanceof NeonEnemy || other instanceof HoverDrone || other instanceof LaserTurret || other instanceof CyberCharger);
+                        if (isKillable && CheckOverlap(obj, other)) {
+                            const ex = other.position.x;
+                            const ey = other.position.y;
+                            const pts = other.killScore || 100;
+                            this.gameObjects.splice(j, 1);
+                            if (j <= i) i--;
+                            bulletHit = true;
+                            this.RegisterEnemyKill(ex, ey, pts);
+                            break;
+                        }
+                        if (typeof HackSwitch !== 'undefined' && other instanceof HackSwitch && !other.activated && CheckOverlap(obj, other)) {
+                            other.Trigger();
+                            bulletHit = true;
+                            break;
+                        }
+                        if (other instanceof EnemyProjectile && CheckOverlap(obj, other)) {
+                            this.SpawnBurst(other.position.x, other.position.y, "#ff2a55", 6, { speed: 120, size: 3 });
+                            this.gameObjects.splice(j, 1);
+                            if (j <= i) i--;
+                            bulletHit = true;
+                            break;
+                        }
                     }
                 }
                 if (bulletHit) {
@@ -1782,7 +2463,7 @@ class NeonEscape extends Game {
                 }
             }
             else if (obj instanceof EnemyProjectile) {
-                if (obj.expired || Math.abs(obj.position.x - this.player.position.x) > 900) {
+                if (obj.expired || Math.abs(obj.position.x - this.player.position.x) > 1000) {
                     this.gameObjects.splice(i, 1);
                     i--;
                     continue;
@@ -1793,14 +2474,37 @@ class NeonEscape extends Game {
                         this.gameObjects.splice(i, 1);
                         i--;
                         continue;
+                    } else if (this.player.isPhaseInvuln) {
+                        if (!obj.phased) {
+                            obj.phased = true;
+                            this.AddScore(25);
+                            this.PlaySynth('phase');
+                            this.SpawnBurst(obj.position.x, obj.position.y, "#00f3ff", 6, { speed: 120, size: 3 });
+                            this.SpawnFloatingText(obj.position.x, obj.position.y - 16, "PHASE! +25", "#00f3ff");
+                        }
                     } else if (this.player.spawnInvulnTimer <= 0) {
                         this.gameObjects.splice(i, 1);
-                        this.TriggerPlayerDeath();
-                        return;
+                        i--;
+                        this.DamagePlayer(obj.position.x);
+                        continue;
                     }
                 }
             }
             else if (obj instanceof DataShard) {
+                if (this.player.activePowerUps.magnet) {
+                    const dx = this.player.position.x - obj.position.x;
+                    const dy = this.player.position.y - obj.position.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 250 && dist > 1) {
+                        obj.magnetized = true;
+                        const pull = 560 * dt;
+                        obj.position.x += (dx / dist) * pull;
+                        obj.position.y += (dy / dist) * pull;
+                    }
+                } else {
+                    obj.magnetized = false;
+                }
+
                 if (CheckOverlap(this.player, obj)) {
                     this.shardsCollected++;
                     this.shardStreak++;
@@ -1821,14 +2525,26 @@ class NeonEscape extends Game {
                     this.currentSector = Math.max(this.currentSector, obj.sector);
                     const tick = document.getElementById(`cp-tick-${obj.tickIndex}`);
                     if (tick) tick.classList.add('reached');
+                    const healed = this.player.RestoreShield(1);
+                    if (healed) {
+                        this.PlaySynth('shieldRestore');
+                        this.SpawnFloatingText(obj.position.x, obj.baseY - 112, "+1 SHIELD", "#00f3ff");
+                    }
                     this.PlaySynth('checkpoint');
                     this.SpawnBurst(obj.position.x, obj.baseY - 68, "#08ff10", 20, { speed: 240, size: 4 });
-                    this.SpawnFloatingText(obj.position.x, obj.baseY - 96, `${obj.label}`, "#08ff10");
+                    this.SpawnFloatingText(obj.position.x, obj.baseY - 94, `${obj.label}`, "#08ff10");
+
+                    this.currentSplits[obj.tickIndex] = +(this.timeElapsed.toFixed(2));
+                    if (this.pbSplits && this.pbSplits[obj.tickIndex] !== undefined) {
+                        this.ShowSplitDelta(this.timeElapsed - this.pbSplits[obj.tickIndex]);
+                    }
                 }
             }
             else if (obj instanceof BouncePad) {
                 if (CheckOverlap(this.player, obj) && this.player.velocity.y >= -60) {
-                    this.player.velocity.y = -obj.power;
+                    const slamBoost = this.player.isSlamming ? 1.18 : 1.0;
+                    this.player.CancelSlam();
+                    this.player.velocity.y = -obj.power * slamBoost;
                     this.player.isGrounded = false;
                     this.player.hasDoubleJumped = false;
                     this.player.ResetDash();
@@ -1837,7 +2553,7 @@ class NeonEscape extends Game {
                     obj.Trigger();
                     this.PlaySynth('bounce');
                     this.SpawnBurst(obj.position.x, obj.position.y, "#00ff88", 14, { speed: 220, size: 3.5 });
-                    this.SpawnFloatingText(obj.position.x, obj.position.y - 24, "BOOST!", "#00ff88");
+                    this.SpawnFloatingText(obj.position.x, obj.position.y - 24, slamBoost > 1 ? "SUPER BOOST!" : "BOOST!", "#00ff88");
                     if (this.camera && this.camera.Shake) this.camera.Shake(0.12, 42, 3.5);
                 }
             }
@@ -1849,6 +2565,9 @@ class NeonEscape extends Game {
                         this.gameObjects.splice(i, 1);
                         i--;
                         continue;
+                    } else if (this.timeElapsed - this.lastSlotsFullText > 1.2) {
+                        this.lastSlotsFullText = this.timeElapsed;
+                        this.SpawnFloatingText(obj.position.x, obj.position.y - 22, "SLOTS FULL", "#ffaa00");
                     }
                 }
             }
@@ -1863,6 +2582,42 @@ class NeonEscape extends Game {
 
                 const overlapX = px < ox + obj.width && px + this.player.width > ox;
                 const overlapY = py < oy + obj.height && playerBottom > oy;
+
+                if (obj.isWall) {
+                    if (overlapX && overlapY) {
+                        const penLeft = (px + this.player.width) - ox;
+                        const penRight = (ox + obj.width) - px;
+                        const penTop = playerBottom - oy;
+                        const penBottom = (oy + obj.height) - py;
+                        const minPen = Math.min(penLeft, penRight, penTop, penBottom);
+
+                        if (minPen === penTop && this.player.velocity.y >= 0) {
+                            this.player.position.y = oy - this.player.height / 2;
+                            this.player.velocity.y = 0;
+                            this.player.isGrounded = true;
+                        } else if (minPen === penBottom && this.player.velocity.y < 0) {
+                            this.player.position.y = oy + obj.height + this.player.height / 2;
+                            this.player.velocity.y = 0;
+                        } else if (minPen === penLeft) {
+                            this.player.position.x = ox - this.player.width / 2;
+                            if (this.player.velocity.x > 0) this.player.velocity.x = 0;
+                            this.player.wallContactDir = 1;
+                        } else {
+                            this.player.position.x = ox + obj.width + this.player.width / 2;
+                            if (this.player.velocity.x < 0) this.player.velocity.x = 0;
+                            this.player.wallContactDir = -1;
+                        }
+                    } else if (!this.player.isGrounded && overlapY) {
+                        // Tolerant 3px side sensor for crisp wall-slide detection
+                        if (Math.abs((px + this.player.width) - ox) <= 3.5) {
+                            this.player.wallContactDir = 1;
+                        } else if (Math.abs(px - (ox + obj.width)) <= 3.5) {
+                            this.player.wallContactDir = -1;
+                        }
+                    }
+                    continue;
+                }
+
                 const stickyCarry =
                     wasGrounded &&
                     obj.speed > 0 &&
@@ -1871,8 +2626,9 @@ class NeonEscape extends Game {
                     Math.abs(playerBottom - oy) <= Math.max(12, Math.abs(obj.dy) + 5);
 
                 if (overlapX && (overlapY || stickyCarry)) {
-                    if (obj.isGoal) {
+                    if (obj.isGoal && !obj.goalLocked) {
                         this.WinGame();
+                        NeonControls.PostFrame();
                         return;
                     }
 
@@ -1892,12 +2648,24 @@ class NeonEscape extends Game {
                 }
             }
             else if (obj instanceof LaserTurret) {
-                // Check emitter body stomp / kill
                 if (CheckOverlap(this.player, obj)) {
                     const py = this.player.position.y - this.player.height / 2;
                     const oy = obj.position.y - obj.height / 2;
                     const previousBottom = py + this.player.height - (this.player.velocity.y * dt);
-                    if (this.player.velocity.y > 0 && previousBottom <= oy + 18) {
+                    if (this.player.isDashing) {
+                        this.player.ResetDash();
+                        this.glitchTimer = 0.1;
+                        this.gameObjects.splice(i, 1);
+                        i--;
+                        this.RegisterEnemyKill(obj.position.x, obj.position.y, obj.killScore + 50, "DASH!");
+                        continue;
+                    } else if (this.player.isSlamming) {
+                        this.gameObjects.splice(i, 1);
+                        i--;
+                        this.SpawnShockwave(obj.position.x, obj.position.y, 70, "#ff2e88", 0.25);
+                        this.RegisterEnemyKill(obj.position.x, obj.position.y, obj.killScore + 50, "SLAM!");
+                        continue;
+                    } else if (this.player.velocity.y > 0 && previousBottom <= oy + 18) {
                         this.player.velocity.y = -520;
                         this.player.hasDoubleJumped = false;
                         this.player.ResetDash();
@@ -1911,18 +2679,14 @@ class NeonEscape extends Game {
                         this.RegisterEnemyKill(obj.position.x, obj.position.y, obj.killScore);
                         continue;
                     } else if (this.player.spawnInvulnTimer <= 0) {
-                        this.TriggerPlayerDeath();
-                        return;
+                        this.DamagePlayer(obj.position.x);
+                        continue;
                     }
                 }
-                // Check deadly beam hitbox when firing
-                if (obj.state === 'firing') {
+                if (obj.state === 'firing' && !this.player.isPhaseInvuln) {
                     const b = obj.GetBeamRect();
                     if (CheckOverlapRect(this.player, b.x, b.y, b.w, b.h)) {
-                        if (!this.player.activePowerUps.invincibility && this.player.spawnInvulnTimer <= 0) {
-                            this.TriggerPlayerDeath();
-                            return;
-                        }
+                        this.DamagePlayer(obj.position.x);
                     }
                 }
             }
@@ -1935,32 +2699,41 @@ class NeonEscape extends Game {
                 if (px < ox + obj.width && px + this.player.width > ox &&
                     py < oy + obj.height && py + this.player.height > oy) {
                     let previousBottom = py + this.player.height - (this.player.velocity.y * dt);
+                    const ex = obj.position.x;
+                    const ey = obj.position.y;
+                    const pts = obj.killScore || 100;
 
-                    if (this.player.velocity.y > 0 && previousBottom <= oy + 20) {
+                    if (this.player.isDashing) {
+                        this.player.ResetDash();
+                        this.glitchTimer = 0.1;
+                        this.SpawnShockwave(ex, ey, 65, "#00f3ff", 0.24);
+                        this.gameObjects.splice(i, 1);
+                        i--;
+                        this.RegisterEnemyKill(ex, ey, pts + 50, "DASH!");
+                        continue;
+                    } else if (this.player.isSlamming) {
+                        this.SpawnShockwave(ex, ey, 72, "#ff2e88", 0.25);
+                        this.gameObjects.splice(i, 1);
+                        i--;
+                        this.RegisterEnemyKill(ex, ey, pts + 50, "SLAM!");
+                        continue;
+                    } else if (this.player.velocity.y > 0 && previousBottom <= oy + 22) {
                         this.player.velocity.y = obj instanceof HoverDrone ? -560 : -520;
                         this.player.hasDoubleJumped = false;
                         this.player.ResetDash();
                         this.player.TriggerSquash(0.84, 1.18);
-                        const ex = obj.position.x;
-                        const ey = obj.position.y;
-                        const pts = obj.killScore || 100;
                         this.gameObjects.splice(i, 1);
                         i--;
                         this.RegisterEnemyKill(ex, ey, pts);
                         continue;
-                    }
-                    else if (this.player.activePowerUps.invincibility) {
-                        const ex = obj.position.x;
-                        const ey = obj.position.y;
-                        const pts = obj.killScore || 100;
+                    } else if (this.player.activePowerUps.invincibility) {
                         this.gameObjects.splice(i, 1);
                         i--;
                         this.RegisterEnemyKill(ex, ey, pts);
                         continue;
-                    }
-                    else if (this.player.spawnInvulnTimer <= 0) {
-                        this.TriggerPlayerDeath();
-                        return;
+                    } else if (this.player.spawnInvulnTimer <= 0) {
+                        this.DamagePlayer(ex);
+                        continue;
                     }
                 }
             }
@@ -1968,6 +2741,7 @@ class NeonEscape extends Game {
 
         if (this.camera) this.camera.Update(dt);
         this.UpdateProgressHUD();
+        NeonControls.PostFrame();
     }
 
     DrawSeamlessLayer(ctx, img, cw, ch, camX, parallax) {
@@ -1980,6 +2754,63 @@ class NeonEscape extends Game {
         for (let i = -1; i <= Math.ceil(cw / drawW) + 1; i++) {
             ctx.drawImage(img, Math.floor(i * drawW - offsetX), 0, drawW + 1, ch);
         }
+        ctx.restore();
+    }
+
+    DrawForegroundParallax(ctx, cw, ch, camX) {
+        const rimColor = this.stageTheme === "overdrive" ? "rgba(255, 42, 85, 0.35)" : "rgba(0, 243, 255, 0.25)";
+        const patternW = 320;
+        const offsetX = ((camX * 1.28) % patternW + patternW) % patternW;
+        ctx.save();
+        ctx.globalAlpha = 0.52;
+        for (let i = -1; i <= Math.ceil(cw / patternW) + 1; i++) {
+            const bx = i * patternW - offsetX;
+            // Subtle bottom cyber girder / rooftop silhouettes (kept <= 58px tall)
+            ctx.fillStyle = "#04050c";
+            ctx.fillRect(bx + 18, ch - 44, 62, 44);
+            ctx.fillRect(bx + 150, ch - 56, 46, 56);
+            ctx.fillRect(bx + 240, ch - 30, 58, 30);
+
+            ctx.fillStyle = rimColor;
+            ctx.fillRect(bx + 18, ch - 44, 62, 2);
+            ctx.fillRect(bx + 150, ch - 56, 46, 2);
+            ctx.fillRect(bx + 240, ch - 30, 58, 2);
+        }
+        ctx.restore();
+    }
+
+    DrawSpeedrunGhost(ctx) {
+        if (!this.ghostEnabled || !this.player || !this.pbGhostSamples || this.pbGhostSamples.length < 2) return;
+        const t = this.timeElapsed;
+        const samples = this.pbGhostSamples;
+        if (t > samples[samples.length - 1][0]) return;
+
+        // Binary search surrounding samples
+        let lo = 0, hi = samples.length - 1;
+        while (lo < hi - 1) {
+            const mid = (lo + hi) >> 1;
+            if (samples[mid][0] <= t) lo = mid;
+            else hi = mid;
+        }
+        const a = samples[lo];
+        const b = samples[hi];
+        const span = Math.max(0.001, b[0] - a[0]);
+        const frac = Math.max(0, Math.min(1, (t - a[0]) / span));
+        const gx = a[1] + (b[1] - a[1]) * frac;
+        const gy = a[2] + (b[2] - a[2]) * frac;
+        const facingRight = a[3] === 1;
+        const state = STATE_NAMES[a[4]] || 'idle';
+
+        ctx.save();
+        ctx.shadowColor = "#00f3ff";
+        ctx.shadowBlur = 12;
+        this.player.DrawSpriteFrame(ctx, state, 0, gx, gy, facingRight, 1, 1, 0.34);
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.72;
+        ctx.font = "7px 'Press Start 2P', monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#00f3ff";
+        ctx.fillText("PB", gx, gy - 34);
         ctx.restore();
     }
 
@@ -2019,6 +2850,10 @@ class NeonEscape extends Game {
     }
 
     DrawVFXWorld(ctx) {
+        for (let i = 0; i < this.shockwaves.length; i++) {
+            this.shockwaves[i].Draw(ctx);
+        }
+
         for (let i = 0; i < this.particles.length; i++) {
             const p = this.particles[i];
             const alpha = Math.max(0, p.life / p.maxLife);
@@ -2046,10 +2881,10 @@ class NeonEscape extends Game {
     }
 
     Draw() {
-        const canvas = document.getElementById('myCanvas');
-        const cw = canvas.width;
-        const ch = canvas.height;
-        const ctx = canvas.getContext('2d');
+        const canvasEl = document.getElementById('myCanvas');
+        const cw = canvasEl.width;
+        const ch = canvasEl.height;
+        const ctx = this.ctx || canvasEl.getContext('2d');
 
         this.renderer.DrawFillBasicRectangle(0, 0, cw, ch, "#060711");
 
@@ -2089,11 +2924,10 @@ class NeonEscape extends Game {
         ctx.fillStyle = "rgba(7, 9, 22, 0.16)";
         ctx.fillRect(0, 0, cw, ch);
 
-        // Sector atmosphere wash
         ctx.fillStyle = theme.tint;
         ctx.fillRect(0, 0, cw, ch);
 
-        // Diagonal neon rain (Stage 1 Sector 2+, or all of Stage 2!)
+        // Diagonal neon rain
         if (this.currentSector >= 1 || this.stageTheme === "overdrive") {
             ctx.save();
             ctx.strokeStyle = this.stageTheme === "overdrive"
@@ -2110,7 +2944,7 @@ class NeonEscape extends Game {
             ctx.restore();
         }
 
-        // Foreground drifting neon embers
+        // Foreground drifting embers
         ctx.save();
         for (let i = 0; i < this.ambientEmbers.length; i++) {
             const e = this.ambientEmbers[i];
@@ -2122,10 +2956,61 @@ class NeonEscape extends Game {
         ctx.restore();
 
         if (this.gameStarted && this.camera) this.camera.PreDraw(this.renderer);
-        if (this.gameStarted) this.DrawEntityLighting(ctx);
+        if (this.gameStarted) {
+            this.DrawEntityLighting(ctx);
+            this.DrawSpeedrunGhost(ctx);
+        }
         super.Draw();
+        if (this.gameStarted && this.boss && this.boss.active && this.bossConfig) {
+            const topY = this.bossConfig.floorY - 460;
+            const beamH = 460;
+            ctx.save();
+            ctx.shadowColor = "#ff2a55";
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = "rgba(255, 42, 85, 0.72)";
+            ctx.fillRect(this.bossConfig.arenaMinX, topY, 6, beamH);
+            ctx.fillRect(this.bossConfig.arenaMaxX - 6, topY, 6, beamH);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.fillRect(this.bossConfig.arenaMinX + 2, topY, 2, beamH);
+            ctx.fillRect(this.bossConfig.arenaMaxX - 4, topY, 2, beamH);
+            ctx.restore();
+        }
         if (this.gameStarted) this.DrawVFXWorld(ctx);
         if (this.gameStarted && this.camera) this.camera.PostDraw(this.renderer);
+
+        // Foreground parallax girders (1.28x speed, hidden during boss arena for floor clarity)
+        if (!(this.boss && this.boss.active)) {
+            this.DrawForegroundParallax(ctx, cw, ch, camX);
+        }
+
+        // Overclock slow-mo indigo tint
+        if (this.gameStarted && this.player && this.player.activePowerUps.overclock) {
+            ctx.save();
+            ctx.fillStyle = "rgba(120, 60, 255, 0.14)";
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
+        }
+
+        // Chromatic hit-glitch slices
+        if (this.glitchTimer > 0) {
+            ctx.save();
+            for (let k = 0; k < 4; k++) {
+                const gy = Math.floor(Math.random() * ch);
+                const gh = 4 + Math.floor(Math.random() * 14);
+                ctx.fillStyle = k % 2 === 0 ? "rgba(0, 243, 255, 0.22)" : "rgba(255, 42, 85, 0.24)";
+                ctx.fillRect(0, gy, cw, gh);
+            }
+            ctx.restore();
+        }
+
+        // Brief screen flash
+        if (this.screenFlashAlpha > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = this.screenFlashAlpha;
+            ctx.fillStyle = this.screenFlashColor;
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.restore();
+        }
 
         // Subtle viewport vignette
         ctx.save();
